@@ -23,7 +23,7 @@ jobs:
       - name: Générer les rendus réels
         run: node capture-admin-165.mjs
       - name: Archiver mobile et ordinateur
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: captures-admin-pr192
           path: captures/*.png
