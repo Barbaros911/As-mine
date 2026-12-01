@@ -105,7 +105,7 @@ jobs:
           node test-admin-registre.mjs
           node capture-admin.mjs
       - name: Joindre les captures Admin
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: captures-admin-pr192
           path: captures-admin/*.png
