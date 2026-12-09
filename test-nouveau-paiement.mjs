@@ -315,6 +315,26 @@ check('aucun débordement horizontal',
   check('à 3 h, un départ à 7 h 45 le même matin porte la phrase', c3.visible);
   const d4 = await essai('2026-12-09T15:00:00+01:00', '2026-12-10', '05:30');
   check('pendant l\'assistance, pas de phrase (la veille avant 22 h suffit)', !d4.visible);
+  /* AU PREMIER ÉCRAN, la phrase n'est pas sous l'heure : elle poussait
+     « Voir mon prix » sous la barre du bas d'un 360 × 740. Elle attend que
+     le client touche à l'heure, et elle est toujours redite au-dessus de
+     « Envoyer ma demande », là où il s'engage. */
+  await p3.setViewportSize({width:360,height:740});
+  await p3.clock.setFixedTime(new Date('2026-12-09T04:30:00+01:00'));
+  await p3.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
+  await p3.waitForTimeout(400);
+  const premier = await p3.evaluate(()=>{
+    const n = document.getElementById('noteAssistance'), e = document.getElementById('noteAssistanceEnvoi');
+    const btn = document.getElementById('btnVoirPrix').getBoundingClientRect();
+    const barre = document.querySelector('.barre');
+    return { sousHeure: !n.hidden, envoi: !!e && !e.hidden, texte: e ? e.textContent : '',
+      btnBas: btn.bottom, barreHaut: barre ? barre.getBoundingClientRect().top : innerHeight };
+  });
+  check('à 4 h 30, au premier écran, la phrase n\'est pas sous l\'heure', !premier.sousHeure);
+  check('… mais elle est prête au-dessus de « Envoyer ma demande »',
+    premier.envoi && /à partir de 7/.test(premier.texte), premier.texte);
+  check('… et « Voir mon prix » reste entier au-dessus de la barre du bas (360 × 740)',
+    premier.btnBas <= premier.barreHaut, JSON.stringify(premier));
   await ctx3.close();
 }
 

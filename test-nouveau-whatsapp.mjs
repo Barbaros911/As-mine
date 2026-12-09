@@ -128,7 +128,7 @@ check('berline ou van', L[5]==='Véhicule : Berline', L[5]);
 // Le chauffeur doit savoir s'il emporte son terminal : c'est la seule
 // raison d'être de cette ligne, et elle passe AVANT le prix pour que le
 // dernier montant en euros du message reste celui de la course.
-check('mode de règlement, en français', L[6]==='Paiement : Lien de paiement, avant le départ', L[6]);
+check('mode de règlement, en français', L[6]==='Paiement : À bord — directement au chauffeur (carte ou espèces)', L[6]);
 check('prix du site', L[7]==='Prix : 60,00 €', L[7]);
 check('nom et téléphone du client, en dernier',
   L[8]==='Jean Martin — 06 12 34 56 78', L[8]);

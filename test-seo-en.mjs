@@ -171,8 +171,10 @@ for (const chemin of pagesEn) {
   // Les mots que le site s'interdit, et l'ancienne règle de paiement.
   const interdit = (lu.titre + ' ' + lu.desc + ' ' + lu.texte).match(MOTS_INTERDITS);
   check(`${chemin} : aucun mot que le site s'interdit`, !interdit, interdit ? interdit[0] : '');
-  check(`${chemin} : jamais un paiement dans la voiture ni « annulation gratuite » sans condition`,
-    !/pa(y|id|yment) (the driver )?on board|cash|free cancellation/i.test(lu.texte));
+  /* Décembre 2026 : « Book now, pay on board ». Le lien de paiement et
+     l'« annulation gratuite » sans condition ne reviennent pas. */
+  check(`${chemin} : jamais de lien de paiement ni « annulation gratuite » sans condition`,
+    !/payment link|free cancellation/i.test(lu.texte));
   check(`${chemin} : la confirmation n'est jamais promise « WhatsApp or SMS »`, !/WhatsApp or SMS/i.test(lu.texte));
 
   // Les faits communs, partout les mêmes, et ceux de l'accueil.

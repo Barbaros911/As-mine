@@ -1040,8 +1040,8 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
    c'est « Total à régler au chauffeur » qui passe à la ligne (31/10/2026). */
 .ligne.total span{flex:1 1 auto;}
 .bloc-note{margin:11px 0 0;font-size:11.5px;color:var(--gris);line-height:1.4;}
-/* Le règlement par lien vaut partout : site, flyer et comptoir d'hôtel
-   (10–11/10/2026). Il n'y a plus de choix de règlement à faire. */
+/* Le règlement à bord vaut partout : site, flyer et comptoir d'hôtel
+   (décembre 2026). Il n'y a pas de choix de règlement à faire. */
 .paiement-lien-tete{display:flex;align-items:center;gap:8px;margin:0;font-weight:600;font-size:14.5px;color:var(--encre);}
 .paiement-lien-tete svg{flex:0 0 auto;color:var(--accent);}
 .paiement-regles{margin:9px 0 0;padding:0 0 0 18px;font-size:12.5px;color:var(--gris);line-height:1.45;}
@@ -3192,7 +3192,10 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
          avant 8 h ne sera lue qu'à 7 h. On le dit à côté de l'heure, sans
          rien bloquer — une réservation pour plus tard reste légitime. La
          règle (« départ avant 8 h : la veille avant 22 h ») est celle de la
-         page Professionnels. -->
+         page Professionnels. Elle n'apparaît ici qu'une fois l'heure ou la
+         date touchée : au premier écran, elle poussait « Voir mon prix »
+         sous la barre du bas d'un petit téléphone (360 × 740). Elle est
+         toujours redite au-dessus de « Envoyer ma demande ». -->
     <p class="asap-note note-assistance" id="noteAssistance" hidden></p>
 
     <div class="duo">
@@ -3977,6 +3980,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         <span data-t="legal_accept_join">et je reconnais avoir lu la</span>
         <button type="button" data-doc="privacy"><span data-t="legal_accept_privacy">politique de confidentialité</span></button>.
       </p>
+      <p class="asap-note note-assistance" id="noteAssistanceEnvoi" hidden></p>
       <button class="bouton" type="button" id="btnConfirmer">
         <span data-t="confirmer">Envoyer ma demande</span>
       </button>
@@ -8585,8 +8589,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       }
       var apres = document.getElementById("blocNote");
       var parent = apres.parentNode;
-      /* « blocContact » depuis le 11/10/2026 : le comptoir paie par lien, et
-         Elatransfer l'envoie par le moyen choisi pour le client. */
+      /* « blocContact » depuis le 11/10/2026 : Elatransfer envoie la
+         confirmation au client par le moyen choisi pour lui. */
       ["listeVehicules", "blocCoordonnees", "blocContact", "blocPaiement"].forEach(function(id){
         var bloc = document.getElementById(id);
         if(!bloc) return;
@@ -9740,17 +9744,21 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      refuse rien. « Dès que possible » a déjà la sienne (« asap_nuit »). */
   function jugerAssistance(){
     var note = document.getElementById("noteAssistance");
+    var envoi = document.getElementById("noteAssistanceEnvoi");
     if(!note) return;
     var p = maintenantParisMin(), montre = false;
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(champDate.value || ""), hm = /^(\d{2}):(\d{2})/.exec(champHeure.value || "");
-    if(!quandAsap && p && m && hm && (p.h >= 22 || p.h < 7)){
+    var comptoir = document.body.classList.contains("compte-unique");
+    if(!comptoir && !quandAsap && p && m && hm && (p.h >= 22 || p.h < 7)){
       var depart = Date.UTC(+m[1], +m[2] - 1, +m[3], +hm[1], +hm[2]) / 60000;
       var minuit = Math.floor(p.min / 1440) * 1440;
       var ouverture = minuit + (p.h >= 22 ? 1440 : 0) + 7 * 60;
       montre = depart >= p.min && depart < ouverture + 60;
     }
-    note.hidden = !montre;
-    note.textContent = montre ? T("note_assistance") : "";
+    var texte = montre ? T("note_assistance") : "";
+    note.hidden = !(montre && heureTouchee);
+    note.textContent = note.hidden ? "" : texte;
+    if(envoi){ envoi.hidden = !montre; envoi.textContent = texte; }
   }
   /* La phrase n'a pas de data-t : sans ce rappel, un client qui passe en
      anglais garderait la note de nuit en français. */
@@ -9895,6 +9903,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
        s'ouvrait, il fallait appuyer une seconde fois. */
     if(heureDepassee()) jugerDelai();
     if(heureDepassee()){ blocPassee.scrollIntoView({block:"nearest"}); champHeure.focus(); return; }
+    jugerAssistance();
     /* PLUS DE REFUS POUR LA ZONE, LE PRÉAVIS NI LE NOMBRE DE PASSAGERS
        (4 octobre 2026). Neuf passagers, c'est deux voitures, pas une
        impasse : l'écran des prix propose « Plusieurs véhicules », tarif à
@@ -11303,9 +11312,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function chambreSaisie(){
     return blocChambre.hidden ? "" : champChambre.value.trim();
   }
-  /* LA CHAMBRE NE SUFFIT PLUS (11/10/2026) : le comptoir paie par lien, et
-     ce lien part sur le téléphone du client. Le nom et le numéro sont donc
-     exigés partout ; la chambre reste notée, pour le chauffeur. */
+  /* LA CHAMBRE NE SUFFIT PLUS (11/10/2026) : la confirmation part sur le
+     téléphone du client. Le nom et le numéro sont donc exigés partout ; la
+     chambre reste notée, pour le chauffeur. */
   function identifieParLaChambre(){
     return false;
   }

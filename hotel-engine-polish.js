@@ -638,8 +638,8 @@
     pose('date', !val('date')?'manque':(touches.date||tentative)?'ok':'neutre');
     pose('heure', !val('heure')||heureKo?'manque':(touches.heure||tentative)?'ok':'neutre');
     ['vol','noteCourse'].forEach(function(id){pose(id,val(id)?'ok':'neutre');});
-    /* Le comptoir paie par lien depuis le 11/10/2026 : le nom et le
-       téléphone du client sont exigés partout, la chambre ne suffit plus. */
+    /* Depuis le 11/10/2026, la confirmation part sur le téléphone du client :
+       le nom et le téléphone sont exigés partout, la chambre ne suffit plus. */
     var parChambre=false;
     pose('chambre', ch?'ok':'neutre');
     pose('clientNom', nom?'ok':parChambre?'neutre':'manque');

@@ -14,7 +14,7 @@
      les paramètres effacés de l'adresse, « moteur ouvert » compté ;
    · une recherche d'adresse muette dit quelque chose au client ;
    · l'écran des prix et le récapitulatif sont en anglais, le paiement par
-     lien y est expliqué, ni e-mail ni carte demandés ; « No payment now »
+     paiement à bord y est expliqué, ni e-mail ni carte demandés ; « Book now, pay on board »
      est dit sous les prix, jamais recouvert ;
    · confirmer sans nom ni téléphone est refusé avec un message VISIBLE ;
    · un numéro étranger n'offre que WhatsApp / Telegram ;
@@ -177,7 +177,7 @@ async function parcours(opts = {}, entree = '/en/cdg-airport-transfer-paris/', c
     recap: document.querySelector('#ecran-vehicules')?.innerText.replace(/\s+/g, ' ').slice(0, 400) }));
   note('parcours : l\'écran des prix s\'ouvre avec des gammes et des montants en €', prix.ecran === 'ecran-vehicules' && prix.cartes.length >= 2 && prix.cartes.every(c => /€/.test(c)), JSON.stringify(prix.cartes));
   note('parcours : l\'écran des prix est en anglais (« Berline/Van », « passengers »)', /passenger/i.test(prix.recap) && !/passagers/i.test(prix.recap), prix.recap.slice(0, 200));
-  /* « Aucun paiement maintenant », dit sous les prix (19/10/2026) : c'est
+  /* « Book now, pay on board », dit sous les prix (déc. 2026) : c'est
      l'écran où l'on décide. Dans la langue du client, sous les cartes, et
      jamais recouvert par le bouton collant de l'écran. */
   const rassure = await v.p.evaluate(() => {
@@ -189,14 +189,14 @@ async function parcours(opts = {}, entree = '/en/cdg-airport-transfer-paris/', c
     return { texte: e.textContent.trim(), visible: !!e.offsetParent && r.height > 0, sousLesCartes: r.top >= bas - 0.5, libre: dessus === e || e.contains(dessus),
       gouttiere: r.left >= 16 && r.right <= innerWidth - 16 };
   });
-  note('parcours : sous les prix, « No payment now », en anglais, sous les cartes, dans la gouttière et jamais recouvert',
-    !!rassure && rassure.visible && /^No payment now/.test(rassure.texte) && !/Aucun paiement/.test(rassure.texte) && rassure.sousLesCartes && rassure.libre && rassure.gouttiere, JSON.stringify(rassure));
+  note('parcours : sous les prix, « Book now, pay on board », en anglais, sous les cartes, dans la gouttière et jamais recouvert',
+    !!rassure && rassure.visible && /^Book now, pay on board/.test(rassure.texte) && !/Réservez/.test(rassure.texte) && rassure.sousLesCartes && rassure.libre && rassure.gouttiere, JSON.stringify(rassure));
   await v.p.locator('.veh-carte').first().click();
   await v.p.locator('#btnContinuer').click();
   await v.p.waitForTimeout(400);
   const recap = await v.p.evaluate(() => ({ ecran: document.querySelector('.ecran.actif')?.id, texte: document.querySelector('#ecran-recap')?.innerText.replace(/\s+/g, ' ').slice(0, 1500) }));
   note('parcours : le récapitulatif s\'ouvre', recap.ecran === 'ecran-recap', recap.ecran);
-  note('parcours : le récapitulatif explique le paiement par lien avant le départ', /payment link|before (pick-up|departure)/i.test(recap.texte), recap.texte.slice(0, 300));
+  note('parcours : le récapitulatif explique le paiement à bord, sans lien', /pay your chauffeur directly by card or cash/i.test(recap.texte) && /No deposit required/.test(recap.texte) && !/payment link/i.test(recap.texte), recap.texte.slice(0, 300));
   note('parcours : le récapitulatif ne demande ni e-mail ni carte', !/e-?mail|card number/i.test(recap.texte));
   /* Confirmer sans rien remplir : que dit la page ? */
   await v.p.locator('#btnConfirmer').click();
