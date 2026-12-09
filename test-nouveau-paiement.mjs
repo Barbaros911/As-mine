@@ -325,7 +325,7 @@ await ctx2.close(); await ctx.close(); await b.close();
    (art. 7) et dans le message qui porte le lien. Elle ne revient pas. */
 {
   const { readFileSync } = await import('node:fs');
-  for (const f of ['index.html','chauffeur-prive-paris.html','transfert-cdg-paris.html','transfert-orly-paris.html']) {
+  for (const f of ['index.html','chauffeur-prive-paris.html','transfert-cdg-paris.html','transfert-orly-paris.html','transfert-disneyland-paris.html']) {
     const s = readFileSync(new URL('./' + f, import.meta.url), 'utf8');
     check(`${f} : la question « Puis-je annuler ? » n'est plus affichée`,
       !/Puis-je annuler|Can I cancel/.test(s) && !/faq3/.test(s));

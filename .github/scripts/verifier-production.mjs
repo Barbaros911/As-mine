@@ -145,7 +145,7 @@ const PAGES = [
   ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-orly-transfer/"]
     .map((c) => ({ chemin: "en/" + c, quoi: `la page anglaise /en/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/en/${c}">`, robots: "index" })),
-  ...["transfert-cdg-paris", "transfert-orly-paris", "chauffeur-prive-paris"]
+  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "chauffeur-prive-paris"]
     .map((c) => ({ chemin: c, quoi: `la page fran\u00e7aise /${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
   { chemin: "demo/hotel/", quoi: "la d\u00e9mo h\u00f4tel (vue client)", titre: "D\u00e9monstration", espace: "demo",

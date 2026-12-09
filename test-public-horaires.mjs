@@ -65,6 +65,7 @@ async function ouvrir(w, chemin, police = true) {
 /* ---- 1. Le numéro n'est jamais seul ---------------------------------- */
 const PAGES = [
   ['/', 'fr'], ['/?lang=en', 'en'], ['/transfert-cdg-paris', 'fr'], ['/transfert-orly-paris', 'fr'],
+  ['/transfert-disneyland-paris', 'fr'],
   ['/chauffeur-prive-paris', 'fr'], ['/professionnels/', 'fr'], ['/404.html', 'fr'], ['/en/404.html', 'en'],
   ['/en/', 'en'], ['/en/cdg-airport-transfer-paris/', 'en'], ['/en/orly-airport-transfer-paris/', 'en'],
   ['/en/cdg-orly-transfer/', 'en'], ['/en/disneyland-paris-airport-transfer/', 'en'], ['/easyhotel-client/', 'fr'],

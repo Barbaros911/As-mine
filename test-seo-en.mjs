@@ -520,7 +520,7 @@ const DISNEY = { geometry: { coordinates: [2.7836, 48.8722] }, properties: { nam
   const accueil = await readFile('site/index.html', 'utf8');
   const FAUX = [
     ['une page anglaise oubliée dans le plan du site', /en\/disneyland-paris-airport-transfer\/index\.html.*absente du plan/,
-      { 'sitemap.xml': { texte: t => t.replace(/\s*<url><loc>[^<]*disneyland[^<]*<\/loc>.*?<\/url>/, '') } }],
+      { 'sitemap.xml': { texte: t => t.replace(/\s*<url><loc>[^<]*\/en\/disneyland[^<]*<\/loc>.*?<\/url>/, '') } }],
     ['le plan du site absent (Cloudflare sert alors l\'accueil en 200)', /sitemap\.xml n'est pas un plan du site/,
       { 'sitemap.xml': { texte: () => accueil } }],
     ['robots.txt absent (même repli)', /robots\.txt n'est pas un fichier robots/, { 'robots.txt': { texte: () => accueil } }],

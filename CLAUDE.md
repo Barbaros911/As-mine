@@ -832,8 +832,8 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   adresse ; aucun lien public vers `/application.html`.
   `memoire/marque-et-referencement.md`, `memoire/seo-international.md`,
   `memoire/seo-indexation.md`.
-- **Pages FR CDG, Orly, chauffeur** : « Bon à savoir », liens légaux,
-  barre du pouce, sans commentaire HTML ; forfaits CDG/Orly du serveur
+- **Pages FR CDG, Orly, Disneyland, chauffeur** : « Bon à savoir », liens
+  légaux, barre du pouce, sans commentaire HTML ; forfaits serveur
   (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
 
 ## Les outils internes : pilotage, démo, trafic
