@@ -202,3 +202,44 @@ fois payé » freine surtout le voyageur étranger qui réserve d'avance.
 Réponse de Barbaros : **« Pas de remboursement »**. La règle des CGV (art. 7)
 reste telle quelle ; ne pas la reproposer sans motif nouveau (une plainte,
 une opposition bancaire, un partenaire qui l'exige).
+
+## Décembre 2026 — retour au paiement à bord
+
+Nouvelle règle métier, transmise pour la PR du 9/12/2026 : **le client
+envoie une demande sans paiement ni acompte ; Elatransfer attribue un
+chauffeur ; la réservation est confirmée par Elatransfer (chauffeur attribué,
+prix fixé) ; le client règle le chauffeur à bord, par carte bancaire ou en
+espèces.** Le départ du chauffeur ne dépend plus d'aucun paiement anticipé.
+Le paiement du client et le reversement de la commission restent deux
+opérations distinctes (rien ne change à `commissionDe`).
+
+**Ce qui a été fait :**
+- Nouvelle valeur `paiement:"bord"` (libellé « À bord — directement au
+  chauffeur (carte ou espèces) ») pour le site, le comptoir et « Saisir par
+  téléphone » ; `deposer-course` l'accepte et garde `lien`, `carte`,
+  `especes` (une page en cache envoie encore l'ancienne valeur).
+- **Les courses `lien` sont gardées telles quelles** : leur champ de lien,
+  leur message, leur rappel de prix changé. `payableParLien` ne vise plus
+  qu'elles ; `payableABord` vise les nouvelles.
+- Admin : le bloc « Paiement du client » s'ouvre aussi pour une course à
+  bord, sans champ de lien, avec la case « Payé » (le chauffeur dit avoir
+  reçu le paiement) : **confirmée, réalisée et payée sont trois choses**.
+  La confirmation au client ajoute une ligne « Paiement : à bord… ». Le
+  rappel « client pas prévenu » ne parle plus de lien ni de « sans paiement,
+  le chauffeur ne part pas ».
+- CGV FR/EN (mise à jour du 9/12/2026) : art. 2, 3 (contrat formé à la
+  confirmation expresse ; « tarif à confirmer » seulement après acceptation
+  du prix), 4 (péages compris dans le prix confirmé réglé au chauffeur), 5
+  (à bord, carte ou espèces, sauf modalité écrite avec un professionnel qui
+  paie), 7 (avant confirmation : sans frais ; après : prévenir au plus tôt —
+  **aucun frais ni délai inventé**), 8 (course ratée de notre fait : rien
+  n'est dû, toute somme déjà réglée est remboursée). Politique de
+  confidentialité : plus de lien.
+- `textes-interdits.mjs` : « paiement à bord » sort de la liste, les
+  promesses du lien y entrent.
+
+**Restent à décider par Barbaros (listé dans la PR) :** une annulation tardive
+après confirmation (frais ? délai ?) ; l'absence du client (« prix dû »,
+gardé de l'ancien art. 7, mais comment le recouvrer sans prépaiement ?) ;
+l'équipement carte de chaque chauffeur (le carnet ne le dit pas) ; un
+éventuel tiers payeur (aucun n'est implémenté).

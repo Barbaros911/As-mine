@@ -14,10 +14,16 @@
    sur le site construit (la construction échoue), `verifier-production.mjs`
    la lit sur le site EN LIGNE. Deux listes finiraient par diverger.
 
-   ON VISE DES FORMES PRÉCISES, PAS DES MOTS. « espèces » et « à bord » sont
-   dans les CGV, et à juste titre : « Aucun paiement n'est accepté à bord du
-   véhicule, ni en espèces ni par carte ». Interdire le mot interdirait la
-   règle elle-même.
+   ON VISE DES FORMES PRÉCISES, PAS DES MOTS.
+
+   DÉCEMBRE 2026 : LE PAIEMENT À BORD REVIENT, LE LIEN S'EN VA. Le client
+   règle son chauffeur à bord, par carte ou en espèces, sans acompte. Les
+   motifs « paiement à bord » / « payment on board » sont donc retirés de la
+   liste — c'est la règle —, et ce sont les promesses du paiement par lien
+   qui ne doivent plus être servies : le départ conditionné au paiement,
+   « aucun paiement à bord », « par lien de paiement, avant le départ ». Le
+   mot « lien » seul reste permis : l'admin relit les courses réservées sous
+   cette règle, et il est exempté ci-dessous.
    ===================================================================== */
 
 export const INTERDITS = [
@@ -26,8 +32,14 @@ export const INTERDITS = [
   { motif: /iMessage/, quoi: "iMessage (retiré le 11/10/2026)" },
   { motif: /r[èe]gle actuellement le chauffeur/i, quoi: "« le Client règle actuellement le chauffeur directement »" },
   { motif: /currently pays the driver/i, quoi: "« the Client currently pays the driver directly »" },
-  { motif: /(?:paiement|r[èe]glement|r[ée]gl[ée]) (?:au chauffeur )?[àa] bord/i, quoi: "paiement / règlement à bord" },
-  { motif: /\bpa(?:y|id|yment) (?:the driver )?on board/i, quoi: "payment on board" },
+  /* LE PAIEMENT PAR LIEN, AVANT LE DÉPART (10/10–décembre 2026). */
+  { motif: /aucun paiement n.est accept[ée] [àa] bord/i, quoi: "« Aucun paiement n'est accepté à bord » (paiement par lien, retiré en décembre 2026)" },
+  { motif: /no payment is accepted on board/i, quoi: "« No payment is accepted on board » (payment link, removed December 2026)" },
+  { motif: /par lien de paiement, avant le d[ée]part/i, quoi: "« par lien de paiement, avant le départ » (retiré en décembre 2026)" },
+  { motif: /by payment link, before departure/i, quoi: "« by payment link, before departure » (removed December 2026)" },
+  { motif: /se met en route d[èe]s que le paiement est re[çc]u|se met en route une fois le paiement re[çc]u/i, quoi: "départ du chauffeur conditionné au paiement (retiré en décembre 2026)" },
+  { motif: /sets off (?:as soon as|once) payment (?:is|has been) received/i, quoi: "driver's departure conditional on payment (removed December 2026)" },
+  { motif: /rien n.est pay[ée] dans la voiture|nothing is paid in the car/i, quoi: "« rien n'est payé dans la voiture » (retiré en décembre 2026)" },
   { motif: /data-paiement="(?:carte|especes)"/, quoi: "bouton de paiement carte / espèces" },
   { motif: /\bpaiement_(?:carte|especes)\b/, quoi: "libellé de paiement carte / espèces" },
   { motif: /data-contact="messages"/, quoi: "bouton de confirmation iMessage" },

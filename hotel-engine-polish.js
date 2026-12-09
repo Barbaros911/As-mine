@@ -103,7 +103,7 @@
       var nomLabel=blocCoord.querySelector('label[for="clientNom"]');
       var tCh=chambre.querySelector('.champ-titre');
       /* AU COMPTOIR AUSSI, DEPUIS LE 11/10/2026 : la chambre ne suffit plus,
-         le lien de paiement part sur le téléphone du client. Elle reste
+         la confirmation part sur le téléphone du client. Elle reste
          notée, facultative, sous le nom — comme côté client. */
       if(nomLabel) nomLabel.insertAdjacentElement('afterend',chambre);
       if(tCh){tCh.textContent='Chambre / Room (facultatif)';tCh.removeAttribute('data-t');}
@@ -608,7 +608,7 @@
 
      LES RÈGLES SONT CELLES DU MOTEUR, pas d'autres : le nom et le
      téléphone sont exigés partout, comptoir compris depuis le 11/10/2026
-     (le lien de paiement part sur ce numéro) ; la chambre ne l'est pas. Un numéro commencé mais
+     (la confirmation part sur ce numéro) ; la chambre ne l'est pas. Un numéro commencé mais
      trop court est rouge : un numéro faux fait croire qu'on peut joindre
      quelqu'un. Le moteur garde ses propres contrôles derrière — celui-ci
      les dit plus tôt, il ne les remplace pas. */

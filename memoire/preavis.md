@@ -244,3 +244,14 @@ pour qu'on ne les redécouvre pas :
   reçoit l'annonce puis, aussitôt, le message final. Les deux sont vrais,
   et c'était pire avant (aucune alarme du tout).
 
+
+## Décembre 2026 — la phrase de nuit sous l'heure
+
+Une demande **programmée** faite entre 22 h et 7 h (heure de Paris) pour un
+départ avant 8 h ne sera lue qu'à 7 h. `jugerAssistance()` le dit sous la
+date et l'heure (`#noteAssistance`), sans rien refuser, sur la règle déjà
+écrite par la page Professionnels (« départ avant 8 h : la veille avant
+22 h »). La date et l'heure du formulaire sont lues comme une heure de Paris
+(`maintenantParisMin()`). « Dès que possible » garde sa propre phrase
+(`asap_nuit`), qui dit désormais que personne ne confirme la nuit au lieu de
+« la réponse peut être plus lente ».

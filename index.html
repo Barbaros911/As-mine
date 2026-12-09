@@ -482,6 +482,7 @@ body.exploitant .note-google{display:none;}
 .asap-boite .champ-corps{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .asap-titre{font-size:15px;color:var(--ela-navy,var(--accent-encre));}
 .asap-note{font-size:11.5px;line-height:1.3;color:var(--encre);}
+.note-assistance{display:block;margin:-2px 4px 12px;}
 #heurePassee span{display:block;}
 .lien-asap{margin-top:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--accent);
   background:var(--carte);color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;}
@@ -3186,6 +3187,14 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       </label>
     </div>
 
+    <!-- HORS DES HORAIRES D'ASSISTANCE (décembre 2026). Entre 22 h et 7 h,
+         heure de Paris, personne ne confirme : une demande pour un départ
+         avant 8 h ne sera lue qu'à 7 h. On le dit à côté de l'heure, sans
+         rien bloquer — une réservation pour plus tard reste légitime. La
+         règle (« départ avant 8 h : la veille avant 22 h ») est celle de la
+         page Professionnels. -->
+    <p class="asap-note note-assistance" id="noteAssistance" hidden></p>
+
     <div class="duo">
       <label class="champ" for="passagers">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -3365,7 +3374,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
     <ol class="modele-etapes">
       <li><span class="modele-n">1</span><div><b data-t="modele_e1">Vous demandez</b><span data-t="modele_e1s">En ligne, par téléphone ou à votre hôtel.</span></div></li>
       <li><span class="modele-n">2</span><div><b data-t="modele_e2">Nous confirmons</b><span data-t="modele_e2s">Par appel ou message, selon votre choix.</span></div></li>
-      <li><span class="modele-n">3</span><div><b data-t="modele_e3">Votre chauffeur vous conduit</b><span data-t="modele_e3s">À l'heure convenue, au prix annoncé, payé à l'avance par lien.</span></div></li>
+      <li><span class="modele-n">3</span><div><b data-t="modele_e3">Votre chauffeur vous conduit</b><span data-t="modele_e3s">À l'heure convenue, au prix annoncé, réglé à bord.</span></div></li>
     </ol>
   </section>
 
@@ -3700,7 +3709,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
          que sous le dernier bouton, deux écrans plus loin. Une seule ligne,
          faite de trois phrases déjà validées (récapitulatif, « Inclus »,
          ligne sous « Voir mon prix ») : aucune promesse nouvelle. -->
-    <p class="rassure veh-rassure" id="vehRassure" data-t="prix_rassure">Aucun paiement maintenant · prix annoncé à l'avance, réglé au chauffeur par lien après confirmation.</p>
+    <p class="rassure veh-rassure" id="vehRassure" data-t="prix_rassure">Réservez maintenant, payez à bord · prix annoncé à l'avance.</p>
 
     <!-- L'OPTION EST SOUS LA SÉLECTION DU VÉHICULE, à sa demande : c'est
          l'écran où l'on choisit ce qu'on achète, et une option découverte
@@ -3744,8 +3753,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
        Le dernier écran avant l'envoi. Il porte le prix en toutes lettres et
        son détail HT / TVA : c'est le moment où le client accepte un montant
        ferme, il a le droit de savoir de quoi il est fait.
-       Aucun paiement à cette étape : Elatransfer confirme, puis envoie le
-       lien de paiement du chauffeur, à régler avant le départ.
+       Aucun paiement à cette étape, ni après : Elatransfer confirme avec un
+       chauffeur attribué, et le client règle ce chauffeur à bord.
        ===================================================================== -->
   <section class="ecran" id="ecran-recap">
     <div class="trajet-tete">
@@ -3785,37 +3794,32 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
     </div>
 
     <div class="bloc" id="blocPaiement">
-      <!-- L'ancien titre (« vous payez … votre chauffeur ») se lisait comme
-           un paiement à bord (audit du 12/10/2026). Le titre nomme le sujet ;
-           la ligne juste en dessous dit la règle : par lien, avant le départ. -->
+      <!-- Le titre nomme le sujet ; la ligne juste en dessous dit la règle. -->
       <h2 class="bloc-titre" data-t="paiement_titre">Paiement</h2>
-      <!-- ═══ PAR LIEN, AVANT LE DÉPART (10 octobre 2026, Barbaros) ═══
-           Le client ne choisit plus : il paie TOUJOURS avant le départ, par
-           le lien de paiement du chauffeur qu'Elatransfer lui envoie avec la
-           confirmation. Plus de carte ni d'espèces à bord. Les trois règles
-           sont écrites ICI, avant « Confirmer » : une règle de non-
-           remboursement lue après le paiement ne protège personne.
-           LE COMPTOIR D'HÔTEL AUSSI, depuis le 11/10/2026 (Barbaros) : la
-           réception enregistre, Elatransfer envoie le lien au client. Les
-           anciens boutons carte / espèces ont été RETIRÉS de la page le
-           12/10/2026 : cachés, ils restaient lisibles par tout outil qui lit
-           le code (audit, moteur de recherche) et faisaient croire à un
-           paiement à bord. -->
+      <!-- ═══ RÉSERVEZ MAINTENANT, PAYEZ À BORD (décembre 2026) ═══
+           Le client ne choisit rien et ne paie rien à la réservation : la
+           réservation est confirmée par Elatransfer après attribution d'un
+           chauffeur, et le client règle ce chauffeur à bord, par carte ou en
+           espèces. Le départ ne dépend d'aucun paiement anticipé. Comptoir
+           d'hôtel compris. Le paiement par lien (10/10–décembre 2026) ne vaut
+           plus que pour les courses réservées sous cette règle : l'admin les
+           relit telles qu'elles ont été convenues (« payableParLien »).
+           Les classes « paiement-lien* » restent : la façade les habille. -->
       <div class="paiement-lien" id="paiementLien">
         <p class="paiement-lien-tete">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.1 1.1"/>
-            <path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.1-1.1"/>
+            <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+            <path d="M2.5 10h19M6.5 15h4"/>
           </svg>
-          <span data-t="paiement_lien_titre">Par lien de paiement, avant le départ</span>
+          <span data-t="paiement_bord_titre">Réservez maintenant, payez à bord</span>
         </p>
         <ul class="paiement-regles">
-          <li data-t="paiement_r1">Elatransfer vous contacte pour confirmer votre course et vous envoie le lien de paiement de votre chauffeur.</li>
-          <li data-t="paiement_r2">Vous payez, votre chauffeur se met en route.</li>
+          <li data-t="paiement_r1">Votre réservation est confirmée par Elatransfer après attribution d’un chauffeur.</li>
+          <li data-t="paiement_r2">Réglez directement votre chauffeur par carte bancaire ou en espèces. Aucun acompte à verser.</li>
         </ul>
         <!-- Départ immédiat ou réservation de vive voix : le numéro est ICI, là
-             où le client lit comment payer (11/10/2026, Barbaros). -->
+             où le client lit comment se passe sa réservation (11/10/2026). -->
         <p class="paiement-tel"><span data-t="paiement_tel">Départ immédiat ou réservation par téléphone, de 7&nbsp;h à 22&nbsp;h&nbsp;:</span>
            <a href="tel:+33759312433">+33 7 59 31 24 33</a></p>
       </div>
@@ -3976,8 +3980,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <button class="bouton" type="button" id="btnConfirmer">
         <span data-t="confirmer">Envoyer ma demande</span>
       </button>
-      <p class="rassure" data-t="confirmer_note">Aucun paiement maintenant. Votre réservation devient ferme uniquement
-         après confirmation d’Elatransfer.</p>
+      <p class="rassure" data-t="confirmer_note">Aucun acompte à verser. Votre réservation est confirmée par
+         Elatransfer après attribution d’un chauffeur.</p>
     </div>
   </section>
 
@@ -4327,7 +4331,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
          l'écriteau n'existe que s'il y a quelque chose à faire. -->
     <button class="sans-chauffeur-bord" type="button" id="bordSansChauffeur" hidden></button>
     <!-- UN CLIENT PAS ENCORE PRÉVENU (24 octobre 2026) : confirmé sans avoir
-         reçu son lien de paiement, refusé ou annulé sans le savoir. Un refus
+         reçu sa confirmation, refusé ou annulé sans le savoir. Un refus
          n'est dans aucune liste du tableau de bord : l'écriteau ouvre
          directement la course la plus urgente. -->
     <button class="sans-chauffeur-bord a-prevenir-bord" type="button" id="bordAPrevenir" hidden></button>
@@ -5848,8 +5852,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <p class="ch-alerte orange" id="bbPrixSuspect" hidden></p>
       <p class="ch-alerte orange" id="bbTarifAConfirmer" hidden></p>
       <!-- LES PÉAGES (19 octobre 2026) : le client a lu « péages non
-           compris » à côté du prix ; leur montant s'ajoute au lien de
-           paiement avant le départ (CGV art. 4). Rappelé ici, au moment de
+           compris » à côté du prix ; leur montant s'ajoute au prix
+           avant la confirmation (CGV art. 4). Rappelé ici, au moment de
            confirmer, parce que c'est là qu'on l'oublierait. -->
       <p class="ch-alerte orange" id="bbPeages" hidden></p>
     </div>
@@ -5903,15 +5907,16 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       </label>
     </div>
 
-    <!-- ═══ LE PAIEMENT DU CLIENT (10 octobre 2026, Barbaros) ═══
-         Le client paie le CHAUFFEUR, avant le départ, par le lien que le
-         chauffeur envoie à Barbaros. On colle ce lien ici : « Prévenir le
-         client » l'écrit dans la confirmation, avec le montant, par le canal
-         que le client a choisi. L'argent ne passe jamais par Elatransfer — c'est pour ça que
-         « Payé » se coche à la main, sur la parole du chauffeur. -->
+    <!-- ═══ LE PAIEMENT DU CLIENT ═══
+         Depuis décembre 2026, le client règle le CHAUFFEUR à bord, par carte
+         ou en espèces : pas de lien, seulement « Payé ». Les courses réservées
+         sous la règle du lien (10/10–décembre 2026) gardent leur champ : on y
+         colle le lien du chauffeur, « Prévenir le client » l'écrit dans la
+         confirmation. L'argent ne passe jamais par Elatransfer — c'est pour ça
+         que « Payé » se coche à la main, sur la parole du chauffeur. -->
     <div class="bloc" id="blocLienPaiement">
       <h2 class="bloc-titre">Paiement du client</h2>
-      <label class="champ" for="bbLienPaiement">
+      <label class="champ" for="bbLienPaiement" id="bbChampLien">
         <span class="champ-corps">
           <span class="champ-titre">Lien de paiement du chauffeur</span>
           <input id="bbLienPaiement" type="url" inputmode="url" autocomplete="off"
@@ -8499,7 +8504,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
        ["#noteContactEtranger", "data-t", "joindre_note_comptoir"],
        ["#erreurContact", "data-t", "err_contact_comptoir"],
        ["[data-t='canal_telephone']", "data-t", "canal_telephone_comptoir"],
-       ["[data-t='paiement_lien_titre']", "data-t", "paiement_lien_titre_comptoir"]].forEach(function(r){
+       ["[data-t='paiement_bord_titre']", "data-t", "paiement_bord_titre_comptoir"]].forEach(function(r){
         var el = document.querySelector(r[0]);
         if(!el) return;
         el.setAttribute(r[1], r[2]);
@@ -9105,10 +9110,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     return prixGamme(course.gamme) + supplementPancarte();
   }
   /* ═══ « PÉAGES NON COMPRIS » — DIT QUAND C'EST VRAI, OU QUAND ON NE SAIT PAS ═══
-     19 octobre 2026, Barbaros : « péage non inclus ». Le client paie par
-     lien AVANT le départ et plus rien ne se règle à bord : le péage entre
-     donc dans ce lien, ajouté par Elatransfer avant la confirmation (CGV
-     art. 4). Trois réponses :
+     19 octobre 2026, Barbaros : « péage non inclus ». Le client règle à
+     bord le prix CONFIRMÉ : le péage y entre donc, ajouté par Elatransfer
+     avant la confirmation (CGV art. 4) — jamais découvert dans la voiture. Trois réponses :
      · « oui » — le calculateur a vu un péage sur la route ;
      · « possible » — il n'a rien pu dire (OSRM, vol d'oiseau) et le trajet
        sort des 90 km, où l'autoroute est presque certaine ;
@@ -9717,10 +9721,41 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     var h = heureParis();
     noteAsap.textContent = T("asap_note") + ((h >= 22 || h < 7) ? " " + T("asap_nuit") : "");
   }
+  /* L'HORLOGE MURALE DE PARIS, EN MINUTES (décembre 2026) : la date et
+     l'heure du formulaire sont lues comme une heure de Paris, et comparées à
+     l'heure qu'il est À PARIS — pas sur le téléphone d'un voyageur resté à
+     l'heure de chez lui. Rend null si le navigateur ignore les fuseaux. */
+  function maintenantParisMin(){
+    try {
+      var o = {};
+      new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Paris", year:"numeric", month:"2-digit",
+        day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).formatToParts(new Date())
+        .forEach(function(p){ o[p.type] = parseInt(p.value, 10); });
+      if(isNaN(o.year) || isNaN(o.hour)) return null;
+      return { min: Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute) / 60000, h: o.hour % 24 };
+    } catch(e){ return null; }
+  }
+  /* Une demande programmée pendant la nuit, pour un départ avant 8 h :
+     elle ne sera lue qu'à 7 h. La phrase s'affiche sous l'heure ; elle ne
+     refuse rien. « Dès que possible » a déjà la sienne (« asap_nuit »). */
+  function jugerAssistance(){
+    var note = document.getElementById("noteAssistance");
+    if(!note) return;
+    var p = maintenantParisMin(), montre = false;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(champDate.value || ""), hm = /^(\d{2}):(\d{2})/.exec(champHeure.value || "");
+    if(!quandAsap && p && m && hm && (p.h >= 22 || p.h < 7)){
+      var depart = Date.UTC(+m[1], +m[2] - 1, +m[3], +hm[1], +hm[2]) / 60000;
+      var minuit = Math.floor(p.min / 1440) * 1440;
+      var ouverture = minuit + (p.h >= 22 ? 1440 : 0) + 7 * 60;
+      montre = depart >= p.min && depart < ouverture + 60;
+    }
+    note.hidden = !montre;
+    note.textContent = montre ? T("note_assistance") : "";
+  }
   /* La phrase n'a pas de data-t : sans ce rappel, un client qui passe en
      anglais garderait la note de nuit en français. */
   document.querySelectorAll(".langues button").forEach(function(b){
-    b.addEventListener("click", function(){ if(quandAsap) ecrireNoteAsap(); });
+    b.addEventListener("click", function(){ if(quandAsap) ecrireNoteAsap(); jugerAssistance(); });
   });
   function choisirQuand(asap){
     quandAsap = !!asap;
@@ -9786,6 +9821,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     bornerHeure();
     var passee = heureDepassee();
     blocPassee.hidden = !passee;
+    jugerAssistance();
     /* Le flyer a deux colonnes, jour et nuit : l'heure choisie décide de
        celle qu'on affiche. Sans ce rappel, une réception qui passe le
        départ de 20 h à 22 h continuerait de lire le tarif de jour. */
@@ -10634,21 +10670,20 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
 /* =====================================================================
    COMMENT LE CLIENT RÈGLE
    ---------------------------------------------------------------------
-   Toujours par le lien de paiement du chauffeur, avant le départ
-   (10/10/2026, comptoir d'hôtel compris depuis le 11/10/2026). Le client
-   ne choisit rien. « carte » et « espèces » ne sont plus lus que sur les
-   courses enregistrées avant cette date.
+   À BORD, DIRECTEMENT AU CHAUFFEUR, par carte bancaire ou en espèces
+   (décembre 2026), comptoir d'hôtel compris. Le client ne choisit rien et
+   ne paie rien à la réservation. « lien » (10/10–décembre 2026), « carte »
+   et « espèces » ne sont plus lus que sur les courses enregistrées sous
+   les règles d'avant.
    ===================================================================== */
   /* Le libellé suit la langue du client à l'écran, mais celui qui part sur
      le bon et dans le message est en FRANÇAIS : c'est Barbaros et son
      chauffeur qui le lisent, pas le client. */
   function paiementLisible(){
-    return "Lien de paiement, avant le départ";
+    return "À bord — directement au chauffeur (carte ou espèces)";
   }
-  /* Plus personne ne choisit : c'est le lien du chauffeur, avant le départ
-     (10/10/2026), comptoir d'hôtel compris depuis le 11/10/2026. */
   function paiementDuBon(){
-    return "lien";
+    return "bord";
   }
 
   /* =====================================================================
@@ -10712,7 +10747,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(comptoir) return etranger ? CANAUX_COMPTOIR_ETRANGER : CANAUX_COMPTOIR;
     return etranger ? CANAUX_ETRANGER : CANAUX_FR;
   }
-  /* Le comptoir aussi : c'est là qu'Elatransfer envoie le lien de paiement. */
+  /* Le comptoir aussi : c'est là qu'Elatransfer envoie la confirmation. */
   function contactDemande(){ return true; }
   function jugerContact(){
     document.getElementById("blocContact").hidden = !contactDemande();
@@ -11071,11 +11106,13 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     document.getElementById("bonArrivee").textContent  = bon.course.arrivee;
     document.getElementById("bonDate").textContent     = dateLisible(bon);
     document.getElementById("bonVehicule").textContent = bon.course.vehicule;
-    /* Ici le client lit : le libellé suit SA langue. Une course enregistrée
-       avant que ce choix existe n'a pas de mode de règlement — on affiche un
-       tiret plutôt que d'en inventer un. */
+    /* Ici le client lit : le libellé suit SA langue. Une course réservée
+       sous la règle du lien le garde ; une course enregistrée avant que ce
+       choix existe n'a pas de mode de règlement — on affiche un tiret
+       plutôt que d'en inventer un. */
     document.getElementById("bonPaiement").textContent =
-      bon.paiement === "lien" ? T("paiement_lien_court") : "—";
+      bon.paiement === "bord" ? T("paiement_bord_court")
+      : bon.paiement === "lien" ? T("paiement_lien_court") : "—";
     var note = (bon.course && bon.course.note) || "";
     document.getElementById("lignePrecision").hidden = !note;
     document.getElementById("bonPrecision").textContent = note;
@@ -11446,7 +11483,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         multiVehicules: motifs.indexOf("groupe") > -1,
         /* « oui », « possible » ou "" : ce que le client a LU à côté du
            prix (voir mentionPeages). L'admin le reprend en pastille, pour
-           que le péage soit ajouté au lien de paiement avant la course. */
+           que le péage soit ajouté au prix avant la confirmation. */
         peages: mentionPeages()
       },
       client: { nom: nom, telephone: tel },
@@ -13484,12 +13521,14 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     return l;
   }
   function sansPrix(c){ return !(c && c.prix && c.prix.total > 0); }
-  /* ═══ LE PAIEMENT PAR LIEN (10–11 octobre 2026, Barbaros) ═══
-     Le client paie le lien du chauffeur, et le chauffeur se met en route
-     une fois le paiement reçu. AUCUNE HEURE LIMITE, et aucun écriteau
-     « paiement attendu » : retirés le 11/10 à sa demande (« chaque client
-     qui réserve paie »). Ne pas les remettre sans qu'il le redemande. */
+  /* ═══ LE PAIEMENT PAR LIEN (10 octobre–décembre 2026) ═══
+     Ne vaut plus que pour les courses réservées sous cette règle : elles
+     gardent leur lien, leur message et leur case « Payé ». Les nouvelles
+     courses se règlent À BORD (« payableABord ») : aucun lien, aucune heure
+     limite, aucun écriteau « paiement attendu », et rien ne bloque la
+     confirmation faute de paiement. */
   function payableParLien(c){ return !!c && c.paiement === "lien"; }
+  function payableABord(c){ return !!c && c.paiement === "bord"; }
   /* LE LIEN NE PART QUE S'IL EST UNE VRAIE ADRESSE https. Un nom de service
      inconnu n'est pas refusé — le chauffeur peut avoir un autre outil —
      mais il est SIGNALÉ : le client fait confiance à un lien envoyé au nom
@@ -14255,7 +14294,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       bpe.hidden = !(pg === "oui" || pg === "possible");
       bpe.textContent = pg === "oui"
         ? "Péages sur l'itinéraire : le client a lu « péages non compris ». Ajoutez leur montant au prix "
-          + "(« Modifier la course ») avant de confirmer : le lien de paiement porte le prix péages compris."
+          + "(« Modifier la course ») avant de confirmer : le prix confirmé, réglé au chauffeur, les comprend."
         : pg === "possible"
         ? "Péages possibles (le calcul n'a pas pu le dire) : le client a lu « péages éventuels non compris ». "
           + "Vérifiez l'itinéraire et ajoutez-les au prix avant de confirmer."
@@ -14471,12 +14510,17 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     el.addEventListener("input", jugerCommissionBon);
     el.addEventListener("change", jugerCommissionBon);
   });
-  /* Le bloc ne vit que sur une course payable par lien : une ancienne
-     course réglée à bord (avant le 11/10/2026) n'a pas de lien à recevoir. */
+  /* LE BLOC DIT COMMENT LE CLIENT RÈGLE, ET SI LE CHAUFFEUR A ÉTÉ PAYÉ.
+     Course à bord : pas de lien, seulement « Payé », coché à la main quand
+     le chauffeur dit avoir reçu le paiement — confirmée ou réalisée ne veut
+     pas dire payée. Course réservée sous la règle du lien : son lien, comme
+     avant. Une course plus ancienne encore (carte, espèces) : rien. */
   function remplirPaiementBon(c){
     var bloc = document.getElementById("blocLienPaiement");
     if(!bloc) return;
-    bloc.hidden = !(payableParLien(c) || c.lienPaiement);
+    var avecLien = payableParLien(c) || !!c.lienPaiement;
+    bloc.hidden = !(avecLien || payableABord(c));
+    document.getElementById("bbChampLien").hidden = !avecLien;
     document.getElementById("bbLienPaiement").value = c.lienPaiement || "";
     document.getElementById("bbPaye").checked = !!c.paye;
     jugerLienBon();
@@ -14495,6 +14539,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       : "";
     var note = document.getElementById("bbLimitePaiement");
     note.textContent = bonBord.paye ? "Payé."
+      : (payableABord(bonBord) && !bonBord.lienPaiement)
+        ? "À bord, directement au chauffeur, par carte ou en espèces" + (sansPrix(bonBord) ? "." : " : " + euros(bonBord.prix.total) + ".")
+          + " Le départ ne dépend d'aucun paiement anticipé."
       : sansPrix(bonBord) ? "Fixez d'abord le prix : le lien doit porter le montant exact."
       : "Le lien doit porter " + euros(bonBord.prix.total) + ". Le chauffeur se met en route une fois le paiement reçu.";
     jugerLienPrix();
@@ -14695,6 +14742,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(ch.telephone) l.push("Son numéro : " + ch.telephone);
     if(bon.course && bon.course.prixFixeApres && bon.prix && bon.prix.total > 0)
       l.push("Prix : " + eurosFR(bon.prix.total) + " (ferme, réglé au chauffeur)");
+    /* À BORD (décembre 2026) : la confirmation dit comment régler, et ne
+       porte aucun lien de paiement. Une course déjà payée ne réclame rien. */
+    if(payableABord(bon) && !bon.paye)
+      l.push("Paiement : à bord, directement au chauffeur, par carte ou en espèces.");
     /* LE LIEN DE PAIEMENT DU CHAUFFEUR (10/10/2026). Le message dit à QUI va
        l'argent — le chauffeur, pas Elatransfer — et jusqu'à quand. Une
        course déjà payée ne réclame rien. */
@@ -14937,9 +14988,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     var a = c && c.aPrevenir;
     if(!a || !STATUT_PREVENIR[a.type] || STATUT_PREVENIR[a.type] !== (c.statut || "attente")) return null;
     if(!telWa(c.client && c.client.telephone)) return null;
-    /* Un client qui a payé a reçu son lien : sa confirmation lui est
-       parvenue, par un chemin ou par un autre. */
-    if(a.type === "confirmation" && c.paye) return null;
+    /* Un client qui a payé PAR LIEN a reçu son lien : sa confirmation lui
+       est parvenue. Payer à bord ne prouve rien de tel avant la course. */
+    if(a.type === "confirmation" && payableParLien(c) && c.paye) return null;
     var limite = (c.course && c.course.immediat) ? echeancePrevenir(c) + 3 * 3600e3
                                                  : echeancePrevenir(c) + 3600e3;
     return Date.now() > limite ? null : a;
@@ -14965,8 +15016,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function phraseAPrevenir(a){
     var depuis = quandCourt(a.depuis);
     return ({
-      confirmation:"Le client n'a pas encore reçu sa confirmation : chauffeur, heure et lien de paiement. "
-        + "Sans elle, il ne paie pas et le chauffeur ne part pas.",
+      confirmation:"Le client n'a pas encore reçu sa confirmation : chauffeur et heure. "
+        + "Sans elle, il ne sait pas que sa course est assurée.",
       refus:"Le client ne sait pas encore que sa demande n'est pas prise : il attend peut-être une voiture.",
       annulation:"Le client ne sait pas encore que sa course est annulée.",
       modification:"Le client ne connaît pas encore le changement."
@@ -18694,9 +18745,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       /* LE RÈGLEMENT N'EST PAS DEMANDÉ ICI : il se convient de vive voix, et
          inventer « espèces » par défaut ferait partir le chauffeur sans son
          terminal. Le bon le laisse vide, et il se corrige dessus. */
-      /* Saisie au téléphone : même règle que le site, le client paie par le
-         lien du chauffeur avant le départ (10/10/2026). */
-      paiement: "lien", paiementNom: "Lien de paiement, avant le départ",
+      /* Saisie au téléphone : même règle que le site, le client règle son
+         chauffeur à bord (décembre 2026). */
+      paiement: paiementDuBon(), paiementNom: paiementLisible(),
       prix: { total:prix, ht:prix/1.10, tva:prix - prix/1.10, majoration:false },
       /* La langue sert plus tard, à la demande d'avis : une course prise au
          téléphone par Barbaros est en français. */
@@ -18705,7 +18756,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       dateMsg: date.split("-").reverse().join("/") + " " + heure
     };
     if(chNom || chTel) c.chauffeur = { nom:chNom, telephone:chTel };
-    /* Prise au téléphone, avec un chauffeur : le lien de paiement et le bon
+    /* Prise au téléphone, avec un chauffeur : la confirmation et le bon
        restent à lui envoyer (24/10/2026). S'il a déjà tout dit de vive voix,
        « Déjà prévenu autrement » l'éteint. Sans chauffeur, c'est « Sans
        chauffeur » qui parle ; le pense-bête viendra avec le nom. */

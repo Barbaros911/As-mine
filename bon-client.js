@@ -60,7 +60,8 @@
                   refusee:"Not taken", annulee:"Cancelled" } }
   };
   var PAIEMENTS = { carte:{fr:"Carte bancaire", en:"Card"}, especes:{fr:"Espèces", en:"Cash"},
-                    lien:{fr:"Par lien, avant le départ", en:"By link, before departure"} };
+                    lien:{fr:"Par lien de paiement", en:"By payment link"},
+                    bord:{fr:"À bord — directement au chauffeur", en:"On board — directly to the chauffeur"} };
 
   /* ═══ DEUX FORMES DE COURSE, UNE SEULE FORME DE BON ═══
      La réception reçoit une ligne aplatie du serveur (courses-hotel) ; l'admin
@@ -109,6 +110,8 @@
   function paiementLu(p, langue){
     var cle = String(p || "").toLowerCase();
     if(PAIEMENTS[cle]) return PAIEMENTS[cle][langue];
+    /* « à bord » d'abord : son libellé dit « carte ou espèces » en clair. */
+    if(/bord|board/.test(cle)) return PAIEMENTS.bord[langue];
     if(/lien|link/.test(cle)) return PAIEMENTS.lien[langue];
     if(/carte|card/.test(cle)) return PAIEMENTS.carte[langue];
     if(/esp|cash/.test(cle)) return PAIEMENTS.especes[langue];

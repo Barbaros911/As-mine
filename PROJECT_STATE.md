@@ -29,13 +29,14 @@ Dans `TEAM_RULES.md`. En cas de contradiction avec ce fichier-ci, c'est
 
 - **Barbaros ne conduit pas, il place.** Elatransfer est une centrale de
   réservation (Code des transports L3142-1), pas un transporteur.
-- **Le client paie le chauffeur, AVANT le départ, par le lien de paiement
-  du chauffeur** (10/10/2026, Barbaros) — transmis par Elatransfer avec la
-  confirmation ; le chauffeur part une fois le paiement reçu. **Aucun délai
-  imposé** : la limite « 2 h avant » a été retirée le 11/10 (corrigé le
-  17/10, cette ligne la portait encore). **C'est ce que fait le site et ce que
-  disent les CGV** (art. 3, 5 et 7). L'argent ne passe jamais par Elatransfer.
-  Le comptoir d'hôtel aussi, depuis le 11/10 : plus aucun règlement à bord.
+- **Le client règle le chauffeur À BORD, par carte bancaire ou en espèces**
+  (décembre 2026, remplace le paiement par lien du 10/10/2026) : aucun
+  paiement ni acompte à la réservation ; la réservation est confirmée par
+  Elatransfer après attribution d'un chauffeur et prix fixé ; le départ ne
+  dépend d'aucun paiement anticipé. Comptoir d'hôtel compris. Les courses
+  réservées sous la règle du lien gardent leur lien dans l'admin. L'argent ne
+  passe jamais par Elatransfer ; la commission se règle à part, comme avant.
+  CGV art. 3, 5, 7, 8 : `memoire/paiement-lien.md`.
   L'empreinte Stripe n'est **plus le modèle retenu** : son code de test existe
   côté serveur, aucune page ne l'appelle, Stripe Live est éteint — voir
   « Paiement Stripe — ce qui existe vraiment » plus bas. Détail :
@@ -110,9 +111,10 @@ avec lui : ce qui fait foi, c'est le code de `main` et les CGV publiées.
 ~~`Demande reçue → Empreinte autorisée → Réservation confirmée → Chauffeur
 attribué → Réalisée`~~ — **REMPLACÉ** par le paiement par lien (10–11/10).
 Aujourd'hui : `attente` (demande reçue) → `confirmee` (un chauffeur est
-affecté, la confirmation part avec SON lien de paiement) → `realisee`, plus
-`refusee` et `annulee`. Le paiement est une case « Payé » sur la course,
-pas un statut. Aucune empreinte.
+affecté et le prix fixé ; la confirmation ne porte aucun lien de paiement
+depuis décembre 2026) → `realisee`, plus `refusee` et `annulee`. Le paiement
+reçu par le chauffeur est une case « Payé » sur la course, pas un statut :
+confirmée ou réalisée ne veut pas dire payée. Aucune empreinte.
 - ~~**Confirmer ≠ nommer le chauffeur.**~~ — **NON APPLIQUÉ.** Dans l'admin,
   « Confirmer la course » exige un chauffeur, et les CGV (art. 3) disent que
   la confirmation part « lorsqu'un chauffeur a été affecté », avec son lien
@@ -146,8 +148,9 @@ un paiement, ne modifie aucune règle tarifaire, ne clôt rien financièrement.
 ### Paiement — L'EMPREINTE STRIPE DU 16/09 EST REMPLACÉE PAR LE LIEN DU CHAUFFEUR
 Le 16/09, Barbaros avait autorisé une empreinte bancaire Stripe puis une
 capture manuelle. **Le 10/10/2026 il a retenu autre chose** : le client paie
-le chauffeur par le lien de paiement de celui-ci, avant le départ (voir plus
-haut et `memoire/paiement-lien.md`). L'empreinte n'est plus le modèle prévu ;
+le chauffeur par le lien de paiement de celui-ci, avant le départ ; **depuis
+décembre 2026, le client règle le chauffeur à bord** (voir plus haut et
+`memoire/paiement-lien.md`). L'empreinte n'est plus le modèle prévu ;
 elle ne reviendrait que sur sa décision, et pas avant le SIRET.
 Les principes ci-dessous **restent la règle si Stripe revient un jour** :
 - **Aucune donnée carte chez ELA. Aucun secret Stripe dans le dépôt.** Les
@@ -274,7 +277,7 @@ parce qu'une liste les nomme.
 | Quoi | Qui | Où c'est suivi |
 |---|---|---|
 | Pilotage Produit + Opérations (distinct du traitement des courses) — **blocs 1, 2 et 3 FUSIONNÉS et DÉPLOYÉS le 6/10/2026** (PR #327, #329, #330 ; migration `20261006010000_pilotage.sql` appliquée en production, exécution n° 30). **VÉRIFIÉ EN PRODUCTION le 18/10/2026** sur le téléphone de Barbaros : première vraie carte créée, relue après fermeture de l'admin, priorité modifiée, historique lu (deux lignes, heure de Paris). La vue ordinateur n'est éprouvée que sur le site construit, en CI. Un bloc 4 seulement si le besoin se voit (`memoire/pilotage.md`) | Barbaros | #197 (fermée) |
-| Paiement Stripe — **plus prévu** : le modèle retenu le 10/10 est le lien de paiement du chauffeur. Le code d'empreinte TEST reste dans le dépôt, sans appelant, Live éteint (voir « Paiement Stripe — ce qui existe vraiment »). À rouvrir seulement sur décision de Barbaros, après le SIRET | Barbaros | #173 |
+| Paiement Stripe — **plus prévu** : le modèle retenu est le paiement à bord, au chauffeur (décembre 2026, après le lien du 10/10). Le code d'empreinte TEST reste dans le dépôt, sans appelant, Live éteint (voir « Paiement Stripe — ce qui existe vraiment »). À rouvrir seulement sur décision de Barbaros, après le SIRET | Barbaros | #173 |
 | Alerte avant expiration du jeton Supabase `github-production` (1er octobre 2027, posé le 4/10/2026) | Claude | à ouvrir |
 
 ## Ce qui bloque, et par qui

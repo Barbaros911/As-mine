@@ -246,7 +246,7 @@ support.google.com, pages non ouvertes] :
 - Critère : *« a business must make in-person contact with customers during
   its stated hours »*.
 - Or les CGV disent : « Elatransfer intervient comme **intermédiaire** entre
-  le Client et le chauffeur », le client **paie le chauffeur** par lien, la
+  le Client et le chauffeur », le client **paie le chauffeur** (à bord depuis décembre 2026), la
   facture porte le SIRET du chauffeur. [V]
 
 **Conséquence** : risque réel de refus à la vérification, ou de suspension
