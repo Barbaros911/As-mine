@@ -332,6 +332,15 @@ listeHotel[1].bon.modifieLe='2026-09-30T08:00:00Z';
   apres=false; colonne=false;
   const b=await depotN('ELA-26-10-NB2BB'); const jb=await b.json().catch(()=>({}));
   ok(b.status===201&&!('numero' in jb),'deposer-course : sans la colonne (migration pas encore appliquée), le dépôt passe sans N° ('+b.status+')');
+  /* LE PAIEMENT À BORD (9 décembre 2026, décision de Barbaros) : le site
+     enverra « bord ». Ce serveur doit l'accepter AVANT que le site l'envoie,
+     sinon chaque réservation serait refusée. Une valeur inventée reste
+     refusée. Éprouvé contre l'ancien code : « bord » y rendait 400. */
+  const depotP=(ref,paiement)=>dc(new Request('http://x',{method:'POST',headers:{origin:'https://elatransfer.com','x-forwarded-for':'10.0.0.8','content-type':'application/json'},body:JSON.stringify({bon:Object.assign(bonN(ref),{paiement})})}));
+  apres=false; colonne=true;
+  const pb=await depotP('ELA-26-12-PB1AA','bord'), px=await depotP('ELA-26-12-PX2BB','cheque');
+  ok(pb.status===201,'deposer-course : un dépôt « paiement à bord » passe ('+pb.status+')');
+  ok(px.status===400,'deposer-course : un mode de paiement inconnu reste refusé ('+px.status+')');
   globalThis.fetch=fetchAvant;
 }
 /* deposer-course : UN 409 À L'ÉCRITURE EST RELU AVANT D'ÊTRE RENDU (1er
