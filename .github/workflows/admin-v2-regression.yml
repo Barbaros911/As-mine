@@ -416,6 +416,9 @@ jobs:
           # réservée à l'admin. Éprouvée contre quatre falsifications.
           # Puis (18/10/2026) : une réservation ne compte que si la course existe
           # — un « demande_envoyee » inventé tombe (20261018000000).
+          # Puis (09/12/2026) : la mesure fiabilisée — navigateurs pilotés mis
+          # à part, prix bloqué / erreur / à confirmer, demandes du serveur
+          # rapprochées, borne de minuit à Paris (20261209000000).
           psql -h 127.0.0.1 -U postgres -d postgres -X -q -v ON_ERROR_STOP=1 -c 'create database trafic;'
           psql -h 127.0.0.1 -U postgres -d trafic -X -q -v ON_ERROR_STOP=1 \
             -f supabase/tests/socle.sql \
@@ -430,7 +433,11 @@ jobs:
             -f supabase/tests/trafic-apres.sql \
             -f supabase/migrations/20261018000000_trafic_reservations_serveur.sql \
             -f supabase/migrations/20261018000000_trafic_reservations_serveur.sql \
-            -f supabase/tests/trafic-reservations.sql
+            -f supabase/tests/trafic-reservations.sql \
+            -f supabase/tests/trafic-fiabilite-avant.sql \
+            -f supabase/migrations/20261209000000_mesure_fiabilite.sql \
+            -f supabase/migrations/20261209000000_mesure_fiabilite.sql \
+            -f supabase/tests/trafic-fiabilite.sql
           # Rejouer 20261014000000 APRÈS 20261015000000 doit être REFUSÉ, avant
           # d'avoir rien écrit : elle recréerait ela_mesurer à deux paramètres
           # et le serveur refuserait tout appel (« fonction non unique ») —
