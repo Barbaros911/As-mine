@@ -483,6 +483,8 @@ body.exploitant .note-google{display:none;}
 .asap-titre{font-size:15px;color:var(--ela-navy,var(--accent-encre));}
 .asap-note{font-size:11.5px;line-height:1.3;color:var(--encre);}
 .note-assistance{display:block;margin:-2px 4px 12px;}
+.rassure.note-assistance-envoi{display:block;margin:0 4px 12px;text-align:center;line-height:1.4;}
+.rassure.note-assistance-envoi[hidden]{display:none;}
 #heurePassee span{display:block;}
 .lien-asap{margin-top:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--accent);
   background:var(--carte);color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;}
@@ -3980,7 +3982,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         <span data-t="legal_accept_join">et je reconnais avoir lu la</span>
         <button type="button" data-doc="privacy"><span data-t="legal_accept_privacy">politique de confidentialité</span></button>.
       </p>
-      <p class="asap-note note-assistance" id="noteAssistanceEnvoi" hidden></p>
+      <p class="rassure note-assistance-envoi" id="noteAssistanceEnvoi" hidden></p>
       <button class="bouton" type="button" id="btnConfirmer">
         <span data-t="confirmer">Envoyer ma demande</span>
       </button>

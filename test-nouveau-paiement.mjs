@@ -325,16 +325,14 @@ check('aucun débordement horizontal',
   await p3.waitForTimeout(400);
   const premier = await p3.evaluate(()=>{
     const n = document.getElementById('noteAssistance'), e = document.getElementById('noteAssistanceEnvoi');
-    const btn = document.getElementById('btnVoirPrix').getBoundingClientRect();
-    const barre = document.querySelector('.barre');
-    return { sousHeure: !n.hidden, envoi: !!e && !e.hidden, texte: e ? e.textContent : '',
-      btnBas: btn.bottom, barreHaut: barre ? barre.getBoundingClientRect().top : innerHeight };
+    return { sousHeure: !n.hidden, envoi: !!e && !e.hidden, texte: e ? e.textContent : '' };
   });
   check('à 4 h 30, au premier écran, la phrase n\'est pas sous l\'heure', !premier.sousHeure);
   check('… mais elle est prête au-dessus de « Envoyer ma demande »',
     premier.envoi && /à partir de 7/.test(premier.texte), premier.texte);
-  check('… et « Voir mon prix » reste entier au-dessus de la barre du bas (360 × 740)',
-    premier.btnBas <= premier.barreHaut, JSON.stringify(premier));
+  /* La place de « Voir mon prix » au-dessus de la barre se mesure sur le
+     site CONSTRUIT (la façade change la mise en page) : test-public-avis-google.mjs
+     le fait à 360 × 740, à l'heure réelle — c'est lui qui a vu le défaut. */
   await ctx3.close();
 }
 

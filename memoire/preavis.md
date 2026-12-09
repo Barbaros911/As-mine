@@ -255,3 +255,9 @@ date et l'heure (`#noteAssistance`), sans rien refuser, sur la règle déjà
 (`maintenantParisMin()`). « Dès que possible » garde sa propre phrase
 (`asap_nuit`), qui dit désormais que personne ne confirme la nuit au lieu de
 « la réponse peut être plus lente ».
+
+Mesure du 9/12/2026 : affichée d'office sous l'heure, la phrase de nuit
+poussait « Voir mon prix » sous la barre du bas d'un 360 × 740
+(`test-public-avis-google.mjs`, à l'heure réelle). Elle n'apparaît donc sous
+l'heure qu'une fois la date ou l'heure touchée, et elle est toujours redite
+au-dessus de « Envoyer ma demande » (`#noteAssistanceEnvoi`).
