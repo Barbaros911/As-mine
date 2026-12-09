@@ -304,27 +304,22 @@ check('… l\'arrondi à la dizaine', /arrondi à la dizaine/i.test(cgv));
 check('… et le montant minimum par course', /montant minimum/i.test(cgv));
 check('elles ne promettent plus une mise à disposition réservable en ligne',
   /ne se réservent pas depuis le Service/i.test(cgv));
-/* Depuis le 10/10/2026 le client ne déclare plus de mode : il paie le lien
-   du chauffeur avant le départ. Les CGV doivent le dire — le chauffeur part
-   une fois le paiement reçu —, avec le non-remboursement et le remboursement intégral quand la course n'a pas
-   lieu de notre fait. */
-check('le paiement par lien avant le départ y figure, avec ses deux règles de remboursement',
-  /lien de paiement du chauffeur/i.test(cgv) && /se met en route une fois le paiement reçu/.test(cgv)
-  && /totalité du prix payé/.test(cgv));
-/* UNE FOIS PAYÉE, LA COURSE NE S'ANNULE PLUS (11/10/2026, Barbaros) : le
-   paiement engage le Client, et l'article dit POURQUOI — le chauffeur a
-   réservé le créneau et refusé d'autres courses. */
-check('après paiement : engagement ferme, plus d\'annulation, aucun remboursement, et la raison',
-  /engagement ferme et définitif/.test(cgv) && /ne peut plus être annulée par le Client/.test(cgv)
-  && /aucun remboursement, ni total ni partiel/.test(cgv) && /renonce à accepter d'autres courses/.test(cgv));
-/* PLUS AUCUN RÈGLEMENT À BORD (11/10/2026, Barbaros) : toute course est
-   payée par lien avant la prise en charge, comptoir d'hôtel compris. Le
-   barème 30 % / 50 % n'existait que pour le paiement à bord : il part avec. */
-check('plus aucun règlement à bord, et plus de barème d\'annulation',
-  /Aucun paiement n'est accepté à bord du véhicule/.test(cgv)
-  && !/30 %|50 %|réglée à bord|en espèces ou par carte bancaire/.test(cgv));
-check('le Client paie avant la prise en charge, et un impayé lève la réservation sans frais',
-  /payée en totalité avant la prise en charge/.test(cgv) && /lever la réservation/.test(cgv));
+/* RÉSERVEZ MAINTENANT, PAYEZ À BORD (décembre 2026, Barbaros) : le client
+   règle son chauffeur à bord, par carte ou en espèces, sans acompte ; le
+   contrat se forme à la confirmation expresse d'Elatransfer, après
+   attribution d'un chauffeur ; un « Tarif à confirmer » n'est confirmé
+   qu'une fois son prix accepté. Les règles du lien (paiement avant le départ,
+   engagement ferme une fois payé, réservation levée faute de paiement) ne
+   doivent plus y figurer. Aucun barème d'annulation n'est inventé. */
+check('le paiement se fait à bord, au chauffeur, par carte ou en espèces, sans acompte',
+  /directement au chauffeur, à bord du véhicule, par carte bancaire ou en espèces/.test(cgv)
+  && /Aucun paiement ni acompte/.test(cgv) && /ne dépend d'aucun paiement anticipé/.test(cgv));
+check('le contrat se forme à la confirmation, et un tarif à confirmer attend l\'accord du Client',
+  /confirmation expresse/i.test(cgv) && /n'est confirmée qu'une fois son prix porté à la connaissance du Client et accepté par lui/.test(cgv));
+check('plus aucune règle du paiement par lien avant le départ',
+  !/se met en route une fois le paiement reçu|payée en totalité avant la prise en charge|lever la réservation|Aucun paiement n'est accepté à bord|engagement ferme et définitif/.test(cgv));
+check('aucun barème d\'annulation inventé',
+  !/30 %|50 %|frais d'annulation de/.test(cgv));
 check('plus aucun « {{m}} » non remplacé', !cgv.includes('{{m}}'));
 
 /* AUCUN TROU DANS AUCUN DOCUMENT, dans les deux langues.

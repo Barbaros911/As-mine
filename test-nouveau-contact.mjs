@@ -161,9 +161,11 @@ async function tunnel(options){
   check('la politique de confidentialité nomme Telegram, plus iMessage, en français',
     pol.fr.includes('Telegram') && !pol.fr.includes('iMessage') && pol.fr.includes('moyen de contact choisi'));
   check('et en anglais', pol.en.includes('Telegram') && !pol.en.includes('iMessage') && pol.en.includes('channel chosen'));
-  check('elle dit le paiement par lien, plus « règle actuellement le chauffeur »',
-    pol.fr.includes('lien de paiement du chauffeur') && !/actuellement le chauffeur/.test(pol.fr)
-    && pol.en.includes("driver's payment link") && !/currently pays/.test(pol.en));
+  /* Décembre 2026 : réservez maintenant, payez à bord. La politique le dit,
+     et ne parle plus du lien de paiement. */
+  check('elle dit le paiement à bord, au chauffeur, plus le lien de paiement',
+    /directement au chauffeur, à bord, par carte bancaire ou en espèces/.test(pol.fr) && !/lien de paiement/.test(pol.fr)
+    && /pays the driver directly, on board, by card or in cash/.test(pol.en) && !/payment link/.test(pol.en));
   await ctx.close();
 }
 
