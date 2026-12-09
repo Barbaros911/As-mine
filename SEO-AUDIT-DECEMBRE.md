@@ -242,3 +242,37 @@ Une demande n'est pas une réservation ; un clic n'est pas une course.
 téléphone ni adresse ne part. La réservation **confirmée** se lit au
 Registre (provenance de la course), pas dans la mesure : c'est la seule
 source fiable.
+
+---
+
+## Mise à jour du 9 décembre (soir) — premières mesures Search Console
+
+Captures envoyées par Barbaros, lues ici (**[GOOGLE]**, propriété
+elatransfer.com) :
+
+| Mesure | Valeur | Période / date |
+|---|---|---|
+| Clics (recherche Web) | **39** | 3 derniers mois (11/09 → 08/12) |
+| Impressions | **1,06 k** | idem |
+| CTR moyen (calculé) | ≈ 3,7 % | idem |
+| Pays des clics | France 38, Suisse 1 | idem |
+| Pages indexées | **8** | rapport du 30/11/2026 |
+| Pages non indexées | **30**, 7 motifs | idem |
+| Motifs | bloquée par robots.txt · page avec redirection · autre page avec balise canonique correcte · introuvable (404) · **erreur liée à des redirections** · détectée, non indexée · explorée, non indexée | idem |
+| Core Web Vitals | « Aucune donnée » (trafic trop faible pour Google) | — |
+| Données structurées | Fils d'Ariane : 4 valides, 0 non valide | — |
+
+**Lecture.** Les 30 « non indexées » ne sont pas toutes un problème : les
+motifs robots.txt (`?h=`, `?reception=`, `/demo/`, `?lang=`), redirection
+(anciennes adresses `.html`), canonique (`/application.html`, `?ok=`, `?doc=`)
+et 404 sont **voulus**. Trois motifs demandent les adresses exactes avant toute
+conclusion :
+1. **Erreur liée à des redirections** — anormal par nature (boucle, chaîne
+   trop longue ou adresse invalide). Cause non prouvée.
+2. **Détectée, actuellement non indexée** et 3. **Explorée, actuellement non
+   indexée** — à croiser avec les 10 adresses du plan : 8 indexées sur 38
+   connues ne dit pas encore lesquelles du plan manquent.
+
+Le trafic reste faible (≈ 0,4 clic par jour) ; les impressions montent fin
+novembre. Requêtes, pages et marque / hors marque : à lire dans les onglets
+« Requêtes » et « Pages » du rapport Performances.
