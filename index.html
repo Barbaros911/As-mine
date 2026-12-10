@@ -14564,7 +14564,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
           /* « Tarif à confirmer » : le champ du lien est là, la phrase dit
              à quoi il sert (l'exception du 10/12/2026). */
           + (bonBord.course && bonBord.course.tarifAConfirmer
-             ? " Tarif à confirmer : au cas par cas, vous pouvez coller ici un lien de paiement d'avance du chauffeur ; le client l'accepte avec le prix." : "")
+             ? " Tarif à confirmer : au cas par cas, vous pouvez coller ici un lien de paiement d'avance du chauffeur ; le client l'accepte avec le prix (remboursé si annulé 48 h avant)." : "")
       : sansPrix(bonBord) ? "Fixez d'abord le prix : le lien doit porter le montant exact."
       : "Le lien doit porter " + euros(bonBord.prix.total) + ". Le chauffeur se met en route une fois le paiement reçu.";
     jugerLienPrix();
@@ -14781,13 +14781,14 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
          montre à une banque si le paiement est contesté. Le remboursement
          d'une course que nous n'assurons pas est aux seules CGV (art. 7) :
          Barbaros ne veut pas l'annoncer, il est dû de toute façon. */
-      /* Depuis le 10/12/2026 l'annulation est gratuite avant la prise en
-         charge (CGV art. 7) : un paiement d'avance est alors remboursé. La
+      /* Depuis le 10/12/2026 (CGV art. 7) : un paiement d'avance est
+         remboursé si l'annulation arrive au moins 48 h avant la prise en
+         charge ; après, ou en cas d'absence, il ne l'est pas. La
          phrase de non-remboursement ne reste que pour une course de la
          période du lien obligatoire (10/10–9/12/2026). */
       l.push(bon.paiement === "lien"
         ? "En cas d'annulation de votre part, le paiement n'est pas remboursé."
-        : "Annulation gratuite avant la prise en charge : le paiement vous est alors remboursé.");
+        : "Annulation jusqu'à 48 h avant la prise en charge : le paiement vous est remboursé. Après, ou en cas d'absence, il ne l'est pas.");
     }
     l.push("Votre bon : " + lien);
     return l.join("\n");

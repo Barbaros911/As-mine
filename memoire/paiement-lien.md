@@ -270,3 +270,13 @@ non-remboursement ne restant qu'aux courses `lien` d'avant.
 
 Toujours ouverts : l'absence d'un client qui a **payé d'avance** (l'exception)
 — les CGV ne disent rien de ce cas ; le tiers payeur ; la capacité bagages.
+
+**Même jour, sa réponse au point resté ouvert** (« Avec ton avis expert, on
+rembourse 48 avant annulation ») : pour une course **payée d'avance par
+lien** (l'exception), le prix est remboursé si l'annulation arrive **au
+moins 48 heures avant** la prise en charge ; plus tard, ou client absent,
+aucun remboursement. Raison donnée : le chauffeur a bloqué une longue course
+et refusé d'autres clients ; 48 h lui laissent le temps d'en retrouver une.
+Une course réglée à bord reste annulable sans frais jusqu'à la prise en
+charge. CGV art. 5 (le client en est informé avec le prix) et 7 ; message
+de l'admin pour l'exception.

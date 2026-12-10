@@ -293,8 +293,8 @@ await p2.fill('#bbLienPaiement', 'https://pay.sumup.com/b2c/TAC01');
 await p2.evaluate(()=>{ window.__liens = []; });
 await p2.locator('#btnPrevenirClient').click(); await p2.waitForTimeout(300);
 const confTac = decodeURIComponent(((await p2.evaluate(()=>window.__liens[0])) || '').split('text=')[1] || '');
-check('… collé, le lien part dans le message, avec l\'annulation gratuite',
-  confTac.includes('Lien de paiement : https://pay.sumup.com/b2c/TAC01') && /Annulation gratuite avant la prise en charge/.test(confTac)
+check('… collé, le lien part dans le message, avec la règle des 48 h',
+  confTac.includes('Lien de paiement : https://pay.sumup.com/b2c/TAC01') && /Annulation jusqu'à 48 h avant la prise en charge : le paiement vous est remboursé/.test(confTac)
   && !/n'est pas remboursé|Paiement : à bord/.test(confTac), confTac.replace(/\n/g,' | '));
 check('une course à bord ordinaire ne propose toujours aucun lien', await ouvrirBon("ELA-26-12-BORD1")
   && !(await p2.locator('#bbChampLien').isVisible()));

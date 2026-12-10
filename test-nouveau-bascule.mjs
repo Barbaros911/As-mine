@@ -329,9 +329,14 @@ check('annulation gratuite à tout moment avant la prise en charge',
   /annuler ou reporter sa course sans frais, à tout moment avant la prise en charge/.test(cgv));
 check('client absent : ses demandes suivantes peuvent être refusées, la course n\'est pas « due »',
   /refuser les demandes ultérieures de ce Client/.test(cgv) && !/course est due en totalité|du fait du Client, dans les conditions/.test(cgv));
-check('le lien d\'avance : seulement pour un « Tarif à confirmer », au cas par cas, remboursé si annulé',
-  /« Tarif à confirmer » \(article 4\), Elatransfer peut, au cas par cas/.test(cgv)
-  && /payé à l'avance \(article 5\), il lui est remboursé en totalité/.test(cgv));
+check('le lien d\'avance : seulement pour un « Tarif à confirmer », au cas par cas',
+  /« Tarif à confirmer » \(article 4\), Elatransfer peut, au cas par cas/.test(cgv));
+/* PAYÉ D'AVANCE : REMBOURSÉ SI ANNULÉ AU MOINS 48 H AVANT (10/12/2026,
+   Barbaros : « on rembourse 48 avant annulation »). Plus tard, ou absent :
+   aucun remboursement. Réglé à bord : sans frais jusqu'à la prise en charge. */
+check('payé d\'avance : remboursé si annulé 48 h avant ; plus tard ou absent, rien',
+  /payée à l'avance \(article 5\), le prix est remboursé en totalité[^.]*au moins 48 heures avant l'heure de prise en charge ; une annulation plus tardive, ou l'absence du Client, ne donne lieu à aucun remboursement/.test(cgv)
+  && /Pour une course réglée à bord, le Client peut annuler ou reporter sa course sans frais/.test(cgv));
 check('plus aucun « {{m}} » non remplacé', !cgv.includes('{{m}}'));
 
 /* AUCUN TROU DANS AUCUN DOCUMENT, dans les deux langues.
