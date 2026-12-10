@@ -14,8 +14,8 @@
    « Payé » est un geste à part — confirmée ne veut pas dire payée. Les
    courses réservées sous la règle du lien GARDENT leur lien, leurs
    contrôles et leur message (historique préservé).
-   La nuit : une demande programmée entre 22 h et 7 h (Paris) pour un départ
-   avant 8 h porte une phrase sous l'heure, sans être refusée.
+   La nuit : l'assistance répond 24 h/24 (décembre 2026) ; aucune phrase de
+   nuit, aucun refus.
 
    Lancer :  npx http-server -p 8099 -s .
              node test-nouveau-paiement.mjs
@@ -85,6 +85,10 @@ check('aucune heure limite de paiement n\'est annoncée',
   !/\b2 h\b|au plus tard|heure limite/.test(regles.join(' ')), regles.join(' | '));
 check('le numéro pour un départ immédiat est dans le bloc, et il se compose',
   (await p.locator('#paiementLien a[href="tel:+33759312433"]').count()) === 1);
+/* Décembre 2026, Barbaros : « départ immédiat ou réservation 24h24 ». */
+check('la ligne du numéro dit « Départ immédiat ou réservation 24 h/24 », sans plage horaire',
+  /^Départ immédiat ou réservation 24\sh\/24\s:/.test((await p.locator('#paiementLien [data-t="paiement_tel"]').innerText()).trim()),
+  await p.locator('#paiementLien [data-t="paiement_tel"]').innerText());
 const posRegle = await p.evaluate(()=>({
   r: document.getElementById('paiementLien').getBoundingClientRect().top + scrollY,
   b: document.getElementById('btnConfirmer').getBoundingClientRect().top + scrollY }));
@@ -151,7 +155,7 @@ await p.locator('#btnContinuer').click(); await p.waitForTimeout(300);
 const blocEn = await p.locator('#blocPaiement').innerText();
 check('tout le bloc du paiement parle anglais : pay on board, card or cash, no deposit',
   !/[àéèêîôûç]/i.test(blocEn) && /pay on board/i.test(blocEn) && /card or cash/i.test(blocEn)
-  && /no deposit/i.test(blocEn) && !/payment link/i.test(blocEn) && /by phone/i.test(blocEn),
+  && /no deposit/i.test(blocEn) && !/payment link/i.test(blocEn) && /Immediate departure or booking, 24\/7/.test(blocEn),
   blocEn.replace(/\n/g,' | '));
 await p.fill('#clientNom','John Smith'); await p.fill('#clientTel','+44 7700 900000');
 await p.evaluate(()=>{ if(document.querySelector('#blocContact [aria-pressed="true"]')) return; const b=[...document.querySelectorAll('#blocContact [data-contact]')].find(e=>e.offsetParent); if(b) b.click(); });
@@ -286,53 +290,27 @@ check('aucun débordement horizontal dans l\'admin',
 check('aucun débordement horizontal',
   (await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth))===0);
 
-/* ---- LA NUIT : UNE PHRASE SOUS L'HEURE, JAMAIS UN REFUS ----
-   L'horloge est figée à Paris. À 23 h 30, un départ le lendemain à 5 h 30
-   ne sera lu qu'à 7 h : la phrase s'affiche, le bouton reste actif. À
-   10 h le lendemain, rien. À 15 h, rien non plus, même pour 5 h 30. */
+/* ---- LA NUIT : AUCUNE PHRASE, AUCUN REFUS (décembre 2026) ----
+   L'assistance répond 24 h/24 (Barbaros). À 4 h 30, heure de Paris, un
+   départ à 5 h 30 se demande comme en plein jour : ni phrase « lue à partir
+   de 7 h », ni refus, et « Voir mon prix » reste actif. */
 {
   const ctx3 = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR',timezoneId:'Europe/Paris'});
   const p3 = await ctx3.newPage();
   p3.on('pageerror',e=>errs.push(e.message));
   await p3.route('**supabase.co/**', r => r.fulfill({status:201, body:''}));
-  const essai = async (maintenant, date, heure) => {
-    await p3.clock.setFixedTime(new Date(maintenant));
-    await p3.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
-    await p3.waitForTimeout(300);
-    await p3.fill('#date', date); await p3.fill('#heure', heure);
-    await p3.locator('#heure').dispatchEvent('change'); await p3.waitForTimeout(100);
-    return { visible: await p3.locator('#noteAssistance').isVisible(),
-             texte: (await p3.locator('#noteAssistance').textContent()) || '',
-             refus: await p3.locator('#heurePassee').isVisible() };
-  };
-  const a = await essai('2026-12-09T23:30:00+01:00', '2026-12-10', '05:30');
-  check('la nuit, un départ avant 8 h porte la phrase « lue à partir de 7 h »',
-    a.visible && /à partir de 7/.test(a.texte) && /réservez la veille avant 22/.test(a.texte), a.texte);
-  check('… sans être refusé', !a.refus);
-  const b2 = await essai('2026-12-09T23:30:00+01:00', '2026-12-10', '10:00');
-  check('la nuit, un départ à 10 h le lendemain n\'a pas la phrase', !b2.visible);
-  const c3 = await essai('2026-12-10T03:00:00+01:00', '2026-12-10', '07:45');
-  check('à 3 h, un départ à 7 h 45 le même matin porte la phrase', c3.visible);
-  const d4 = await essai('2026-12-09T15:00:00+01:00', '2026-12-10', '05:30');
-  check('pendant l\'assistance, pas de phrase (la veille avant 22 h suffit)', !d4.visible);
-  /* AU PREMIER ÉCRAN, la phrase n'est pas sous l'heure : elle poussait
-     « Voir mon prix » sous la barre du bas d'un 360 × 740. Elle attend que
-     le client touche à l'heure, et elle est toujours redite au-dessus de
-     « Envoyer ma demande », là où il s'engage. */
-  await p3.setViewportSize({width:360,height:740});
   await p3.clock.setFixedTime(new Date('2026-12-09T04:30:00+01:00'));
   await p3.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
-  await p3.waitForTimeout(400);
-  const premier = await p3.evaluate(()=>{
-    const n = document.getElementById('noteAssistance'), e = document.getElementById('noteAssistanceEnvoi');
-    return { sousHeure: !n.hidden, envoi: !!e && !e.hidden, texte: e ? e.textContent : '' };
-  });
-  check('à 4 h 30, au premier écran, la phrase n\'est pas sous l\'heure', !premier.sousHeure);
-  check('… mais elle est prête au-dessus de « Envoyer ma demande »',
-    premier.envoi && /à partir de 7/.test(premier.texte), premier.texte);
-  /* La place de « Voir mon prix » au-dessus de la barre se mesure sur le
-     site CONSTRUIT (la façade change la mise en page) : test-public-avis-google.mjs
-     le fait à 360 × 740, à l'heure réelle — c'est lui qui a vu le défaut. */
+  await p3.waitForTimeout(300);
+  await p3.fill('#date', '2026-12-09'); await p3.fill('#heure', '05:30');
+  await p3.locator('#heure').dispatchEvent('change'); await p3.waitForTimeout(100);
+  const page = await p3.evaluate(()=>document.body.innerText);
+  check('la nuit, aucune phrase « lue à partir de 7 h » ni « personne ne confirme »',
+    !/à partir de 7|personne ne confirme|réservez la veille/.test(page));
+  check('… plus aucun élément de note de nuit dans la page',
+    (await p3.locator('#noteAssistance, #noteAssistanceEnvoi').count()) === 0);
+  check('… et la demande n\'est pas refusée', !(await p3.locator('#heurePassee').isVisible())
+    && !(await p3.locator('#btnVoirPrix').isDisabled()));
   await ctx3.close();
 }
 

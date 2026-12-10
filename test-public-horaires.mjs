@@ -1,6 +1,10 @@
 /* =====================================================================
-   TEST-PUBLIC-HORAIRES.MJS — réservation 24 h/24, assistance humaine 7 h–22 h
+   TEST-PUBLIC-HORAIRES.MJS — réservation et assistance humaine 24 h/24
    ---------------------------------------------------------------------
+   DÉCEMBRE 2026, Barbaros : quelqu'un répond au téléphone la nuit. L'ancienne
+   plage (7 h–22 h, posée le 22/10/2026) et la phrase de nuit sont retirées
+   partout ; .github/scripts/textes-interdits.mjs refuse qu'elles reviennent.
+   Avant :
    22 octobre 2026, Barbaros : « réservation 24/24, assistance humaine 7/22,
    écrit partout comme un expert ». Trois règles, éprouvées sur le site
    CONSTRUIT (la recette publie des pages que le dépôt ne montre pas seul) :
@@ -12,11 +16,9 @@
    2. UNE HEURE NE SE COUPE JAMAIS EN FIN DE LIGNE (« 7 h– » / « 22 h »), ni
       le numéro. Mesuré SANS la police du site : c'est le pire cas (réseau
       lent, police pas encore arrivée), et c'est là que la coupure se voyait.
-   3. GOOGLE LIT LA MÊME CHOSE : le service client de 07:00 à 22:00, les
-      réservations de 00:00 à 23:59, les sept jours.
-   La phrase de nuit (22 h–7 h, heure de Paris) est éprouvée dans
-   test-nouveau-preavis ; la ligne du comptoir et le bon, dans
-   test-reception-bon.
+   3. GOOGLE LIT LA MÊME CHOSE : le service client et les réservations de
+      00:00 à 23:59, les sept jours.
+   La ligne du comptoir et le bon sont éprouvés dans test-reception-bon.
    ===================================================================== */
 import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
@@ -45,8 +47,8 @@ const check = (n, c, d = '') => (c ? ok : ko).push(n + (d ? ' — ' + d : ''));
 /* Le U+2060 (après le tiret) et les insécables sont invisibles : on les
    ramène à une espace ordinaire avant de lire. */
 const plat = t => (t || '').replace(/⁠/g, '').replace(/\s+/g, ' ');
-const HEURES_FR = /7 h ?– ?22 h|de 7 h à 22 h/;
-const HEURES_EN = /7 am ?– ?10 pm|from 7 am to 10 pm/;
+const HEURES_FR = /24 h ?\/ ?24/;
+const HEURES_EN = /24\/7/;
 
 const b = await chromium.launch();
 async function ouvrir(w, chemin, police = true) {
@@ -79,28 +81,23 @@ for (const [chemin, langue] of PAGES) {
   if (lu.tel) check(`${chemin} : le numéro proposé s'accompagne des horaires d'assistance`,
     (langue === 'fr' ? HEURES_FR : HEURES_EN).test(texte), langue);
   check(`${chemin} : aucun ancien horaire (5 h, 5 am)`, !/\b5 ?h ?– ?22|22 h à 5 h|\b5 am|to 5 am/.test(texte));
-  check(`${chemin} : aucune assistance humaine promise 24 h/24`,
-    !/(assistance humaine|live support|human support)[^.·]{0,12}24 ?(h ?\/ ?24|\/7)/i.test(texte));
+  check(`${chemin} : plus aucune plage 7 h–22 h, ni « personne ne confirme » la nuit`,
+    !/\b7 ?h ?– ?22 ?h|de 7 h à 22 h|7 am ?– ?10 pm|from 7 am to 10 pm|personne ne confirme|nobody confirms/i.test(texte));
   await p.context().close();
 }
 
-/* LA PAGE PRO NE MET EN SCÈNE AUCUNE HEURE OÙ PERSONNE NE RÉPOND (#426,
-   25/10/2026). Son premier défi disait « Il le demande à 5 h » sous
-   « Assistance humaine de 7 h à 22 h » : le directeur lisait que sa demande
-   tomberait dans le vide. Toute heure citée sur la page, en français comme en
-   anglais, tombe dans la plage d'assistance qu'elle annonce. */
+/* LA PAGE PRO DIT LA NUIT (#426, 25/10/2026 ; décembre 2026) : un hôtel
+   d'aéroport, avec des départs à 5 h, lit que l'assistance répond 24 h/24,
+   en français et en anglais, et qu'aucune heure n'est sans réponse. */
 {
   const p = await ouvrir(390, '/professionnels/');
-  const lire = () => p.evaluate(() => document.body.innerText);
-  const heures = (t, l) => l === 'fr'
-    ? [...plat(t).matchAll(/\b(\d{1,2}) ?h\b/g)].map(m => +m[1])
-    : [...plat(t).matchAll(/\b(\d{1,2}) ?(am|pm)\b/g)].map(m => (+m[1] % 12) + (m[2] === 'pm' ? 12 : 0));
-  const fr = heures(await lire(), 'fr');
+  const lire = async () => plat(await p.evaluate(() => document.body.innerText));
+  const fr = await lire();
   await p.click('#langue'); await p.waitForTimeout(300);
-  const en = heures(await lire(), 'en');
-  const hors = [...fr, ...en].filter(h => h < 7 || h > 22);
-  check('/professionnels/ : toute heure citée (FR et EN) tombe entre 7 h et 22 h, la plage d\'assistance annoncée',
-    fr.length > 0 && en.length > 0 && hors.length === 0, JSON.stringify({ fr, en }));
+  const en = await lire();
+  check('/professionnels/ : la page dit « 24 h/24 » en français et « 24/7 » en anglais, sans plage horaire',
+    /24 h\/24/.test(fr) && /24\/7/.test(en) && !/personne ne (confirme|répond)|7 h ?– ?22|de 7 h à 22|7 am|10 pm|nobody (confirms|answers)/i.test(fr + ' ' + en),
+    (fr.match(/[^.]*24 h\/24[^.]*/) || [''])[0]);
   await p.context().close();
 }
 
@@ -111,9 +108,9 @@ for (const [chemin, langue] of [['/', 'fr'], ['/?lang=en', 'en']]) {
   const l = await p.evaluate(() => [document.querySelector('.hero-notes'), document.querySelector('.pied-horaires')]
     .map(e => e ? e.textContent : ''));
   check(`${chemin} : le bandeau et le pied disent la même phrase`, !!l[0] && l[0] === l[1], JSON.stringify(l.map(plat)));
-  check(`${chemin} : réservation en ligne à toute heure, assistance aux heures dites`,
-    langue === 'fr' ? /^Réservation 24 h\/24 · Assistance humaine 7 h–22 h$/.test(plat(l[0]))
-                    : /^Book 24\/7 · Live support 7 am–10 pm \(Paris time\)$/.test(plat(l[0])), plat(l[0]));
+  check(`${chemin} : réservation et assistance humaine 24 h/24`,
+    langue === 'fr' ? /^Réservation et assistance humaine 24 h\/24$/.test(plat(l[0]))
+                    : /^Booking and live support 24\/7$/.test(plat(l[0])), plat(l[0]));
   await p.context().close();
 }
 
@@ -165,14 +162,14 @@ check(`aucune heure ni aucun numéro coupé en fin de ligne (${blocs} blocs, 320
   const jours = c => [].concat((c.hoursAvailable || {}).dayOfWeek || []).length;
   const service = cps.find(c => c.contactType === 'customer service') || {};
   const resa = cps.find(c => c.contactType === 'reservations') || {};
-  check('Google : le service client (téléphone) répond de 07:00 à 22:00, les sept jours',
-    service.telephone === '+33759312433' && (service.hoursAvailable || {}).opens === '07:00'
-      && service.hoursAvailable.closes === '22:00' && jours(service) === 7, JSON.stringify(service.hoursAvailable));
+  check('Google : le service client (téléphone) répond de 00:00 à 23:59, les sept jours',
+    service.telephone === '+33759312433' && (service.hoursAvailable || {}).opens === '00:00'
+      && service.hoursAvailable.closes === '23:59' && jours(service) === 7, JSON.stringify(service.hoursAvailable));
   check('Google : les réservations en ligne sont ouvertes de 00:00 à 23:59, les sept jours',
     resa.url === 'https://elatransfer.com/' && (resa.hoursAvailable || {}).opens === '00:00'
       && resa.hoursAvailable.closes === '23:59' && jours(resa) === 7, JSON.stringify(resa.hoursAvailable));
-  check('Google : aucun point de contact téléphonique annoncé 24 h/24',
-    !cps.some(c => c.telephone && (c.hoursAvailable || {}).opens === '00:00'));
+  check('Google : plus aucun point de contact annoncé de 07:00 à 22:00',
+    !cps.some(c => (c.hoursAvailable || {}).opens === '07:00' || (c.hoursAvailable || {}).closes === '22:00'));
   await p.context().close();
 }
 
