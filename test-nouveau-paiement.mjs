@@ -195,7 +195,8 @@ await ctx2.addInitScript((liste)=>{
 }, [course("ELA-26-09-0001",{paiement:"carte", paiementNom:"Carte bancaire"}),
     course("ELA-26-09-0002",{}),
     course("ELA-26-10-LIEN1",Object.assign({statut:"confirmee"},LIEN,CH),{date:jourDans(1), heure:"15:00"}),
-    course("ELA-26-12-BORD1",Object.assign({},BORD),{date:jourDans(2), heure:"09:00"})]);
+    course("ELA-26-12-BORD1",Object.assign({},BORD),{date:jourDans(2), heure:"09:00"}),
+    course("ELA-26-12-TAC01",Object.assign({statut:"confirmee"},BORD,CH),{date:jourDans(3), heure:"10:00", tarifAConfirmer:true})]);
 await p2.goto('http://127.0.0.1:8099/index.html?exploitant=1',{waitUntil:'domcontentloaded'});
 await p2.waitForTimeout(700);
 async function ouvrirBon(ref){
@@ -273,6 +274,7 @@ const conf = decodeURIComponent(((await p2.evaluate(()=>window.__liens[0])) || '
 check('course « lien » : « Prévenir le client » écrit encore son lien, avec le montant',
   conf.includes('Lien de paiement : https://pay.sumup.com/b2c/QWERTY') && conf.includes('70,00 €'), conf.replace(/\n/g,' | '));
 check('… et pas la ligne « à bord »', !/Paiement : à bord/.test(conf));
+
 check('le lien est enregistré sur la course', (await stocke("ELA-26-10-LIEN1")).lienPaiement === 'https://pay.sumup.com/b2c/QWERTY');
 await p2.locator('#bbPaye').check(); await p2.waitForTimeout(250);
 check('« Payé » s\'enregistre sur la course', !!(await stocke("ELA-26-10-LIEN1")).paye);
@@ -280,6 +282,22 @@ await p2.evaluate(()=>{ window.__liens = []; });
 await p2.locator('#btnPrevenirClient').click(); await p2.waitForTimeout(300);
 const conf2 = decodeURIComponent(((await p2.evaluate(()=>window.__liens[0])) || '').split('text=')[1] || '');
 check('une course payée ne réclame plus de paiement', conf2 && !/Lien de paiement/.test(conf2), conf2.replace(/\n/g,' | '));
+
+/* L'EXCEPTION DU LIEN (10 décembre 2026, Barbaros) : un lien d'avance ne
+   s'offre QUE sur une demande « Tarif à confirmer », au cas par cas. Collé,
+   il part dans le message, avec l'annulation gratuite (CGV art. 7) — jamais
+   la phrase de non-remboursement de la période du lien obligatoire. */
+check('« Tarif à confirmer » : le bon propose le champ du lien', await ouvrirBon("ELA-26-12-TAC01")
+  && await p2.locator('#bbChampLien').isVisible());
+await p2.fill('#bbLienPaiement', 'https://pay.sumup.com/b2c/TAC01');
+await p2.evaluate(()=>{ window.__liens = []; });
+await p2.locator('#btnPrevenirClient').click(); await p2.waitForTimeout(300);
+const confTac = decodeURIComponent(((await p2.evaluate(()=>window.__liens[0])) || '').split('text=')[1] || '');
+check('… collé, le lien part dans le message, avec l\'annulation gratuite',
+  confTac.includes('Lien de paiement : https://pay.sumup.com/b2c/TAC01') && /Annulation gratuite avant la prise en charge/.test(confTac)
+  && !/n'est pas remboursé|Paiement : à bord/.test(confTac), confTac.replace(/\n/g,' | '));
+check('une course à bord ordinaire ne propose toujours aucun lien', await ouvrirBon("ELA-26-12-BORD1")
+  && !(await p2.locator('#bbChampLien').isVisible()));
 check('aucun débordement horizontal dans l\'admin',
   (await p2.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth))===0);
 

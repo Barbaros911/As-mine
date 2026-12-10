@@ -13538,8 +13538,15 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      courses se règlent À BORD (« payableABord ») : aucun lien, aucune heure
      limite, aucun écriteau « paiement attendu », et rien ne bloque la
      confirmation faute de paiement. */
-  function payableParLien(c){ return !!c && c.paiement === "lien"; }
-  function payableABord(c){ return !!c && c.paiement === "bord"; }
+  /* L'EXCEPTION DU LIEN (10 décembre 2026, Barbaros : « lien de paiement
+     d'avance seulement pour les Tarif à confirmer, au cas par cas »). Une
+     course « bord » dont le tarif était à confirmer devient payable par lien
+     dès que Barbaros y colle un lien ; jamais une course ordinaire. */
+  function lienDexception(c){
+    return !!c && c.paiement === "bord" && !!c.lienPaiement && !!(c.course && c.course.tarifAConfirmer);
+  }
+  function payableParLien(c){ return !!c && (c.paiement === "lien" || lienDexception(c)); }
+  function payableABord(c){ return !!c && c.paiement === "bord" && !lienDexception(c); }
   /* LE LIEN NE PART QUE S'IL EST UNE VRAIE ADRESSE https. Un nom de service
      inconnu n'est pas refusé — le chauffeur peut avoir un autre outil —
      mais il est SIGNALÉ : le client fait confiance à un lien envoyé au nom
@@ -14529,7 +14536,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function remplirPaiementBon(c){
     var bloc = document.getElementById("blocLienPaiement");
     if(!bloc) return;
-    var avecLien = payableParLien(c) || !!c.lienPaiement;
+    var avecLien = payableParLien(c) || !!c.lienPaiement
+                   || (c.paiement === "bord" && !!(c.course && c.course.tarifAConfirmer));
     bloc.hidden = !(avecLien || payableABord(c));
     document.getElementById("bbChampLien").hidden = !avecLien;
     document.getElementById("bbLienPaiement").value = c.lienPaiement || "";
@@ -14550,9 +14558,13 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       : "";
     var note = document.getElementById("bbLimitePaiement");
     note.textContent = bonBord.paye ? "Payé."
-      : (payableABord(bonBord) && !bonBord.lienPaiement)
+      : (payableABord(bonBord) && !lienSaisi())
         ? "À bord, directement au chauffeur, par carte ou en espèces" + (sansPrix(bonBord) ? "." : " : " + euros(bonBord.prix.total) + ".")
           + " Le départ ne dépend d'aucun paiement anticipé."
+          /* « Tarif à confirmer » : le champ du lien est là, la phrase dit
+             à quoi il sert (l'exception du 10/12/2026). */
+          + (bonBord.course && bonBord.course.tarifAConfirmer
+             ? " Tarif à confirmer : au cas par cas, vous pouvez coller ici un lien de paiement d'avance du chauffeur ; le client l'accepte avec le prix." : "")
       : sansPrix(bonBord) ? "Fixez d'abord le prix : le lien doit porter le montant exact."
       : "Le lien doit porter " + euros(bonBord.prix.total) + ". Le chauffeur se met en route une fois le paiement reçu.";
     jugerLienPrix();
@@ -14769,7 +14781,13 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
          montre à une banque si le paiement est contesté. Le remboursement
          d'une course que nous n'assurons pas est aux seules CGV (art. 7) :
          Barbaros ne veut pas l'annoncer, il est dû de toute façon. */
-      l.push("En cas d'annulation de votre part, le paiement n'est pas remboursé.");
+      /* Depuis le 10/12/2026 l'annulation est gratuite avant la prise en
+         charge (CGV art. 7) : un paiement d'avance est alors remboursé. La
+         phrase de non-remboursement ne reste que pour une course de la
+         période du lien obligatoire (10/10–9/12/2026). */
+      l.push(bon.paiement === "lien"
+        ? "En cas d'annulation de votre part, le paiement n'est pas remboursé."
+        : "Annulation gratuite avant la prise en charge : le paiement vous est alors remboursé.");
     }
     l.push("Votre bon : " + lien);
     return l.join("\n");

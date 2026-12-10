@@ -243,3 +243,30 @@ après confirmation (frais ? délai ?) ; l'absence du client (« prix dû »,
 gardé de l'ancien art. 7, mais comment le recouvrer sans prépaiement ?) ;
 l'équipement carte de chaque chauffeur (le carnet ne le dit pas) ; un
 éventuel tiers payeur (aucun n'est implémenté).
+
+## 10 décembre 2026 — ses réponses aux questions restées ouvertes
+
+Posées pendant la mission SEO (même jour que la PR #464, dans une autre
+session), ses réponses : carte et espèces « Oui, carte et espèces
+garanties » ; portée « Toutes, sauf exceptions » ; à l'objection « c'est
+pas possible si le client paie à bord comme la course m'est due », le
+conseil donné : on ne fait pas payer un absent qu'on ne peut pas
+recouvrer, on cesse de travailler avec lui. Il a répondu « Oui, c'est bon »
+à quatre règles :
+1. **annulation gratuite à tout moment avant la prise en charge** ;
+2. **client absent : il ne paie rien, ses demandes suivantes peuvent être
+   refusées** (l'ancien « la course est due en totalité » est retiré) ;
+3. paiement à bord, carte ou espèces ;
+4. **lien de paiement d'avance seulement pour un « Tarif à confirmer »**
+   (étranger, groupe de plus de sept), au cas par cas, jamais automatique.
+
+Appliqué : CGV art. 5 (l'exception du lien), 7 (annulation, absence) ;
+confidentialité (paiement par lien d'exception) ; datées du 10/12/2026.
+Admin : `lienDexception(c)` — une course `bord` « Tarif à confirmer » qui
+porte un lien devient payable par lien ; le champ du lien ne s'offre que sur
+une telle demande ; son message dit « Annulation gratuite avant la prise en
+charge : le paiement vous est alors remboursé », la phrase de
+non-remboursement ne restant qu'aux courses `lien` d'avant.
+
+Toujours ouverts : l'absence d'un client qui a **payé d'avance** (l'exception)
+— les CGV ne disent rien de ce cas ; le tiers payeur ; la capacité bagages.

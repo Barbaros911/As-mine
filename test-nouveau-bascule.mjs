@@ -320,6 +320,18 @@ check('plus aucune règle du paiement par lien avant le départ',
   !/se met en route une fois le paiement reçu|payée en totalité avant la prise en charge|lever la réservation|Aucun paiement n'est accepté à bord|engagement ferme et définitif/.test(cgv));
 check('aucun barème d\'annulation inventé',
   !/30 %|50 %|frais d'annulation de/.test(cgv));
+/* LES DÉCISIONS DU 10 DÉCEMBRE 2026 (Barbaros, « Oui, c'est bon ») :
+   annulation gratuite à tout moment avant la prise en charge ; un client
+   absent ne paie rien, mais ses demandes suivantes peuvent être refusées ;
+   le lien d'avance n'existe qu'au cas par cas, pour un « Tarif à
+   confirmer », et un prix payé d'avance est remboursé en cas d'annulation. */
+check('annulation gratuite à tout moment avant la prise en charge',
+  /annuler ou reporter sa course sans frais, à tout moment avant la prise en charge/.test(cgv));
+check('client absent : ses demandes suivantes peuvent être refusées, la course n\'est pas « due »',
+  /refuser les demandes ultérieures de ce Client/.test(cgv) && !/course est due en totalité|du fait du Client, dans les conditions/.test(cgv));
+check('le lien d\'avance : seulement pour un « Tarif à confirmer », au cas par cas, remboursé si annulé',
+  /« Tarif à confirmer » \(article 4\), Elatransfer peut, au cas par cas/.test(cgv)
+  && /payé à l'avance \(article 5\), il lui est remboursé en totalité/.test(cgv));
 check('plus aucun « {{m}} » non remplacé', !cgv.includes('{{m}}'));
 
 /* AUCUN TROU DANS AUCUN DOCUMENT, dans les deux langues.
