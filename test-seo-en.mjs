@@ -185,11 +185,12 @@ for (const chemin of pagesEn) {
     lu.faq.length >= 3 && lu.faq.every(r => reponsesEn.includes(r)), lu.faq.filter(r => !reponsesEn.includes(r)).join(' | '));
   /* LES HEURES SE LISENT DANS L'ACCUEIL, JAMAIS RECOPIÉES ICI (21/10/2026) :
      figées dans le test (« 5 am–10 pm »), elles auraient survécu au
-     changement d'horaires et fait tomber la suite le jour où il était juste. */
+     changement d'horaires et fait tomber la suite le jour où il était juste.
+     Depuis décembre 2026, l'accueil dit « 24/7 » : la même lecture le trouve. */
   /* Le U+2060 posé après le tiret empêche la coupure « 7 am– / 10 pm » : il
      est invisible, on l'ôte des deux côtés avant de comparer. */
   const sansJoint = t => (t || '').replace(/\u2060/g, '').replace(/\s/g, ' ');
-  const heures = (sansJoint(EN.hero_notes).match(/\d+ (?:am|pm)–\d+ (?:am|pm)/) || [''])[0];
+  const heures = (sansJoint(EN.hero_notes).match(/\d+ (?:am|pm)–\d+ (?:am|pm)|24\/7/) || [''])[0];
   check(`${chemin} : les heures d'assistance sont celles de l'accueil (${heures || 'introuvables'})`,
     !!heures && sansJoint(lu.texte).includes(heures), heures);
   blocsCommuns.push(lu.etapes + '\n' + lu.savoir);

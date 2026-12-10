@@ -69,6 +69,14 @@ export const INTERDITS = [
   { motif: /de 22(?:\s|&nbsp;|\\u00a0)?h à 5(?:\s|&nbsp;|\\u00a0)?h/i, quoi: "« de 22 h à 5 h » (anciens horaires)" },
   { motif: /\b5(?:\s|&nbsp;|\\u00a0)?am(?:\s|&nbsp;|\\u00a0)?[–-](?:&#8288;|\\u2060|\u2060)?(?:\s|&nbsp;|\\u00a0)?10(?:\s|&nbsp;|\\u00a0)?pm/i, quoi: "« 5 am–10 pm » (anciens horaires)" },
   { motif: /\bfrom 5(?:\s|&nbsp;|\\u00a0)?am to 10(?:\s|&nbsp;|\\u00a0)?pm|10(?:\s|&nbsp;|\\u00a0)?pm to 5(?:\s|&nbsp;|\\u00a0)?am/i, quoi: "« 5 am to 10 pm » / « 10 pm to 5 am » (anciens horaires)" },
+  /* ASSISTANCE HUMAINE 24 H/24 (décembre 2026, Barbaros : quelqu'un répond
+     au téléphone la nuit). « 7 h–22 h » et la phrase de nuit (« personne ne
+     confirme les demandes ») disaient le contraire : un seul endroit oublié,
+     et un client de 5 h croit qu'on ne lui répondra pas. */
+  { motif: /\b7(?:\s|&nbsp;|\\u00a0)?h(?:\s|&nbsp;|\\u00a0)?[–-](?:&#8288;|\\u2060|⁠)?(?:\s|&nbsp;|\\u00a0)?22(?:\s|&nbsp;|\\u00a0)?h\b/i, quoi: "« 7 h–22 h » (assistance 24 h/24 depuis décembre 2026)" },
+  { motif: /de 7(?:\s|&nbsp;|\\u00a0)?h à 22(?:\s|&nbsp;|\\u00a0)?h/i, quoi: "« de 7 h à 22 h » (assistance 24 h/24 depuis décembre 2026)" },
+  { motif: /\b7(?:\s|&nbsp;|\\u00a0)?am(?:\s|&nbsp;|\\u00a0)?[–-](?:&#8288;|\\u2060|⁠)?(?:\s|&nbsp;|\\u00a0)?10(?:\s|&nbsp;|\\u00a0)?pm|from 7(?:\s|&nbsp;|\\u00a0)?am to 10(?:\s|&nbsp;|\\u00a0)?pm/i, quoi: "« 7 am–10 pm » (live support 24/7 since December 2026)" },
+  { motif: /personne ne confirme les demandes|nobody confirms requests/i, quoi: "« personne ne confirme les demandes » la nuit (assistance 24 h/24 depuis décembre 2026)" },
   /* LA PREUVE QUI SITUAIT LE PARTENAIRE (23 octobre 2026, consigne de
      Barbaros : ni nombre ni lieu précis d'un partenaire). « Déjà en service
      dans un hôtel de la zone de Roissy-CDG » comptait l'hôtel et le

@@ -278,8 +278,8 @@ Histoire : `memoire/prix-toutes-distances.md`.
   recalcule (`rafraichirHeureProposee()`) ; **une heure choisie et passée n'est
   jamais envoyée, elle est dite** (`#heurePassee`, sortie « Partir dès que
   possible », `course.immediat`). « Passée » se juge sur l'heure affichée.
-  **Aucun juge n'en rappelle un autre.** Plus de préavis minimum ; la nuit,
-  un départ avant 8 h a sa phrase (`jugerAssistance`). `memoire/preavis.md`.
+  **Aucun juge n'en rappelle un autre.** Plus de préavis minimum ; assistance
+  24 h/24, plus de phrase de nuit (déc. 2026). `memoire/preavis.md`.
 - **LA DATE DU JOUR SE COMPOSE EN LOCAL** (`dateLocale()`), jamais avec
   `toISOString` : entre minuit et 2 h, l'UTC rend la veille. La borne se
   rafraîchit au focus et au retour sur l'onglet.
