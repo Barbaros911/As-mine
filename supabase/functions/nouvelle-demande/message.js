@@ -172,7 +172,7 @@ export function titreAPrevenir(bon, etiquette, dernier) {
 
 export function corpsAPrevenir(type, etiquette) {
   const quoi = {
-    confirmation: [etiquette + " est confirmée, mais le client n'a reçu ni sa confirmation ni son lien de paiement : sans paiement, le chauffeur ne part pas.", "« Prévenir le client »"],
+    confirmation: [etiquette + " est confirmée, mais le client n'a pas reçu sa confirmation : il ne sait pas que sa course est assurée.", "« Prévenir le client »"],
     refus: [etiquette + " est refusée, mais le client ne le sait pas : il attend peut-être une voiture.", "« Prévenir le client du refus »"],
     annulation: [etiquette + " est annulée, mais le client ne le sait pas.", "« Prévenir le client de l'annulation »"],
     modification: [etiquette + " a été modifiée, mais le client ne connaît pas le changement.", "« Prévenir le client du changement »"],

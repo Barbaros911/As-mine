@@ -278,8 +278,8 @@ Histoire : `memoire/prix-toutes-distances.md`.
   recalcule (`rafraichirHeureProposee()`) ; **une heure choisie et passée n'est
   jamais envoyée, elle est dite** (`#heurePassee`, sortie « Partir dès que
   possible », `course.immediat`). « Passée » se juge sur l'heure affichée.
-  **Aucun juge n'en rappelle un autre.** Plus de préavis minimum.
-  `memoire/preavis.md`.
+  **Aucun juge n'en rappelle un autre.** Plus de préavis minimum ; assistance
+  24 h/24, plus de phrase de nuit (déc. 2026). `memoire/preavis.md`.
 - **LA DATE DU JOUR SE COMPOSE EN LOCAL** (`dateLocale()`), jamais avec
   `toISOString` : entre minuit et 2 h, l'UTC rend la veille. La borne se
   rafraîchit au focus et au retour sur l'onglet.
@@ -404,11 +404,10 @@ Histoire : `memoire/itineraire.md`.
   une course confirmée ou réalisée ; le bon suit sa date et son heure. **Un
   appel qui échoue ne fait jamais reculer un état** (`nuage.etat()` rend
   `null`). On n'interroge que ce qui peut encore changer.
-- **LE CLIENT PAIE SON CHAUFFEUR PAR LIEN, AVANT LE DÉPART** : plus
-  aucun règlement à bord, comptoir compris ; aucun délai ni écriteau
-  « paiement attendu ». Annulation du client après paiement non remboursée ;
-  course ratée de notre fait remboursée (CGV art. 5, 7 et 8). Les anciens
-  boutons sont retirés de la page, pas masqués. `memoire/paiement-lien.md`.
+- **LE CLIENT PAIE SON CHAUFFEUR À BORD** (carte, espèces), sans acompte ;
+  annulation gratuite jusqu'à la prise en charge ; un absent ne paie pas,
+  suite refusable. Lien d'avance : « Tarif à confirmer », remboursé si
+  annulé 48 h avant. `memoire/paiement-lien.md`.
 - **Les couleurs d'état** : attente neutre, **confirmé = la seule pastille
   colorée**, terminé et non prise en gris. Une couleur se nomme par son rôle,
   jamais par sa teinte.

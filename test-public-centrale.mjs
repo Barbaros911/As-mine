@@ -141,7 +141,7 @@ for (const [chemin, langue] of PAGES) {
   check('fiche : elle dit le réseau', /réseau/i.test(f.corps));
   const precis = /Roissy|CDG|Orly|Tremblay|Villepinte|Bourget|zone|\bun hôtel\b|\bun seul\b|premier/i;
   check('fiche : la preuve ne nomme ni un lieu précis ni un compte', f.preuve.trim().length > 15 && !precis.test(f.preuve), f.preuve);
-  check('fiche : le numéro est accompagné des horaires', /\+33 7 59 31 24 33/.test(f.pied) && /7\s*h[–-]\u2060?\s*22\s*h/.test(f.pied), f.pied.replace(/\s+/g, ' '));
+  check('fiche : le numéro est accompagné des horaires (assistance 24 h/24, décembre 2026)', /\+33 7 59 31 24 33/.test(f.pied) && /24\s*h\/24/.test(f.pied) && !/7\s*h[–-]\u2060?\s*22\s*h/.test(f.pied), f.pied.replace(/\s+/g, ' '));
   const etats = (f.corps.match(/«\s*([^»]+?)\s*»/g) || []).map(x => x.replace(/[«»\s]+/g, ' ').trim().toLowerCase());
   check('fiche : les états cités sont ceux de l\'espace réception', etats.length > 0 && etats.every(e => ['réservation validée', 'effectuée'].includes(e)), etats.join(', '));
   // ELLE PARLE À TOUS LES PROFESSIONNELS, ET ELLE SE CLIQUE (23/10/2026) : envoyée

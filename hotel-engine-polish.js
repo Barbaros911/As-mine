@@ -103,7 +103,7 @@
       var nomLabel=blocCoord.querySelector('label[for="clientNom"]');
       var tCh=chambre.querySelector('.champ-titre');
       /* AU COMPTOIR AUSSI, DEPUIS LE 11/10/2026 : la chambre ne suffit plus,
-         le lien de paiement part sur le téléphone du client. Elle reste
+         la confirmation part sur le téléphone du client. Elle reste
          notée, facultative, sous le nom — comme côté client. */
       if(nomLabel) nomLabel.insertAdjacentElement('afterend',chambre);
       if(tCh){tCh.textContent='Chambre / Room (facultatif)';tCh.removeAttribute('data-t');}
@@ -289,8 +289,8 @@
        l'observateur se rappellerait lui-même. */
     var logoImg=document.querySelector('.entete .logo-image');
     if(logoImg && logoImg.getAttribute('src')!=='/brand-logo-negatif.webp') logoImg.setAttribute('src','/brand-logo-negatif.webp');
-    /* Les horaires en gras (réservation 24 h/24, assistance humaine 7 h–22 h,
-       21/10/2026), le reste en clair, et une icône : la même ligne sous le nom
+    /* Les horaires en gras (réservation et assistance humaine 24 h/24,
+       21/10/2026 ; 24 h/24 depuis décembre 2026), le reste en clair, et une icône : la même ligne sous le nom
        de l'hôtel, sur le formulaire ET sur la liste. */
     function assistance(el){
       if(!el) return;
@@ -302,8 +302,8 @@
         el.appendChild(ic);el.appendChild(c);
       }
       texte(el.querySelector('.reception-hours-copy b'),anglais
-        ? 'Book\u00a024/7 · Live\u00a0support\u00a07\u00a0am–\u206010\u00a0pm'
-        : 'Réservation\u00a024\u00a0h/24 · Assistance\u00a0humaine\u00a07\u00a0h–\u206022\u00a0h');
+        ? 'Booking and live\u00a0support\u00a024/7'
+        : 'Réservation et assistance\u00a0humaine\u00a024\u00a0h/24');
       texte(el.querySelector('.reception-hours-copy span'),anglais
         ? ' · Leaving now? Call us'
         : ' · Départ immédiat\u00a0? Appelez-nous');
@@ -608,7 +608,7 @@
 
      LES RÈGLES SONT CELLES DU MOTEUR, pas d'autres : le nom et le
      téléphone sont exigés partout, comptoir compris depuis le 11/10/2026
-     (le lien de paiement part sur ce numéro) ; la chambre ne l'est pas. Un numéro commencé mais
+     (la confirmation part sur ce numéro) ; la chambre ne l'est pas. Un numéro commencé mais
      trop court est rouge : un numéro faux fait croire qu'on peut joindre
      quelqu'un. Le moteur garde ses propres contrôles derrière — celui-ci
      les dit plus tôt, il ne les remplace pas. */
@@ -638,8 +638,8 @@
     pose('date', !val('date')?'manque':(touches.date||tentative)?'ok':'neutre');
     pose('heure', !val('heure')||heureKo?'manque':(touches.heure||tentative)?'ok':'neutre');
     ['vol','noteCourse'].forEach(function(id){pose(id,val(id)?'ok':'neutre');});
-    /* Le comptoir paie par lien depuis le 11/10/2026 : le nom et le
-       téléphone du client sont exigés partout, la chambre ne suffit plus. */
+    /* Depuis le 11/10/2026, la confirmation part sur le téléphone du client :
+       le nom et le téléphone sont exigés partout, la chambre ne suffit plus. */
     var parChambre=false;
     pose('chambre', ch?'ok':'neutre');
     pose('clientNom', nom?'ok':parChambre?'neutre':'manque');

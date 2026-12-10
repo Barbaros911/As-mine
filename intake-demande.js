@@ -96,9 +96,13 @@
     d.vehiculeCle = gamme.cle;
     d.vehicule    = gamme.nom;
 
-    /* « lien » d'abord : la ligne du site dit « Lien de paiement, avant le
-       départ », et rien d'autre du message ne porte ce mot. */
-    if(/paiement : lien|lien de paiement|payment link/i.test(bas)){
+    /* « à bord » d'abord (décembre 2026) : la ligne du site dit « À bord —
+       directement au chauffeur (carte ou espèces) », qui contient aussi
+       « carte ». Puis « lien », la règle d'avant (10/10–décembre 2026). */
+    if(/paiement : [àa] bord|on board/i.test(bas)){
+      d.paiement = "bord"; d.paiementNom = "À bord — directement au chauffeur (carte ou espèces)";
+    }
+    else if(/paiement : lien|lien de paiement|payment link/i.test(bas)){
       d.paiement = "lien"; d.paiementNom = "Lien de paiement, avant le départ";
     }
     else if(/carte/i.test(bas)){ d.paiement = "carte";   d.paiementNom = "Carte bancaire"; }

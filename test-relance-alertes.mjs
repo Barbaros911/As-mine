@@ -433,7 +433,7 @@ try {
     check('le bilan de la relance le compte', /1 rappel\(s\) « client pas prévenu »/.test(rep), rep);
     const premier = tgCorps.at(-1) || { text: '' };
     check('le titre dit le risque, avec le N° et l\'heure du rendez-vous', /^CLIENT PAS PRÉVENU — N° 700, \d{2}\/\d{2} \d{2}:\d{2}/.test(premier.text), premier.text.split('\n')[0]);
-    check('le corps dit le bouton à toucher', premier.text.includes('« Prévenir le client »') && premier.text.includes('lien de paiement'), premier.text.replace(/\n/g, ' | '));
+    check('le corps dit le bouton à toucher', premier.text.includes('« Prévenir le client »') && !premier.text.includes('lien de paiement'), premier.text.replace(/\n/g, ' | '));
     check('ni le nom ni le téléphone du client dans le message (RGPD 5.1.c)', !/Jeanne|Martin|06 12|0612/.test(premier.text));
     const clavier = JSON.stringify(premier.reply_markup || {});
     check('un seul bouton, « Ouvrir la course » — pas de « Vu », qui arrête les rappels des demandes en attente', clavier.includes('Ouvrir la course') && !clavier.includes('vu:'), clavier);

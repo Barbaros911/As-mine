@@ -149,7 +149,7 @@ contourne toutes les règles de sécurité.
 | Quoi | Pourquoi ça bloque |
 |---|---|
 | **SIRET** | sans lui : pas de facture valable, pas de fiche Google vérifiée, mentions légales incomplètes. À créer sur `formalites.entreprises.gouv.fr` |
-| **Paiement en ligne (Stripe)** | **éteint, et ce n'est pas le modèle retenu.** Le client paie le chauffeur par le lien de paiement du chauffeur (10/10/2026). Du code Stripe de test existe côté serveur ; aucune page publique ne l'appelle, et Stripe Live n'est pas activé. Détail : `PROJECT_STATE.md`. |
+| **Paiement en ligne (Stripe)** | **éteint, et ce n'est pas le modèle retenu.** Le client règle le chauffeur à bord, par carte ou en espèces (décembre 2026). Du code Stripe de test existe côté serveur ; aucune page publique ne l'appelle, et Stripe Live n'est pas activé. Détail : `PROJECT_STATE.md`. |
 | Clé Mapbox | optionnelle — le site tourne sur ORS. Voir `MAPBOX.md` |
 
 ---

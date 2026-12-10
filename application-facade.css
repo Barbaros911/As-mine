@@ -989,13 +989,13 @@ html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(
   -webkit-mask:var(--ms-check-circle) center/24px 24px no-repeat; mask:var(--ms-check-circle) center/24px 24px no-repeat;}
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .barre .onglet.actif[data-onglet="trajets"]::before{-webkit-mask-image:var(--ms-check-circle-plein); mask-image:var(--ms-check-circle-plein);}
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .barre .onglet-wa svg{width:24px; height:24px;}
-/* Le tunnel : le retour, le lien de paiement, « Nous joindre », les documents légaux. */
+/* Le tunnel : le retour, le paiement à bord, « Nous joindre », les documents légaux. */
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .retour > svg{display:none!important;}
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .retour::before{content:""; display:block; flex:0 0 24px; width:24px; height:24px; background:currentColor;
   -webkit-mask:var(--ms-chevron-left) center/24px 24px no-repeat; mask:var(--ms-chevron-left) center/24px 24px no-repeat;}
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .paiement-lien-tete > svg{display:none!important;}
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .paiement-lien-tete::before{content:""; display:block; flex:0 0 20px; width:20px; height:20px; background:#B8460B;
-  -webkit-mask:var(--ms-link) center/20px 20px no-repeat; mask:var(--ms-link) center/20px 20px no-repeat;}
+  -webkit-mask:var(--ms-credit-card) center/20px 20px no-repeat; mask:var(--ms-credit-card) center/20px 20px no-repeat;}
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .contact-lien[href^="tel:"] > svg{display:none!important;}
 html[data-ela-space="public"] body:not(.hotel):not(.reception):not(.espace):not(.exploitant) .contact-lien[href^="tel:"]::before{content:""; display:block; flex:0 0 22px; width:22px; height:22px; background:#B8460B;
   -webkit-mask:var(--ms-call) center/22px 22px no-repeat; mask:var(--ms-call) center/22px 22px no-repeat;}

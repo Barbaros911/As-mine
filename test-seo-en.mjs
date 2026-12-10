@@ -175,8 +175,10 @@ for (const chemin of pagesEn) {
   // Les mots que le site s'interdit, et l'ancienne règle de paiement.
   const interdit = (lu.titre + ' ' + lu.desc + ' ' + lu.texte).match(MOTS_INTERDITS);
   check(`${chemin} : aucun mot que le site s'interdit`, !interdit, interdit ? interdit[0] : '');
-  check(`${chemin} : jamais un paiement dans la voiture ni « annulation gratuite » sans condition`,
-    !/pa(y|id|yment) (the driver )?on board|cash|free cancellation/i.test(lu.texte));
+  /* Décembre 2026 : « Book now, pay on board ». Le lien de paiement et
+     l'« annulation gratuite » sans condition ne reviennent pas. */
+  check(`${chemin} : jamais de lien de paiement ni « annulation gratuite » sans condition`,
+    !/payment link|free cancellation/i.test(lu.texte));
   check(`${chemin} : la confirmation n'est jamais promise « WhatsApp or SMS »`, !/WhatsApp or SMS/i.test(lu.texte));
 
   // Les faits communs, partout les mêmes, et ceux de l'accueil.
@@ -187,11 +189,12 @@ for (const chemin of pagesEn) {
     lu.faq.length >= 3 && lu.faq.every(r => reponsesEn.includes(r)), lu.faq.filter(r => !reponsesEn.includes(r)).join(' | '));
   /* LES HEURES SE LISENT DANS L'ACCUEIL, JAMAIS RECOPIÉES ICI (21/10/2026) :
      figées dans le test (« 5 am–10 pm »), elles auraient survécu au
-     changement d'horaires et fait tomber la suite le jour où il était juste. */
+     changement d'horaires et fait tomber la suite le jour où il était juste.
+     Depuis décembre 2026, l'accueil dit « 24/7 » : la même lecture le trouve. */
   /* Le U+2060 posé après le tiret empêche la coupure « 7 am– / 10 pm » : il
      est invisible, on l'ôte des deux côtés avant de comparer. */
   const sansJoint = t => (t || '').replace(/\u2060/g, '').replace(/\s/g, ' ');
-  const heures = (sansJoint(EN.hero_notes).match(/\d+ (?:am|pm)–\d+ (?:am|pm)/) || [''])[0];
+  const heures = (sansJoint(EN.hero_notes).match(/\d+ (?:am|pm)–\d+ (?:am|pm)|24\/7/) || [''])[0];
   check(`${chemin} : les heures d'assistance sont celles de l'accueil (${heures || 'introuvables'})`,
     !!heures && sansJoint(lu.texte).includes(heures), heures);
   blocsCommuns.push(lu.etapes + '\n' + lu.savoir);
