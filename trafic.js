@@ -182,8 +182,10 @@
     else zone.appendChild(blocHisto());
     zone.appendChild(el("p", "trf-note",
       "Visiteur : estimation, comptée une fois par jour (rien n'est gardé sur l'appareil : sur 7 jours, quelqu'un venu "
-      + "trois jours compte trois fois). Page vue : une page affichée. Visite : des gestes sans pause de 30 min. "
-      + "Aucun nom, téléphone ni adresse n'est mesuré."));
+      + "trois jours compte trois fois ; deux appareils d'une même personne comptent deux fois). Page vue : une page affichée. "
+      + "Visite : des gestes sans pause de 30 min ; formulaire, prix et clics se comptent en visites. Demande : une course "
+      + "enregistrée sur le serveur, vue par la mesure. Conv. : demandes ÷ visiteurs. Pays : celui de l'HORLOGE de l'appareil, "
+      + "pas de son réseau. Aucun nom, téléphone ni adresse n'est mesuré."));
   }
 
   function enTete(){
@@ -233,9 +235,13 @@
       ["Visiteurs", t.visiteurs, "comptés par jour"],
       ["Pages vues", t.pages_vues, nombre(t.visites) + " visites"],
       ["Prix demandés", t.prix, pct(t.prix, t.visiteurs) + " des visiteurs"],
-      ["Réservations", t.reservations, pct(t.reservations, t.visiteurs) + " de conversion"],
-      ["Appels", t.appels, pct(t.appels, t.visiteurs)],
-      ["WhatsApp", t.whatsapp, pct(t.whatsapp, t.visiteurs)]
+      /* DES DEMANDES, PAS DES RÉSERVATIONS (9 décembre 2026) : une demande
+         enregistrée sur le serveur attend encore sa confirmation. Et un
+         appui sur un numéro ou sur WhatsApp est un CLIC : ni un appel
+         passé, ni un message envoyé. */
+      ["Demandes", t.reservations, pct(t.reservations, t.visiteurs) + " des visiteurs"],
+      ["Clics appel", t.appels, "un appui, pas un appel"],
+      ["Clics WhatsApp", t.whatsapp, "un appui, pas un message"]
     ].forEach(function(x){
       var tuile = el("div", "trf-tuile");
       ajout(tuile, [el("span", "trf-tuile-lib", x[0]), el("b", "trf-tuile-n", nombre(x[1])), el("span", "trf-tuile-sous", x[2])]);
@@ -299,7 +305,11 @@
       t = Object.assign({}, t, d.aujourdhui);
     }
     frag.appendChild(tuiles(t, null));
+    frag.appendChild(cadre(h, t));
     frag.appendChild(funnel(t));
+    frag.appendChild(apresPrix(t, h.qualite));
+    frag.appendChild(qualite(h.qualite));
+    frag.appendChild(serveur(h.serveur, t));
     frag.appendChild(apport(h.sources));
     frag.appendChild(serie(h));
     frag.appendChild(tableau("Pages", h.pages, nomPage, true));
@@ -315,6 +325,136 @@
     return frag;
   }
 
+  /* ═══ CE QUE LES CHIFFRES VEULENT DIRE (9 décembre 2026) ═══
+     Audit « avant d'acheter du trafic ». Quatre choses manquaient à l'écran :
+     la période exacte et son fuseau, un avertissement quand les volumes ne
+     permettent aucune conclusion, la date à laquelle la mesure a changé, et
+     — plus bas — la qualité du trafic et les demandes que le SERVEUR a
+     reçues. Tout est en textContent : rien de la réponse n'est interprété. */
+  var MIN_VISITEURS = 100, MIN_PRIX = 20;
+  function datePar(iso){
+    var d = new Date(iso);
+    if(!iso || isNaN(d.getTime())) return "";
+    try{
+      return d.toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short", year: "numeric",
+                                          hour: "2-digit", minute: "2-digit" });
+    }catch(e){ return d.toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
+  }
+  function cadre(h, t){
+    var bloc = el("section", "trf-bloc trf-cadre");
+    var de = datePar(h.debut), a = datePar(h.fin);
+    if(de && a) bloc.appendChild(el("p", "trf-periode", "Période : du " + de + " au " + a + ", heure de Paris."));
+    var q = h.qualite, change = q && q.mesure_affinee_le ? new Date(q.mesure_affinee_le) : null;
+    if(change && !isNaN(change.getTime()) && h.debut && new Date(h.debut) < change){
+      bloc.appendChild(el("p", "trf-avert", "La mesure a changé le " + datePar(q.mesure_affinee_le) + " : avant, les navigateurs "
+        + "pilotés par un programme étaient comptés comme visiteurs, et les blocages, erreurs de calcul et tarifs à confirmer "
+        + "n'étaient pas mesurés. Cette période mélange les deux : ne pas la comparer telle quelle à une autre."));
+    }
+    if((Number(t.visiteurs) || 0) < MIN_VISITEURS || (Number(t.prix_affiches) || 0) < MIN_PRIX){
+      bloc.appendChild(el("p", "trf-avert", "Petits volumes (moins de " + MIN_VISITEURS + " visiteurs ou de " + MIN_PRIX
+        + " prix vus) : les pourcentages ci-dessous changent du tout au tout avec une ou deux visites. Ils décrivent la "
+        + "période, ils ne mesurent pas un taux de conversion."));
+    }
+    return bloc;
+  }
+  /* APRÈS « VOIR MON PRIX » : ce qui arrive à l'appui. Les quatre motifs
+     viennent d'une liste fermée (jamais ce qui était écrit dans le champ). */
+  var MOTIFS = {
+    adresse_non_choisie: "adresse tapée sans être choisie dans la liste",
+    adresse_vide: "départ ou arrivée vide",
+    meme_adresse: "même adresse aux deux bouts",
+    heure_passee: "heure déjà passée"
+  };
+  function apresPrix(t, q){
+    var bloc = el("section", "trf-bloc");
+    bloc.appendChild(el("h2", "trf-h2", "Après « Voir mon prix »"));
+    if(!q){
+      bloc.appendChild(el("p", "trf-vide", "Blocages, erreurs et tarifs à confirmer : mesurés dès l'installation de la mise à jour "
+        + "du serveur (migration du 9 décembre 2026)."));
+      return bloc;
+    }
+    var aConfirmer = Number(t.prix_a_confirmer) || 0, affiches = Number(t.prix_affiches) || 0;
+    var ul = el("ul", "trf-liste");
+    [["Visites qui ont appuyé", t.prix],
+     ["Arrêtées par le formulaire", t.prix_bloques],
+     ["Calcul en échec", t.prix_erreurs],
+     ["Écran des prix ouvert", affiches],
+     ["dont avec un montant", Math.max(0, affiches - aConfirmer)],
+     ["dont « tarif à confirmer » (adresse non reconnue, étranger, groupe)", aConfirmer]].forEach(function(x){
+      var li = el("li", "trf-ligne");
+      ajout(li, [el("span", "trf-ligne-lib", x[0]), el("b", "trf-ligne-n", nombre(x[1]))]);
+      ul.appendChild(li);
+    });
+    bloc.appendChild(ul);
+    var m = q.motifs_blocage && typeof q.motifs_blocage === "object" ? q.motifs_blocage : {};
+    var cles = Object.keys(m).filter(function(k){ return MOTIFS[k]; }).sort(function(a, b){ return (m[b] || 0) - (m[a] || 0); });
+    if(cles.length){
+      bloc.appendChild(el("p", "trf-funnel-note", "Motifs des blocages (en appuis) : " + cles.map(function(k){
+        return MOTIFS[k] + " " + nombre(m[k]); }).join(" · ") + "."));
+    }
+    bloc.appendChild(el("p", "trf-funnel-note", "En visites : une visite peut être bloquée puis aller au prix. Un tarif à confirmer "
+      + "est un parcours valide (la demande peut partir), pas une erreur."));
+    return bloc;
+  }
+  /* LA QUALITÉ DU TRAFIC : ce qui est identifié, ce qui ne l'est pas. On ne
+     dit jamais « vrais clients » : ce qui reste est « non exclu ». */
+  function qualite(q){
+    var bloc = el("section", "trf-bloc");
+    bloc.appendChild(el("h2", "trf-h2", "Qualité du trafic"));
+    if(!q){
+      bloc.appendChild(el("p", "trf-vide", "Disponible dès l'installation de la mise à jour du serveur (migration du 9 décembre 2026)."));
+      return bloc;
+    }
+    var ul = el("ul", "trf-liste");
+    [["Visiteurs enregistrés", q.visiteurs_enregistres, ""],
+     ["Automatisés identifiés", q.visiteurs_automatises, "le navigateur se déclare piloté par un programme · écartés de tous les autres chiffres"],
+     ["Internes identifiés", null, "non chiffrables : un appareil exclu (« Ne pas compter cet appareil ») n'envoie rien"],
+     ["Restants, non exclus", q.visiteurs_restants, "c'est le « Visiteurs » des tuiles"],
+     ["dont avec au moins une interaction", q.avec_interaction, "formulaire, prix, clic… — un indice, pas la preuve d'un humain"],
+     ["dont page affichée seulement", q.sans_interaction, ""],
+     ["Pays inconnu", q.pays_inconnu, "horloge de l'appareil sans pays (souvent réglée sur UTC, fréquent sur un serveur)"]].forEach(function(x){
+      var li = el("li", "trf-ligne");
+      ajout(li, [el("span", "trf-ligne-lib", x[0]), el("b", "trf-ligne-n", x[1] === null ? "—" : nombre(x[1])),
+                 x[2] ? el("span", "trf-ligne-sous", x[2]) : null]);
+      ul.appendChild(li);
+    });
+    bloc.appendChild(ul);
+    bloc.appendChild(el("p", "trf-funnel-note", "Ce qui reste n'est pas « des clients » : un robot qui ne se déclare pas y est compté, "
+      + "et rien ne permet de le reconnaître sans lire l'appareil de près (ce que le site s'interdit). Un pays ne dit pas "
+      + "qu'il s'agit d'un robot : « Singapour » veut dire une horloge réglée sur Singapour. Les robots qui se nomment "
+      + "(Googlebot…) ne sont jamais enregistrés."));
+    return bloc;
+  }
+  /* CE QUE LE SERVEUR A VRAIMENT REÇU. La mesure ne voit pas une demande
+     dont le geste s'est perdu ; la table des courses, si. */
+  function serveur(s, t){
+    var bloc = el("section", "trf-bloc");
+    bloc.appendChild(el("h2", "trf-h2", "Demandes reçues du site public"));
+    if(!s){
+      bloc.appendChild(el("p", "trf-vide", "Disponible dès l'installation de la mise à jour du serveur (migration du 9 décembre 2026). "
+        + "En attendant, le Registre fait foi."));
+      return bloc;
+    }
+    var ul = el("ul", "trf-liste");
+    [["Demandes enregistrées sur le serveur", s.demandes],
+     ["vues par la mesure", s.vues_par_la_mesure],
+     ["dont tarif à confirmer", s.a_confirmer],
+     ["confirmées (ou réalisées)", s.confirmees],
+     ["réalisées", s.realisees],
+     ["refusées", s.refusees]].forEach(function(x){
+      var li = el("li", "trf-ligne");
+      ajout(li, [el("span", "trf-ligne-lib", x[0]), el("b", "trf-ligne-n", nombre(x[1]))]);
+      ul.appendChild(li);
+    });
+    bloc.appendChild(ul);
+    var perdues = Math.max(0, (Number(s.demandes) || 0) - (Number(s.vues_par_la_mesure) || 0));
+    bloc.appendChild(el("p", "trf-funnel-note", (perdues ? nombre(perdues) + " demande(s) sans geste de mesure (bloqueur, refus "
+      + "d'être compté, réseau coupé, page ancienne en cache) : elles comptent ici, pas dans les sources. " : "")
+      + "Créées pendant la période, depuis le site public seulement : ni hôtels, ni réception, ni saisies au téléphone, "
+      + "ni courses d'essai. État des courses aujourd'hui. Le Registre fait foi."));
+    return bloc;
+  }
+
   function funnel(t){
     var bloc = el("section", "trf-bloc");
     bloc.appendChild(el("h2", "trf-h2", "Du visiteur à la réservation"));
@@ -326,7 +466,7 @@
        Le chiffre en gras est rapporté aux visiteurs, comme les tuiles ; la
        ligne grise, à l'étape d'avant (pasEtape, 19/10/2026). */
     var etapes = [["Visiteurs", t.visiteurs], ["Formulaire commencé", t.formulaires], ["Prix demandé", t.prix],
-      ["Prix affiché", t.prix_affiches], ["Réservation envoyée", t.reservations],
+      ["Prix affiché", t.prix_affiches], ["Demande enregistrée", t.reservations],
       ["Confirmée", t.confirmees], ["Réalisée", t.realisees]];
     var max = Math.max(1, Number(t.visiteurs) || 0);
     var ul = el("ol", "trf-funnel");
@@ -346,9 +486,10 @@
     });
     bloc.appendChild(ul);
     bloc.appendChild(el("p", "trf-perte", plusGrossePerte(etapes)));
-    bloc.appendChild(el("p", "trf-funnel-note", "À côté : " + nombre(t.reserver) + " « Book » sur les pages, " + nombre(t.appels) + " appel(s) et " + nombre(t.whatsapp) + " WhatsApp. "
-      + "Après un prix affiché : " + pct(t.reservations, t.prix_affiches) + " de réservations"
-      + (Number(t.prix_affiches) > Number(t.reservations) ? ", " + nombre(t.prix_affiches - t.reservations) + " prix vu(s) sans réservation." : ".")
+    bloc.appendChild(el("p", "trf-funnel-note", "À côté : " + nombre(t.reserver) + " « Book » sur les pages, " + nombre(t.appels) + " clic(s) sur un numéro et " + nombre(t.whatsapp) + " sur WhatsApp. "
+      + "Après un prix affiché : " + pct(t.reservations, t.prix_affiches) + " de demandes"
+      + (Number(t.prix_affiches) > Number(t.reservations) ? ", " + nombre(t.prix_affiches - t.reservations) + " prix vu(s) sans demande." : ".")
+      + " Unités : visiteurs estimés par jour en haut, VISITES ensuite (formulaire, prix), demandes à la fin — un pourcentage les rapproche, il ne les rend pas identiques."
       + " « Confirmée » et « Réalisée » suivent l'état des courses aujourd'hui : une réservation pour un trajet à venir n'est pas encore réalisée."));
     return bloc;
   }
@@ -369,7 +510,7 @@
       var ta = a.totaux, tb = b.totaux;
       return (tb.realisees - ta.realisees) || (tb.confirmees - ta.confirmees) || (tb.reservations - ta.reservations) || (tb.visiteurs - ta.visiteurs);
     });
-    if(!lignes.length) bloc.appendChild(el("p", "trf-vide", "Aucune réservation venue du site sur la période."));
+    if(!lignes.length) bloc.appendChild(el("p", "trf-vide", "Aucune demande attribuée à une source sur la période."));
     else {
       var ol = el("ol", "trf-apport");
       lignes.forEach(function(l){
@@ -377,7 +518,7 @@
         ajout(li, [
           el("b", "trf-apport-nom", nomSource(l.valeur)),
           el("span", "trf-apport-n", nombre(t.realisees) + " réalisée(s) · " + nombre(t.confirmees) + " confirmée(s) · "
-            + nombre(t.reservations) + " réservation(s)"),
+            + nombre(t.reservations) + " demande(s)"),
           el("span", "trf-apport-sous", "sur " + nombre(t.visiteurs) + " visiteur(s) · " + pct(t.reservations, t.visiteurs)
             + " de conversion" + (Number(t.prix_affiches) ? " · " + pct(t.reservations, t.prix_affiches) + " des prix vus" : ""))
         ]);
@@ -548,7 +689,7 @@
        dans les tuiles et l'entonnoir : le prix VU est l'étape où l'on décide. */
     [({ "Pages": "Page", "Pages d'entrée": "Page", "Sources": "Source", "Langues": "Langue", "Pays": "Pays",
        "Appareils": "Appareil", "Liens des partenaires": "Lien", "Campagnes (UTM)": "Campagne" })[titre] || titre,
-     "Visiteurs", "Prix vus", "Réserv.", "Confirm.", "Réalisées", "Conv.", "Appels", "WhatsApp"].forEach(function(c){
+     "Visiteurs", "Prix vus", "Demandes", "Confirm.", "Réalisées", "Conv.", "Clics appel", "Clics WA"].forEach(function(c){
       trh.appendChild(el("th", null, c));
     });
     thead.appendChild(trh); table.appendChild(thead);
@@ -557,8 +698,8 @@
       var t = l.totaux || {}, tr = el("tr");
       var cellules = [
         [nom(l.valeur), "trf-c-nom", "Page"], [t.visiteurs, "", "Visiteurs"], [t.prix_affiches, "", "Prix vus"],
-        [t.reservations, "trf-c-res", "Réserv."], [t.confirmees, "", "Confirm."], [t.realisees, "trf-c-res", "Réalisées"],
-        [pct(t.reservations, t.visiteurs), "trf-c-conv", "Conv."], [t.appels, "", "Appels"], [t.whatsapp, "", "WhatsApp"]
+        [t.reservations, "trf-c-res", "Demandes"], [t.confirmees, "", "Confirm."], [t.realisees, "trf-c-res", "Réalisées"],
+        [pct(t.reservations, t.visiteurs), "trf-c-conv", "Conv."], [t.appels, "", "Clics appel"], [t.whatsapp, "", "Clics WA"]
       ];
       cellules.forEach(function(c, i){
         var td = el("td", c[1], i === 0 || i === 6 ? c[0] : nombre(c[0]));

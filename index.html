@@ -9846,20 +9846,31 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     /* Départ ET arrivée sont obligatoires : le prix est ferme, arrêté à la
        réservation, et sans les deux bouts il n'y a pas de distance donc pas
        de prix. Un VTC n'a pas le droit d'un taximètre. */
+    /* POURQUOI L'APPUI N'A PAS DONNÉ DE PRIX (9 décembre 2026) : un motif
+       d'une liste fermée, jamais ce qui est écrit dans le champ. Hors du
+       site public (comptoir, hôtel), mesurerVisite se tait. */
     if(!choix.depart || !choix.arrivee){
       var manque = choix.depart ? champArrivee : champDepart;
       signalerAdresse(manque, manque === champDepart ? priseDepart : priseArrivee);
+      if(!surPlace) mesurerVisite("prix_bloque", { motif: manque.value.trim() ? "adresse_non_choisie" : "adresse_vide" });
       manque.focus();
       return;
     }
-    if(memeEndroit()){ refuser("err_meme_adresse"); champArrivee.focus(); return; }
+    if(memeEndroit()){
+      refuser("err_meme_adresse");
+      if(!surPlace) mesurerVisite("prix_bloque", { motif: "meme_adresse" });
+      champArrivee.focus(); return;
+    }
     if(quandAsap) heureMaintenant();
     /* jugerDelai() remet à jour une heure que le client n'a pas choisie :
        si elle n'est plus passée, on CONTINUE. Avant, on s'arrêtait là après
        l'avoir remise — l'heure changeait sous ses yeux et rien ne
        s'ouvrait, il fallait appuyer une seconde fois. */
     if(heureDepassee()) jugerDelai();
-    if(heureDepassee()){ blocPassee.scrollIntoView({block:"nearest"}); champHeure.focus(); return; }
+    if(heureDepassee()){
+      if(!surPlace) mesurerVisite("prix_bloque", { motif: "heure_passee" });
+      blocPassee.scrollIntoView({block:"nearest"}); champHeure.focus(); return;
+    }
     /* PLUS DE REFUS POUR LA ZONE, LE PRÉAVIS NI LE NOMBRE DE PASSAGERS
        (4 octobre 2026). Neuf passagers, c'est deux voitures, pas une
        impasse : l'écran des prix propose « Plusieurs véhicules », tarif à
@@ -9928,18 +9939,27 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       }
       ecran("ecran-vehicules");
       mesurerVisite("prix_affiche", { aeroport: aeroportMesure() });
+      /* L'écran des prix s'est ouvert SANS montant (adresse non reconnue,
+         étranger, groupe) : un parcours valide, mais pas un prix vu. */
+      if(tarifAConfirmer()) mesurerVisite("prix_a_confirmer", { aeroport: aeroportMesure() });
       /* LA CARTE APRÈS L'ÉCRAN, jamais avant : Leaflet mesure son cadre au
          moment où on la crée, et un cadre encore masqué mesure zéro — la
          carte sortirait grise. Exactement le piège de la courbe du tableau
          de bord, tracée sur un écran non affiché. */
       if(r.manuel){ var cadreCarte = document.getElementById("carteTrajet"); if(cadreCarte) cadreCarte.hidden = true; }
       else tracerCarte(r.trace, choix.depart, choix.arrivee);
-    }).catch(function(){
+    }).catch(function(err){
       /* UN CALCUL QUI ÉCHOUE NE DOIT PAS LAISSER LE BOUTON MORT. Il était
          remis en état dans le « then » seulement : un refus du calculateur
          laissait « Calcul… » et un bouton grisé pour toujours. */
       libelle.textContent = avant;
       boutonPrix.disabled = false;
+      /* ET IL NE SE TAIT PLUS (9 décembre 2026). Rattrapée ici, l'erreur
+         n'atteignait ni « erreur-client » (qui n'écoute que les erreurs non
+         rattrapées) ni la mesure : un client bloqué devant « Voir mon prix »
+         était invisible. Le message part masqué, comme les autres. */
+      if(!surPlace) mesurerVisite("prix_erreur", { aeroport: aeroportMesure() });
+      try{ if(nuage && typeof nuage.signaler === "function") nuage.signaler("calcul du prix : " + ((err && err.message) || "échec"), "allerAuxPrix"); }catch(e){}
       if(surPlace) jugerBoutonReserver();
     });
   }
@@ -10148,7 +10168,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
           body: JSON.stringify({ page: page, evenement: evenement, lien: source || null,
             referent: CONTEXTE_MESURE.referent, utm_source: CONTEXTE_MESURE.utm_source,
             utm_medium: CONTEXTE_MESURE.utm_medium, utm_campaign: CONTEXTE_MESURE.utm_campaign,
-            langue: LANGUE, appareil: appareilMesure(), fuseau: fuseauMesure(), detail: detail || {} })
+            langue: LANGUE, appareil: appareilMesure(), fuseau: fuseauMesure(), detail: detail || {},
+            auto: navigateurPilote() })
         }).catch(function(){});
       }catch(e){ /* navigateur sans fetch : rien à compter */ }
     },
@@ -10915,6 +10936,14 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      (la base Supabase ne reçoit pas celui de Cloudflare), puis l'oublie. */
   function fuseauMesure(){
     try{ return String(Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 60); }catch(e){ return ""; }
+  }
+  /* UN NAVIGATEUR PILOTÉ PAR UN PROGRAMME SE DÉCLARE (9 décembre 2026) :
+     « navigator.webdriver » est vrai sous Selenium, Playwright, Puppeteer
+     (norme W3C WebDriver). On ne le cache pas, on ne cherche rien d'autre
+     (aucune empreinte) : le geste part avec « auto », et le serveur le range
+     à part — jamais compté comme un visiteur. Même lecture dans mesure.js. */
+  function navigateurPilote(){
+    try{ return navigator.webdriver === true; }catch(e){ return false; }
   }
   function appareilMesure(){
     var l = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0), doigt = false;
