@@ -9348,6 +9348,11 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      l'accueil : on la remet à zéro, sinon le prochain retour par le site
      sortirait du site. */
   try{ if(historiqueActif() && marcheCourante() !== 0) history.replaceState({ elaMarche:0, elaEcran:"ecran-accueil" }, "", location.href); }catch(e){}
+  /* LE SITE PLACE LUI-MÊME LE DÉFILEMENT. Laissé au navigateur, un retour
+     dans l'historique rétablit la position d'avant APRÈS que le site a
+     défilé : « Questions » depuis un autre écran ramenait à l'accueil puis
+     remontait en haut (mesuré, test-public-ordinateur). */
+  try{ if(historiqueActif() && "scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
 
 /* =====================================================================
    LA CARTE DU TRAJET
