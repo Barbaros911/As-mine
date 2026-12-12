@@ -832,8 +832,8 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   adresse ; aucun lien public vers `/application.html`.
   `memoire/marque-et-referencement.md`, `memoire/seo-international.md`,
   `memoire/seo-indexation.md`.
-- **Pages FR CDG, Orly, chauffeur** : « Bon à savoir », liens légaux,
-  barre du pouce, sans commentaire HTML ; forfaits CDG/Orly du serveur
+- **Pages FR CDG, Orly, Disneyland, chauffeur** : « Bon à savoir », liens
+  légaux, barre du pouce, sans commentaire HTML ; forfaits serveur
   (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
 
 ## Les outils internes : pilotage, démo, trafic
@@ -847,10 +847,10 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   « demo ») ; elle ne promet que le vrai, jamais « nos partenaires » ; ni robot
   ni humain bloqué sans Turnstile ; l'accès dure 7 jours. `memoire/demo-pro.md`.
 - **La mesure du trafic** : IP et navigateur hachés, clé du jour détruite ;
-  ni nom, téléphone, adresse ni prix ; 90 jours ; admin seul ; une
-  réservation exige sa course ; aucune étape sous 5 personnes. **Seul le
-  refus s'écrit sur l'appareil** (`ela_mesure_non`, par navigateur, pas par
-  IP) : « Ne plus me compter », Admin → Trafic. `memoire/trafic.md`.
+  ni nom, téléphone, adresse ni prix ; 90 j ; admin seul ; une demande
+  exige sa course ; navigateur piloté (`webdriver`) à part ; un clic n'est
+  pas un appel ; rien sous 5 personnes. **Seul le refus s'écrit sur
+  l'appareil** (`ela_mesure_non`). `memoire/trafic.md`.
 
 ## Tests
 

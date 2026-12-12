@@ -27,7 +27,7 @@ import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, stat, readdir } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { auditerIndexation, controlerInventaire, lecteurHttp } from './.github/scripts/seo-indexation.mjs';
 
@@ -58,7 +58,11 @@ const b = await chromium.launch();
 /* ═══ 0. LES SOURCES ═══ */
 const index = readFileSync('index.html', 'utf8');
 const mesureJs = readFileSync('mesure.js', 'utf8');
-const migration = readFileSync('supabase/migrations/20261015010000_mesure_trafic.sql', 'utf8');
+/* La liste des gestes acceptés par la base : la DERNIÈRE migration qui la
+   définit (20261015010000, élargie le 9 décembre 2026 par 20261209000000). */
+const migration = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort()
+  .map(f => readFileSync('supabase/migrations/' + f, 'utf8'))
+  .filter(t => /function public\.trafic_evenement_valide/.test(t)).pop() || '';
 const sitemap = await (await fetch(SITE + '/sitemap.xml')).text();
 const locs = [...sitemap.matchAll(/<loc>https:\/\/elatransfer\.com\/([^<]*)<\/loc>/g)].map(m => m[1]);
 const pagesEn = locs.filter(l => l.startsWith('en/'));
@@ -520,7 +524,7 @@ const DISNEY = { geometry: { coordinates: [2.7836, 48.8722] }, properties: { nam
   const accueil = await readFile('site/index.html', 'utf8');
   const FAUX = [
     ['une page anglaise oubliée dans le plan du site', /en\/disneyland-paris-airport-transfer\/index\.html.*absente du plan/,
-      { 'sitemap.xml': { texte: t => t.replace(/\s*<url><loc>[^<]*disneyland[^<]*<\/loc>.*?<\/url>/, '') } }],
+      { 'sitemap.xml': { texte: t => t.replace(/\s*<url><loc>[^<]*\/en\/disneyland[^<]*<\/loc>.*?<\/url>/, '') } }],
     ['le plan du site absent (Cloudflare sert alors l\'accueil en 200)', /sitemap\.xml n'est pas un plan du site/,
       { 'sitemap.xml': { texte: () => accueil } }],
     ['robots.txt absent (même repli)', /robots\.txt n'est pas un fichier robots/, { 'robots.txt': { texte: () => accueil } }],

@@ -319,6 +319,69 @@ appareil, et seulement depuis la même connexion (une IP 4G change). Barbaros
 a demandé « sans risque » : pas fait. Les jours passés ne se nettoient pas,
 par construction (clé détruite).
 
+## L'audit de fiabilité (9/12/2026)
+
+Demande : « avant de créer des pages SEO ou d'acheter du trafic, savoir ce que
+valent les chiffres ». Captures de l'écran Trafic (période inconnue) :
+ordinateur 53 visiteurs / 1 prix vu, téléphone 25 / 4, 0 réservation,
+1 WhatsApp, France 23, inconnu 18, Singapour 12, Chine 9.
+
+**Ce qui n'a pas pu être fait d'ici** : lire les données de production. Le
+site et Supabase ne répondaient pas depuis la session (réseau fermé), et
+aucune clé n'y est (c'est voulu). D'où `supabase/lectures/diagnostic-trafic.sql`,
+une lecture seule à coller dans le SQL Editor : appareils × interaction,
+pays × appareil, pages de SG/CN/inconnu, heures, répétitions, parcours,
+demandes du serveur vues ou non par la mesure, refus de dépôt.
+
+### Le dictionnaire des indicateurs
+
+| Indicateur | Définition réelle (code) | Problème trouvé | Correction / limite |
+|---|---|---|---|
+| Visiteurs | empreintes du jour distinctes (IP + navigateur + clé du jour) | un visiteur-JOUR, pas une personne ; deux appareils = deux ; un robot qui exécute le JavaScript sans se nommer était compté | navigateurs pilotés (`webdriver`) mis à part ; reste : robots discrets |
+| Pages vues | lignes `page_vue`/`moteur_ouvert`, dédup 30 min par page | — | — |
+| Prix demandés | VISITES avec un appui sur « Voir mon prix » | l'appui comptait même quand un contrôle l'arrêtait | `prix_bloque` (motif fermé) et `prix_erreur` comptés à part |
+| Prix vus | VISITES où l'écran des prix s'est ouvert | comptait aussi « tarif à confirmer » (sans montant) | `prix_a_confirmer` à côté ; définition inchangée |
+| Réservations → **Demandes** | `demande_envoyee` dont la course existe | le mot laissait croire à une réservation confirmée ; une demande dont le geste se perd n'y est pas | renommé ; « Demandes reçues du site public » lit la table des courses |
+| Confirmées / Réalisées | état ACTUEL des courses de ces demandes | dépend du jour de lecture | dit à l'écran |
+| Appels / WhatsApp → **Clics** | VISITES avec un appui sur `tel:` / `wa.me` | un clic n'est ni un appel ni un message | renommés « Clics appel », « Clics WhatsApp » |
+| Conv. | demandes ÷ visiteurs-jour | deux unités différentes | dit dans la note ; avertissement sous 100 visiteurs ou 20 prix vus |
+| Pays | en-tête Cloudflare (jamais reçu), sinon FUSEAU de l'horloge | « Singapour » = horloge réglée sur Singapour, pas une IP ; inconnu = fuseau absent ou UTC (fréquent sur un serveur) | dit à l'écran ; aucun pays n'est jugé robot |
+| Appareil | largeur d'écran (< 768 téléphone) et pointeur | un serveur sans écran tactile est « ordinateur » | — |
+
+Période : journées de Paris (`trafic_bornes`), écrites désormais en tête
+(« du … au …, heure de Paris »). Hors mesure par construction : pages
+d'hôtel, comptoir, admin, démo, appareils exclus, robots qui se nomment.
+
+### Ce qui a changé
+
+- **Site** (`index.html`, `mesure.js`) : `prix_bloque` (motifs
+  `adresse_vide`, `adresse_non_choisie`, `meme_adresse`, `heure_passee` —
+  jamais le texte du champ), `prix_erreur` (et l'erreur part enfin à
+  `erreur-client` : rattrapée dans le `catch`, elle n'y arrivait jamais),
+  `prix_a_confirmer`, et `auto` = `navigator.webdriver`. Rien d'autre n'est
+  lu sur l'appareil : pas d'empreinte, le flag est celui que le navigateur
+  publie lui-même.
+- **Fonction `mesure`** : trois gestes de plus, `motif` en liste fermée, le
+  drapeau `automatise` transmis ; un geste automatisé n'atteint jamais
+  l'ancien compteur.
+- **Base** (`20261209000000_mesure_fiabilite.sql`, à appliquer à la main
+  APRÈS la fusion) : colonne `automatise`, écartée par `trafic_lignes` (donc
+  de tout) ; `trafic_qualite` et `trafic_demandes_serveur` ; la date du
+  changement dans `trafic_versions`, que l'écran rappelle quand une période
+  la traverse. Entre la fusion et la migration : les trois gestes sont
+  refusés (non comptés) et les navigateurs pilotés comptent comme avant.
+- **Écran** : période et fuseau, avertissements (petits volumes, changement
+  de mesure), « Après « Voir mon prix » », « Qualité du trafic »,
+  « Demandes reçues du site public » ; trois libellés renommés.
+
+Écarté : bloquer un pays (interdit et faux), une liste d'IP de centres de
+données (l'IP n'est jamais gardée, et la liste vieillit), une empreinte du
+navigateur (contraire à la politique), effacer l'historique.
+
+**Laissé à Barbaros** : la politique de confidentialité (art. 7) ne dit pas
+que le navigateur indique s'il est piloté ; une phrase est proposée dans la
+PR, à poser après la branche « paiement à bord » qui réécrit ce texte.
+
 ## Les suites
 
 - `supabase/tests/trafic.sql` + `trafic-apres.sql` + `trafic-reservations.sql` (vrai PostgreSQL, CI) :
@@ -328,6 +391,11 @@ par construction (clé détruite).
 - `test-securite-fonctions.mjs` : la fonction `mesure`, dont le repli.
 - `test-mesure.mjs` : le collecteur sur le site construit, de Google à la
   réservation ; panne sans effet sur le dépôt ; « Ne plus me compter ».
+- `supabase/tests/trafic-fiabilite.sql` (9/12) : droits, totaux d'avant
+  inchangés, gestes nouveaux et leurs refus (motif libre, nom), robot à part
+  et hors compteur, qualité = restants + automatisés, demandes du serveur
+  (réception, partenaire, essai, téléphone écartés), borne de minuit à
+  Paris. Quatre falsifications : elle tombe.
 - `test-admin-trafic.mjs` : l'écran, la sonde 12 → 13, sept largeurs, l'agent,
   et l'ordre d'arrivée du direct et du jour, forcé dans les deux sens ;
   partie 12, « Ne pas compter cet appareil » : compté avant, plus rien du
