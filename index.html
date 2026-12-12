@@ -901,6 +901,9 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .pied-lien{font-size:12px;color:var(--gris);text-decoration:underline;
   padding:6px 4px;}
 .pied-pages{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;}
+/* Cinq liens (Disneyland, déc. 2026) : sur ordinateur, la rangée se replie EN ELLE-MÊME
+   plutôt que de pousser le dernier lien du pied sur une seconde ligne. */
+@media (min-width:900px){.pied-pages{flex:1 1 0;min-width:0;}}
 .pied-pages a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;
   font-size:13px;font-weight:600;color:var(--accent-encre);text-decoration:none;}
 
@@ -3642,6 +3645,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
     <nav class="pied-pages" aria-label="Nos transferts" data-t-aria="pied_pages">
       <a href="/transfert-cdg-paris" data-t="pied_cdg">Transfert Roissy-CDG</a>
       <a href="/transfert-orly-paris" data-t="pied_orly">Transfert Orly</a>
+      <a href="/transfert-disneyland-paris" data-t="pied_disney">Disneyland Paris</a>
       <a href="/chauffeur-prive-paris" data-t="pied_chauffeur">Chauffeur privé à Paris</a>
       <!-- L'ANGLAIS A SON ADRESSE (14 octobre 2026, SEO international) : un
            seul lien, vers « /en/ », qui relie à son tour chaque page
@@ -5367,6 +5371,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <option value="/en/orly-airport-transfer-paris/">Orly ↔ Paris (EN)</option>
           <option value="/en/disneyland-paris-airport-transfer/">Disneyland (EN)</option>
           <option value="/en/cdg-orly-transfer/">CDG ↔ Orly (EN)</option>
+          <option value="/transfert-disneyland-paris">Disneyland (FR)</option>
           <option value="/chauffeur-prive-paris">Chauffeur privé (FR)</option>
           <option value="/professionnels/">Professionnels (FR)</option>
         </select>
@@ -10915,7 +10920,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "en-cdg-orly":   "Site anglais · CDG ↔ Orly",
     "fr-cdg":        "Page Transfert CDG",
     "fr-orly":       "Page Transfert Orly",
-    "fr-chauffeur":  "Page Chauffeur privé"
+    "fr-chauffeur":  "Page Chauffeur privé",
+    "fr-disneyland": "Page Transfert Disneyland"
   };
   var origineVisite = "", viaVisite = "", aeroportVisite = "";
   /* Ce qui accompagne un geste du moteur, lu sur la page et jamais gardé —

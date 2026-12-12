@@ -52,7 +52,7 @@
      ajoutée demain) s'affiche par son chemin, elle n'est jamais perdue. */
   var PAGES = {
     "accueil": "Accueil (venue directe)",
-    "fr-cdg": "CDG → Paris", "fr-orly": "Orly → Paris", "fr-chauffeur": "Chauffeur privé Paris",
+    "fr-cdg": "CDG → Paris", "fr-orly": "Orly → Paris", "fr-chauffeur": "Chauffeur privé Paris", "fr-disneyland": "Disneyland (page FR)",
     "en-accueil": "Anglais · Accueil", "en-cdg": "Anglais · CDG → Paris", "en-orly": "Anglais · Orly → Paris",
     "en-disneyland": "Anglais · Disneyland", "en-cdg-orly": "Anglais · CDG ↔ Orly",
     "pro": "Professionnels"

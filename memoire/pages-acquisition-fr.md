@@ -238,3 +238,20 @@ Deux leçons gardées pour qui y reviendrait :
 - **Sur les pages anglaises, le tableau irait SOUS les boutons** :
   `test-seo-en` exige Book, Call et WhatsApp au-dessus de la barre à
   390 × 844 et 1366 × 768, et il ne reste que 139 px sur ordinateur.
+
+## 9 décembre 2026 — la page française Disneyland (audit SEO)
+
+Disneyland n'avait qu'une page anglaise ; « transfert CDG Disneyland » et
+« transfert Orly Disneyland » sont tenus en français par des plateformes
+(Transfeero, Civitatis, mytransfers — échantillon d'un moteur américain, le
+9/12, pas une position google.fr). `/transfert-disneyland-paris` est
+l'équivalent de `/en/disneyland-paris-airport-transfer/`, hreflang
+réciproque, origine de mesure `fr-disneyland` (moteur, Trafic, liens
+partenaires). Elle affiche le forfait Paris ↔ Disneyland de `config.js`
+(sans accueil : ni Paris ni le parc ne sont un aéroport), remplacé par le
+serveur comme sur CDG et Orly ; depuis un aéroport, le prix reste « selon la
+distance ». **Elle ne nomme aucun mode de paiement** (ni lien, ni à bord) :
+le paiement à bord est souhaité mais pas décidé dans les CGV ; elle renvoie
+aux conditions générales. Pas de lien depuis le pied de l'accueil : un
+cinquième lien casse la ligne à 1024 px (`test-public-ordinateur`) ; elle
+est liée depuis CDG, Orly, Chauffeur privé et la page anglaise.
