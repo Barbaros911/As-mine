@@ -33,7 +33,7 @@ const ok = [], ko = []; const check = (n, c, d = '') => (c ? ok : ko).push(n + (
 // et de rendu l'éprouvent allumée, pour rester utiles quand elle est éteinte.
 const FICHIER = JSON.parse(fs.readFileSync('avis-google.json', 'utf8'));
 const SOURCE = { ...FICHIER, afficher: true };
-const PAGES = ['index.html', 'transfert-cdg-paris.html', 'transfert-orly-paris.html', 'chauffeur-prive-paris.html',
+const PAGES = ['index.html', 'transfert-cdg-paris.html', 'transfert-orly-paris.html', 'transfert-disneyland-paris.html', 'chauffeur-prive-paris.html',
   'professionnels/index.html', 'en/index.html', ...fs.readdirSync('en', { withFileTypes: true })
     .filter(e => e.isDirectory()).map(e => `en/${e.name}/index.html`)];
 const plusJours = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -254,7 +254,7 @@ if (jAuj.ok || lienSeul) {
   await p.context().close();
 
   // Pages aéroport : français sur les françaises, anglais sur les anglaises.
-  for (const [chemin, attendu] of [['transfert-cdg-paris', A.fr], ['transfert-orly-paris', A.fr], ['en/cdg-airport-transfer-paris/', A.en], ['en/', A.en], ['chauffeur-prive-paris', A.fr]]) {
+  for (const [chemin, attendu] of [['transfert-cdg-paris', A.fr], ['transfert-orly-paris', A.fr], ['transfert-disneyland-paris', A.fr], ['en/cdg-airport-transfer-paris/', A.en], ['en/', A.en], ['chauffeur-prive-paris', A.fr]]) {
     p = await ouvrir(chemin, { w: 320, h: 700 });
     n = await lue(p);
     check(`${chemin} : la ligne, dans sa langue, sans débordement à 320 px`, n && n.vue && n.texte === attendu && n.debord <= 0 && n.href === LIEN, JSON.stringify(n));
