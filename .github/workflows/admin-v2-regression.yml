@@ -23,12 +23,15 @@ on:
       - 'test-admin-*.mjs'
       - 'capture-admin.mjs'
       - 'construire.sh'
+      - 'package.json'
+      - 'package-lock.json'
       - 'supabase/**'
       - '.github/workflows/admin-v2-regression.yml'
 permissions: {contents: read}
 jobs:
   verifier:
-    runs-on: ubuntu-latest
+    # Playwright verrouillé : même système éprouvé que le Quality Gate.
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -91,7 +94,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm install --no-save playwright@1.56.1 jsqr
+          npm ci --ignore-scripts
           npx playwright install --with-deps chromium
           node test-admin-papiers.mjs
           node test-admin-intake.mjs
