@@ -154,3 +154,19 @@ toute la France » est celle du 19 octobre (« B2 », `memoire/prix-toutes-dista
 la bascule de `nouveau.html` en `index.html` date du 6 septembre 2026, et
 « il ne garde rien de l'ancien » est sa consigne, donnée deux fois
 (`memoire/ancien-site.md`).
+
+## 15 décembre 2026 — le repli ne suivait plus le serveur (CDG 80 € / 90 €)
+
+ChatGPT a vu la page `/transfert-cdg-paris` annoncer 80 € en berline au départ
+de CDG, quand le formulaire calculait 90 € (Terminal 2E → Gare du Nord ; van
+120 € des deux côtés). Mesuré le même jour : le code donne 80 € avec la grille
+de `config.js`, mais **le serveur** (`grille_publique`, réglée dans Réglages →
+Tarifs) portait **Orly 70 € et CDG 80 € en berline**, au lieu de 55 € et 70 €.
+Aucune règle n'était fausse (ni accueil compté deux fois, ni sens, ni zone
+Paris) : la page écrit le repli en dur, et son script ne le remplace par le
+serveur que dans un navigateur qui l'exécute — Google et un robot lisaient
+l'ancien prix. Personne ne voyait l'écart : aucun contrôle ne comparait le
+repli au serveur. Corrigé : `config.js` et les deux pages suivent le serveur,
+et `verifier-production.mjs` compare désormais la grille du serveur au
+`config.js` servi (`repli-grille.mjs`). Date du changement côté serveur :
+inconnue (aucun journal des réglages de tarif).

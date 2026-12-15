@@ -121,14 +121,22 @@ const BOURGET = L(48.9694, 2.4414, { label: "Aéroport de Paris-Le Bourget, 9335
 /* ── 4. Les forfaits Paris, dans les deux sens, et l'accueil ajouté en dernier ── */
 {
   const p = (g, km, a, b) => P.prixSitePublic(REPLI(), g, km, a, b);
-  check("Paris → Orly : 55 / 80 €, on dépose, pas d'accueil", p(BERLINE, 21, OPERA, ORLY1) === 55 && p(VAN, 21, OPERA, ORLY1) === 80);
-  check("Orly → Paris : 55 + 10 / 80 + 10 (accueil au départ de l'aéroport)", p(BERLINE, 21, ORLY1, OPERA) === 65 && p(VAN, 21, ORLY1, OPERA) === 90);
-  check("Paris → Roissy : 70 / 110 €", p(BERLINE, 28, OPERA, T2E) === 70 && p(VAN, 28, OPERA, T2E) === 110);
-  check("Roissy → Paris, même à 34 km : 80 / 120 €", p(BERLINE, 34, T2E, OPERA) === 80 && p(VAN, 34, T2E, OPERA) === 120);
+  check("Paris → Orly : 70 / 80 €, on dépose, pas d'accueil", p(BERLINE, 21, OPERA, ORLY1) === 70 && p(VAN, 21, OPERA, ORLY1) === 80);
+  check("Orly → Paris : 70 + 10 / 80 + 10 (accueil au départ de l'aéroport)", p(BERLINE, 21, ORLY1, OPERA) === 80 && p(VAN, 21, ORLY1, OPERA) === 90);
+  check("Paris → Roissy : 80 / 110 €", p(BERLINE, 28, OPERA, T2E) === 80 && p(VAN, 28, OPERA, T2E) === 110);
+  check("Roissy → Paris, même à 34 km : 90 / 120 €", p(BERLINE, 34, T2E, OPERA) === 90 && p(VAN, 34, T2E, OPERA) === 120);
+  /* Le trajet du constat du 15/12/2026 (page CDG 80 €, formulaire 90 €) :
+     Terminal 2E → Gare du Nord. La gare est à l'ARRIVÉE : un seul accueil,
+     celui de l'aéroport. Dans l'autre sens, l'accueil est celui de la gare. */
+  const GARE_NORD = L(48.880185, 2.355151, { label: "Paris Gare du Nord, Rue de Dunkerque, 75010 Paris", categorie: "gare", osm: "station", codePostal: "75010", ville: "Paris" });
+  check("Terminal 2E → Gare du Nord : forfait + UN accueil (90 / 120 €), à toute distance plausible",
+    [24, 28, 33].every((km) => p(BERLINE, km, T2E, GARE_NORD) === 90 && p(VAN, km, T2E, GARE_NORD) === 120));
+  check("Gare du Nord → Terminal 2E : forfait + l'accueil de la grande gare (90 / 120 €)",
+    p(BERLINE, 28, GARE_NORD, T2E) === 90 && p(VAN, 28, GARE_NORD, T2E) === 120);
   check("Paris → Disneyland : 90 / 130 €", p(BERLINE, 41, OPERA, DISNEY) === 90 && p(VAN, 41, OPERA, DISNEY) === 130);
   check("Disneyland → Paris : 90 / 130 €, un parc n'a pas d'accueil", p(BERLINE, 41, DISNEY, OPERA) === 90 && p(VAN, 41, DISNEY, OPERA) === 130);
   check("Boulogne → Roissy à 35 km : pas de forfait, la tranche (90 / 130 €)", p(BERLINE, 35, BOULOGNE, T2E) === 90 && p(VAN, 35, BOULOGNE, T2E) === 130);
-  check("un hôtel collé au terminal : forfait Roissy (70 €), mais pas d'accueil", p(BERLINE, 27, HILTON, OPERA) === 70);
+  check("un hôtel collé au terminal : forfait Roissy (80 €), mais pas d'accueil", p(BERLINE, 27, HILTON, OPERA) === 80);
   check("Le Bourget → Paris (14 km) : pas de forfait, 50 + 10 = 60 € / 80 + 10 = 90 €", p(BERLINE, 14, BOURGET, OPERA) === 60 && p(VAN, 14, BOURGET, OPERA) === 90);
   check("Gare de Lyon → Versailles (25 km) : 60 + 10 = 70 € / 95 + 10 = 105 €", p(BERLINE, 25, GARE_LYON, VERSAILLES) === 70 && p(VAN, 25, GARE_LYON, VERSAILLES) === 105);
   check("Juvisy (petite gare) → Versailles : 60 / 95 €, sans accueil", p(BERLINE, 25, JUVISY, VERSAILLES) === 60 && p(VAN, 25, JUVISY, VERSAILLES) === 95);
@@ -208,13 +216,13 @@ const BOURGET = L(48.9694, 2.4414, { label: "Aéroport de Paris-Le Bourget, 9335
   check("le repli en centimes est la grille du mémo (12/22/27/32/42 ; 35/50/60/70/90 ; 50/80/95/110/130 ; +2,50 / +3,80)",
     meme(c.tranches_km, [12, 22, 27, 32, 42]) && meme(c.berline, { tranches_centimes: [3500, 5000, 6000, 7000, 9000], au_dela_km_centimes: 250 })
     && meme(c.van, { tranches_centimes: [5000, 8000, 9500, 11000, 13000], au_dela_km_centimes: 380 }));
-  check("… forfaits Orly 55/80, Roissy 70/110, Disneyland 90/130, accueil 10 €",
-    meme(c.forfaits, { orly: { berline: 5500, van: 8000 }, cdg: { berline: 7000, van: 11000 }, disney: { berline: 9000, van: 13000 } }) && c.accueil_centimes === 1000);
+  check("… forfaits Orly 70/80, Roissy 80/110, Disneyland 90/130, accueil 10 € (ceux du serveur, relus le 15/12/2026)",
+    meme(c.forfaits, { orly: { berline: 7000, van: 8000 }, cdg: { berline: 8000, van: 11000 }, disney: { berline: 9000, van: 13000 } }) && c.accueil_centimes === 1000);
   const s = P.grilleValide(c, C.GAMMES, REPLI().forfaits);
   check("relue par la porte du serveur, la grille de repli est identique à elle-même",
     !!s && meme(s.grille, C.GRILLE_PUBLIQUE) && s.accueil === C.ACCUEIL_EUR
     && C.FORFAITS_PUBLICS.every((z) => meme(s.forfaits[z.cle], z.prix)));
-  check("le repli rend bien 35 € à 10 km et 65 € d'Orly à Paris", P.prixSitePublic(REPLI(), BERLINE, 10, BOULOGNE, VERSAILLES) === 35 && P.prixSitePublic(REPLI(), BERLINE, 21, ORLY1, OPERA) === 65);
+  check("le repli rend bien 35 € à 10 km et 80 € d'Orly à Paris", P.prixSitePublic(REPLI(), BERLINE, 10, BOULOGNE, VERSAILLES) === 35 && P.prixSitePublic(REPLI(), BERLINE, 21, ORLY1, OPERA) === 80);
   check("la grille du serveur, refusée, laisse le repli : c'est le moteur qui garde ses valeurs (grilleValide rend null)", P.grilleValide({ tranches_km: [12] }, C.GAMMES, REPLI().forfaits) === null);
 }
 

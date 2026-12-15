@@ -208,7 +208,7 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 |---|---|---|
 | Jusqu'à 12 / 22 / 27 / 32 / 42 km | 35 / 50 / 60 / 70 / 90 € | 50 / 80 / 95 / 110 / 130 € |
 | Au-delà, par km | +2,50 € | +3,80 € |
-| Paris ↔ Orly / Roissy-CDG / Disneyland | 55 / 70 / 90 € | 80 / 110 / 130 € |
+| Paris ↔ Orly / Roissy-CDG / Disneyland | 70 / 80 / 90 € | 80 / 110 / 130 € |
 | Accueil (départ aéroport, grande gare) | +10 € | +10 € |
 
 | Pages des hôtels | Au kilomètre | Minimum |

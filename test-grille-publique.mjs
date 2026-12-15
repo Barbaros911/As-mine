@@ -9,7 +9,7 @@
      dixième (12,04 km se lit « 12 km » et coûte 35 €) ; au-delà, la
      dernière tranche + 2,50 €/km (berline) ou 3,80 €/km (van), arrondie à
      la dizaine, le 5 pile descend. Les prix attendus sont écrits À LA MAIN.
-   — LES FORFAITS PARIS : Orly 55 / 80, Roissy 70 / 110, Disneyland 90 / 130,
+   — LES FORFAITS PARIS : Orly 70 / 80, Roissy 80 / 110, Disneyland 90 / 130,
      dans les deux sens, quel que soit le quartier ; Paris, c'est la commune
      (Boulogne n'y est pas, même à côté).
    — L'ACCUEIL : +10 € au départ d'un aéroport (CDG, Orly, Beauvais, Le
@@ -144,17 +144,17 @@ try {
   const c = await client();
   {
     let r = await trajet(c, 21, OPERA, ORLY1);
-    check('Paris → Orly : forfait 55 € / 80 €, pas d\'accueil (on dépose)', r.berline === 55 && r.van === 80 && !r.accueil, JSON.stringify(r));
+    check('Paris → Orly : forfait 70 € / 80 €, pas d\'accueil (on dépose)', r.berline === 70 && r.van === 80 && !r.accueil, JSON.stringify(r));
     check('Paris → Orly : le forfait est dit au-dessus de la liste', /Forfait Paris ↔ Orly/.test(r.forfait), r.forfait);
     check('plus d\'option pancarte à cocher sur le site public', !r.option);
     check('« Surclassement possible, au même prix » sous la Berline', r.plus === 'Surclassement possible, au même prix', r.plus);
     r = await trajet(c, 21, ORLY1, OPERA);
-    check('Orly → Paris : 65 € / 90 € (forfait + accueil)', r.berline === 65 && r.van === 90, JSON.stringify(r));
+    check('Orly → Paris : 80 € / 90 € (forfait + accueil)', r.berline === 80 && r.van === 90, JSON.stringify(r));
     check('Orly → Paris : « Accueil compris », à la sortie des arrivées', /^Accueil compris/.test(r.accueil) && /sortie des arrivées/.test(r.accueil), r.accueil);
     r = await trajet(c, 28, OPERA, T2E);
-    check('Paris → Roissy : 70 € / 110 €', r.berline === 70 && r.van === 110 && /Roissy-CDG/.test(r.forfait), JSON.stringify(r));
+    check('Paris → Roissy : 80 € / 110 €', r.berline === 80 && r.van === 110 && /Roissy-CDG/.test(r.forfait), JSON.stringify(r));
     r = await trajet(c, 34, T2E, OPERA);
-    check('Roissy → Paris, même à 34 km : 80 € / 120 €', r.berline === 80 && r.van === 120, JSON.stringify(r));
+    check('Roissy → Paris, même à 34 km : 90 € / 120 €', r.berline === 90 && r.van === 120, JSON.stringify(r));
     r = await trajet(c, 41, OPERA, ['disneyland', 'Disneyland']);
     check('Paris → Disneyland : 90 € / 130 €', r.berline === 90 && r.van === 130 && /Disneyland/.test(r.forfait), JSON.stringify(r));
     r = await trajet(c, 35, ['boulogne', 'Boulogne'], T2E);
@@ -166,7 +166,7 @@ try {
     r = await trajet(c, 25, ['juvisy', 'Juvisy'], ['versailles', 'Versailles']);
     check('une petite gare n\'a pas d\'accueil : 60 € / 95 €', r.berline === 60 && r.van === 95 && !r.accueil, JSON.stringify(r));
     r = await trajet(c, 27, ['hilton', 'Hilton'], OPERA);
-    check('un hôtel collé au terminal : forfait Roissy (70 €), mais pas d\'accueil', r.berline === 70 && !r.accueil, JSON.stringify(r));
+    check('un hôtel collé au terminal : forfait Roissy (80 €), mais pas d\'accueil', r.berline === 80 && !r.accueil, JSON.stringify(r));
     r = await trajet(c, 14, ['bourget', 'Bourget'], OPERA);
     check('Le Bourget → Paris (14 km) : 50 + 10 = 60 €, accueil compris', r.berline === 60 && /sortie des arrivées/.test(r.accueil), JSON.stringify(r));
     r = await trajet(c, 12.04, ['boulogne', 'Boulogne'], ['versailles', 'Versailles']);
@@ -222,7 +222,7 @@ try {
     r = await trajet(s, 10, ['boulogne', 'Boulogne'], ['versailles', 'Versailles']);
     check('grille du serveur fausse : ignorée en entier, la page garde 35 €', r.berline === 35, JSON.stringify(r));
     r = await trajet(s, 21, ORLY1, OPERA);
-    check('grille du serveur fausse : forfait et accueil de la page (65 €)', r.berline === 65, JSON.stringify(r));
+    check('grille du serveur fausse : forfait et accueil de la page (80 €)', r.berline === 80, JSON.stringify(r));
     await s.ctx.close();
   }
   /* 5. LE « PRIX DES PAGES » EST RETIRÉ (23 octobre 2026, « oui
