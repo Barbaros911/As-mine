@@ -295,21 +295,22 @@ Histoire : `memoire/prix-toutes-distances.md`.
   bouge pas.
 - **La ligne sous le bouton dit « Prix annoncé à l'avance · Réglé au
   chauffeur »** : jamais « prix ferme » pour vendre, ni annulation gratuite,
-  ni « WhatsApp ou SMS ». « Ferme » reste au contrat (bon confirmé, CGV).
+  ni « WhatsApp ou SMS ». « Ferme » reste au contrat.
 - **Trois lignes numérotées au-dessus de « Confirmer »** disent ce qui va se
-  passer : une phrase sous un bouton se lit trop tard.
-- **AUCUNE APPLICATION NE S'OUVRE AU CLIC** (4/10, option A) : le client dit où
+  passer.
+- **AUCUNE APPLICATION NE S'OUVRE AU CLIC** : le client dit où
   recevoir sa confirmation ; repli « Renvoyer par WhatsApp » sur le bon. **Si
   l'alerte Telegram tombe, rouvrir cette décision.** `memoire/contact-client.md`.
 - **LE DÉPÔT PART EN PREMIER**, avec `keepalive:true`, et rien n'est attendu
-  avant un `window.open` (Safari bloque une fenêtre ouverte après une
-  attente). `reprendreDepot()` ne crie jamais à l'échec depuis l'arrière-plan :
-  il réessaie **une fois** au retour sur l'onglet.
-- **`telValide` et `telWa` restent HORS du bloc exploitant** (le cloisonnement
-  les avait emportés et plus aucun client ne pouvait envoyer) ; leur contrôle
-  vit dans `telephone.js`, chargé par tous les espaces **avant**
-  `intake-demande.js`. Toute fonction appelée par une page publique doit y être
-  définie (`test-easyhotel-client.mjs`).
+  avant un `window.open`. `reprendreDepot()` ne crie jamais à l'échec depuis
+  l'arrière-plan : il réessaie **une fois** au retour sur l'onglet.
+- **`telValide` et `telWa` vivent dans `telephone.js`**, hors du bloc
+  exploitant, chargé par tous les espaces **avant** `intake-demande.js` ; toute
+  fonction d'une page publique y est définie (`test-easyhotel-client.mjs`).
+- **« Retour » du téléphone remonte d'un écran** (`suivreHistorique`) : prix →
+  formulaire, CGV → leur écran d'origine ; après une demande, jamais sur
+  « Confirmer ». Changer de champ ferme la liste d'adresses.
+  `test-public-retour.mjs`.
 - **« Qui sommes-nous », « Inclus » et les questions** n'annoncent que des
   faits tenus par les CGV : en changer un, c'est relire le contrat. Jamais
   « VTC » ; pas de second « Voir mon prix ».
@@ -831,8 +832,8 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   adresse ; aucun lien public vers `/application.html`.
   `memoire/marque-et-referencement.md`, `memoire/seo-international.md`,
   `memoire/seo-indexation.md`.
-- **Pages FR CDG, Orly, chauffeur** : « Bon à savoir », liens légaux,
-  barre du pouce, sans commentaire HTML ; forfaits CDG/Orly du serveur
+- **Pages FR CDG, Orly, Disneyland, chauffeur** : « Bon à savoir », liens
+  légaux, barre du pouce, sans commentaire HTML ; forfaits serveur
   (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
 
 ## Les outils internes : pilotage, démo, trafic

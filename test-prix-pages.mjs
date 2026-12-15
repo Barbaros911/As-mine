@@ -66,6 +66,29 @@ for (const [page, cle] of PAGES) {
   check(`${page} : aucun commentaire HTML (la page n'est pas nettoyée à la construction)`, !/<!--/.test(html));
 }
 
+/* LA PAGE DISNEYLAND (9 décembre 2026, audit SEO) : un forfait Paris ↔
+   Disneyland, le même dans les deux sens, SANS accueil (ni Paris ni le parc
+   ne sont un aéroport). Deux montants, ni plus ni moins, ceux de config.js. */
+const PAGE_DISNEY = 'transfert-disneyland-paris.html';
+{
+  const html = fs.readFileSync(PAGE_DISNEY, 'utf8');
+  const bloc = (html.match(/<div class="forfait" data-forfaits="disney">([\s\S]*?)<\/div>/) || [])[1] || '';
+  const cases = [...bloc.matchAll(/<td data-gamme="([a-z]+)"( data-accueil)?>([^<]*)<\/td>/g)]
+    .map(m => ({ g: m[1], accueil: !!m[2], texte: m[3].replace(/&nbsp;/g, ' ') }));
+  check(`${PAGE_DISNEY} : un bloc de forfait « disney »`, bloc.length > 0);
+  for (const g of GAMMES) {
+    const c = cases.filter(x => x.g === g);
+    check(`${PAGE_DISNEY} : ${g} Paris ↔ Disneyland = config.js, sans accueil`,
+      c.length === 1 && !c[0].accueil && c[0].texte === euros(attendu('disney', g, false)), JSON.stringify(c));
+  }
+  check(`${PAGE_DISNEY} : un montant par gamme, ni plus ni moins`, cases.length === GAMMES.length, String(cases.length));
+  check(`${PAGE_DISNEY} : aucun commentaire HTML (la page n'est pas nettoyée à la construction)`, !/<!--/.test(html));
+  const ordre = ['/config.js', '/itineraire-partage.js', '/prix.js', '/prix-forfaits.js']
+    .map(s => html.indexOf(`<script src="${s}" defer></script>`));
+  check(`${PAGE_DISNEY} : charge config.js, itineraire-partage.js et prix.js (defer) avant prix-forfaits.js`,
+    ordre.every(i => i > 0) && ordre.every((v, i) => i === 0 || v > ordre[i - 1]), ordre.join(','));
+}
+
 // ─── 2. Le script parle au même serveur, avec les mêmes clés ───────────
 let script = ''; try { script = fs.readFileSync('prix-forfaits.js', 'utf8'); } catch {}
 check('prix-forfaits.js existe', script.length > 0);
@@ -203,6 +226,26 @@ check('même grille : le formulaire CDG → Paris donne le montant de la page (b
 const f2 = await prixFormulaire(GRILLE, 'paris-orly');
 check('même grille : le formulaire Paris → Orly donne le montant de la page (berline, van)',
   f2.berline === SERVEUR.orly.berline[1] && f2.van === SERVEUR.orly.van[1], JSON.stringify(f2.cartes));
+
+// 4 bis. La page Disneyland : repli sans serveur, montants du serveur sinon.
+{
+  let p = await ouvrir(PAGE_DISNEY, 'muet');
+  let cases = await lire(p);
+  check(`${PAGE_DISNEY}, serveur muet : la page garde le repli de config.js`,
+    GAMMES.every(g => montant(cases, g, false) === euros(attendu('disney', g, false))), JSON.stringify(cases.map(c => c.texte)));
+  await p.context().close();
+  p = await ouvrir(PAGE_DISNEY, GRILLE);
+  cases = await lire(p);
+  check(`${PAGE_DISNEY}, serveur qui répond : les montants du serveur, sans accueil`,
+    GAMMES.every(g => montant(cases, g, false) === euros(GRILLE.forfaits.disney[g] / 100)), JSON.stringify(cases.map(c => c.texte)));
+  await p.context().close();
+  for (const w of [320, 390]) {
+    p = await ouvrir(PAGE_DISNEY, 'muet', { w, h: 844 });
+    const d = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(`${PAGE_DISNEY} à ${w} px : rien ne déborde`, d <= 0, String(d));
+    await p.context().close();
+  }
+}
 
 // 5. Grille qui cloche : refusée des deux côtés.
 {

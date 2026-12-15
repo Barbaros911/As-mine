@@ -901,6 +901,9 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .pied-lien{font-size:12px;color:var(--gris);text-decoration:underline;
   padding:6px 4px;}
 .pied-pages{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;}
+/* Cinq liens (Disneyland, déc. 2026) : sur ordinateur, la rangée se replie EN ELLE-MÊME
+   plutôt que de pousser le dernier lien du pied sur une seconde ligne. */
+@media (min-width:900px){.pied-pages{flex:1 1 0;min-width:0;}}
 .pied-pages a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;
   font-size:13px;font-weight:600;color:var(--accent-encre);text-decoration:none;}
 
@@ -3642,6 +3645,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
     <nav class="pied-pages" aria-label="Nos transferts" data-t-aria="pied_pages">
       <a href="/transfert-cdg-paris" data-t="pied_cdg">Transfert Roissy-CDG</a>
       <a href="/transfert-orly-paris" data-t="pied_orly">Transfert Orly</a>
+      <a href="/transfert-disneyland-paris" data-t="pied_disney">Disneyland Paris</a>
       <a href="/chauffeur-prive-paris" data-t="pied_chauffeur">Chauffeur privé à Paris</a>
       <!-- L'ANGLAIS A SON ADRESSE (14 octobre 2026, SEO international) : un
            seul lien, vers « /en/ », qui relie à son tour chaque page
@@ -5362,6 +5366,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <option value="/en/orly-airport-transfer-paris/">Orly ↔ Paris (EN)</option>
           <option value="/en/disneyland-paris-airport-transfer/">Disneyland (EN)</option>
           <option value="/en/cdg-orly-transfer/">CDG ↔ Orly (EN)</option>
+          <option value="/transfert-disneyland-paris">Disneyland (FR)</option>
           <option value="/chauffeur-prive-paris">Chauffeur privé (FR)</option>
           <option value="/professionnels/">Professionnels (FR)</option>
         </select>
@@ -7239,6 +7244,16 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     });
     document.addEventListener("click", function(e){
       if(!champ.contains(e.target) && !liste.contains(e.target)) fermer();
+    });
+    /* LE FOCUS QUI PART AILLEURS FERME AUSSI LA LISTE (12 décembre 2026).
+       Sur iPhone, la flèche « suivant » du clavier passe au champ d'arrivée
+       SANS clic : la liste du départ restait ouverte PAR-DESSUS, et le
+       client tapait son arrivée dans un champ qu'il ne voyait plus (mesuré
+       à 390 × 844). Même règle que le clic ailleurs : la liste se ferme,
+       le texte tapé reste, « Voir mon prix » la rouvrira s'il n'est pas
+       choisi. */
+    document.addEventListener("focusin", function(e){
+      if(!liste.hidden && !champ.contains(e.target) && !liste.contains(e.target)) fermer();
     });
 
     /* LA PRISE POUR POSER UNE ADRESSE VENUE D'AILLEURS — la géolocalisation
@@ -9218,7 +9233,121 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       m.classList.toggle("actif", m.dataset.onglets.split(" ").indexOf(onglet) >= 0);
     });
     window.scrollTo(0, 0);
+    suivreHistorique(id);
   }
+
+  /* ═══ LE BOUTON « RETOUR » DU TÉLÉPHONE (12 décembre 2026) ═══
+     Le site change d'écran sans changer de page : le navigateur n'en savait
+     rien. Un client sur l'écran des prix qui appuyait sur « Retour » pour
+     changer son heure QUITTAIT LE SITE (mesuré : retour à la page d'avant,
+     formulaire perdu). Chaque écran du site public pose donc sa marche dans
+     l'historique, et « Retour » remonte d'une marche : prix → formulaire,
+     récapitulatif → prix, bon ou onglets → accueil, document légal → l'écran
+     d'où on l'a ouvert.
+     UNE PROFONDEUR PAR ÉCRAN, PAS UNE PILE D'APPUIS : aller d'un onglet à
+     l'autre remplace la marche au lieu d'en empiler une, et revenir en
+     arrière par un bouton du site (« Modifier », l'onglet Accueil) RETIRE
+     les marches du navigateur au lieu d'en ajouter. Sinon « Retour »
+     rejouerait tout le parcours à l'envers.
+     APRÈS UNE DEMANDE ENVOYÉE, ON NE REVIENT PAS DANS LE TUNNEL : le bon
+     PREND LA MARCHE du récapitulatif et des prix (profondeur 1), « Retour »
+     mène à l'accueil — jamais sur un « Confirmer » qui déposerait une
+     seconde demande. Et « Suivant »
+     du navigateur ne rouvre jamais un écran de prix calculé pour une autre
+     course : il est annulé.
+     L'ADMIN N'EST PAS CONCERNÉ (ses écrans ont leur propre logique). */
+  var PROFONDEUR_ECRAN = { "ecran-accueil":0, "ecran-vehicules":1, "ecran-recap":2,
+                           "ecran-bon":1, "ecran-courses":1, "ecran-trajets":1,
+                           "ecran-contact":1, "ecran-legal":1, "ecran-reception":1 };
+  var historiqueEnAttente = null;   // { ecran, jusqua } : une remontée lancée par le site
+  /* Un document légal s'ouvre AU-DESSUS de l'écran d'où on l'appelle : les
+     CGV lues depuis le récapitulatif, « Retour » ramène au récapitulatif,
+     pas à l'accueil (sinon le client refait prix et véhicule). */
+  function profondeur(id){
+    if(id === "ecran-legal"){
+      var dessous = typeof legalRetourEcran === "string" && legalRetourEcran !== "ecran-legal" ? legalRetourEcran : "ecran-contact";
+      return (PROFONDEUR_ECRAN[dessous] || 0) + 1;
+    }
+    return PROFONDEUR_ECRAN[id] || 0;
+  }
+  function historiqueActif(){
+    var c = document.body ? document.body.classList : null;
+    if(!c || c.contains("espace") || c.contains("exploitant")) return false;
+    if(/ela-admin|admin/.test(location.pathname)) return false;
+    return !!(window.history && history.pushState);
+  }
+  function marcheCourante(){
+    var s = history.state;
+    return s && typeof s.elaMarche === "number" ? s.elaMarche : 0;
+  }
+  function suivreHistorique(id){
+    if(!PROFONDEUR_ECRAN || !historiqueActif() || !(id in PROFONDEUR_ECRAN)) return;
+    var cible = profondeur(id), cur = marcheCourante();
+    /* Une remontée est déjà en route (deux écrans affichés coup sur coup,
+       comme le bon qui se redessine) : on corrige sa destination au lieu
+       d'en lancer une seconde, qui ferait descendre trop bas. */
+    var att = historiqueEnAttente;
+    if(att && Date.now() < att.jusqua){
+      if(cible <= att.marche){ att.ecran = id; att.marche = cible; return; }
+      historiqueEnAttente = null;
+    }
+    try{
+      if(cible > cur) history.pushState({ elaMarche:cible, elaEcran:id }, "", location.href);
+      else if(cible === cur) history.replaceState({ elaMarche:cible, elaEcran:id }, "", location.href);
+      else {
+        /* Le site a déjà affiché l'écran : on retire les marches en trop,
+           et l'arrivée renomme la marche au lieu de changer d'écran. */
+        historiqueEnAttente = { ecran:id, marche:cible, jusqua:Date.now() + 1500 };
+        history.go(cible - cur);
+      }
+    }catch(e){}
+  }
+  function ecranDisponible(id){
+    if(id === "ecran-vehicules" || id === "ecran-recap"){
+      if(!(course.km > 0)) return false;                // aucun prix calculé
+      if(id === "ecran-recap" && !course.gamme) return false;
+    }
+    return !!document.getElementById(id);
+  }
+  window.addEventListener("popstate", function(e){
+    if(!historiqueActif()) return;
+    var s = e.state && typeof e.state.elaMarche === "number" ? e.state : { elaMarche:0, elaEcran:"ecran-accueil" };
+    var att = historiqueEnAttente;
+    if(att && Date.now() < att.jusqua){
+      if(s.elaMarche > att.marche){ try{ history.go(att.marche - s.elaMarche); }catch(err){} return; }
+      historiqueEnAttente = null;
+      try{ history.replaceState({ elaMarche:att.marche, elaEcran:att.ecran }, "", location.href); }catch(err){}
+      return;
+    }
+    historiqueEnAttente = null;
+    var affiche = document.querySelector(".ecran.actif");
+    var afficheId = affiche ? affiche.id : "ecran-accueil";
+    var afficheMarche = profondeur(afficheId);
+    if(s.elaMarche > afficheMarche){
+      /* « Suivant » : on reste où l'on est, et le navigateur revient sur la
+         marche qu'on vient de quitter. La renommer à la place laisserait
+         deux marches de même profondeur, et un « Retour » plus tard
+         rouvrirait un écran de prix au lieu de l'accueil (mesuré). */
+      historiqueEnAttente = { ecran:afficheId, marche:afficheMarche, jusqua:Date.now() + 1500 };
+      try{ history.go(afficheMarche - s.elaMarche); }catch(err){ historiqueEnAttente = null; }
+      return;
+    }
+    var id = s.elaEcran || "ecran-accueil";
+    if(!ecranDisponible(id)) id = "ecran-accueil";
+    try{ history.replaceState({ elaMarche:s.elaEcran === id ? s.elaMarche : profondeur(id), elaEcran:id }, "", location.href); }catch(err){}
+    var vus = document.querySelectorAll(".ecran");
+    for(var i=0;i<vus.length;i++) if(vus[i].id === id && vus[i].classList.contains("actif")) return;
+    ecran(id);
+  });
+  /* Une page rechargée garde la marche où elle était, mais s'ouvre sur
+     l'accueil : on la remet à zéro, sinon le prochain retour par le site
+     sortirait du site. */
+  try{ if(historiqueActif() && marcheCourante() !== 0) history.replaceState({ elaMarche:0, elaEcran:"ecran-accueil" }, "", location.href); }catch(e){}
+  /* LE SITE PLACE LUI-MÊME LE DÉFILEMENT. Laissé au navigateur, un retour
+     dans l'historique rétablit la position d'avant APRÈS que le site a
+     défilé : « Questions » depuis un autre écran ramenait à l'accueil puis
+     remontait en haut (mesuré, test-public-ordinateur). */
+  try{ if(historiqueActif() && "scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
 
 /* =====================================================================
    LA CARTE DU TRAJET
@@ -10898,7 +11027,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "en-cdg-orly":   "Site anglais · CDG ↔ Orly",
     "fr-cdg":        "Page Transfert CDG",
     "fr-orly":       "Page Transfert Orly",
-    "fr-chauffeur":  "Page Chauffeur privé"
+    "fr-chauffeur":  "Page Chauffeur privé",
+    "fr-disneyland": "Page Transfert Disneyland"
   };
   var origineVisite = "", viaVisite = "", aeroportVisite = "";
   /* Ce qui accompagne un geste du moteur, lu sur la page et jamais gardé —
@@ -11258,7 +11388,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     /* On efface le paramètre de la barre d'adresse : sans ça, un
        rafraîchissement — ou un retour en arrière — rouvrirait la
        confirmation par-dessus ce que le client était en train de faire. */
-    try{ history.replaceState(null, "", location.pathname); }catch(e){}
+    try{ history.replaceState(history.state, "", location.pathname); }catch(e){}
     return true;
   }
 
@@ -11473,7 +11603,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       langue: LANGUE,
       /* Version des documents affichés au moment de l'envoi : elle permet
          de prouver quel texte accompagnait exactement la demande. */
-      conditionsAcceptees: { version: "2026-10-23", langue: LANGUE },
+      conditionsAcceptees: { version: "2026-12-15", langue: LANGUE },
       /* D'OÙ VIENT CE CLIENT : l'hôtel dont il a scanné l'affiche, s'il en a
          scanné une. C'est ce qui dit quelle affiche travaille et laquelle
          dort. Absent pour un client venu directement — et un champ vide se
@@ -20533,7 +20663,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
        le même chemin, donc le même comportement, y compris le repli hors
        ligne. */
     champDepart.dispatchEvent(new Event("input", { bubbles:true }));
-    try{ history.replaceState(null, "", location.pathname); }catch(e){}
+    try{ history.replaceState(history.state, "", location.pathname); }catch(e){}
     return true;
   }
 
@@ -20577,7 +20707,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       if(!aNettoyer) return;
       PARAMS_ENTREE.forEach(function(k){ params.delete(k); });
       var reste = params.toString();
-      try{ history.replaceState(null, "", location.pathname + (reste ? "?" + reste : "") + location.hash); }catch(e){}
+      try{ history.replaceState(history.state, "", location.pathname + (reste ? "?" + reste : "") + location.hash); }catch(e){}
     }
     if(["cdg", "orly"].indexOf(code) === -1 || ["depart", "arrivee"].indexOf(sens) === -1){
       nettoyer();

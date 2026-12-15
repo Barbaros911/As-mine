@@ -7,18 +7,21 @@ on:
       - 'admin-v2-responsive.css'
       - 'capture-admin-165.mjs'
       - 'construire.sh'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/admin-165-captures.yml'
 jobs:
   captures:
-    runs-on: ubuntu-latest
+    # Playwright verrouillé : même système éprouvé que le Quality Gate.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
-          node-version: '20'
-      - name: Installer Playwright pour la prévisualisation
-        run: npm install --no-save --no-package-lock playwright@1.56.1
+          node-version: '22'
+      - name: Installer les dépendances verrouillées
+        run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - name: Générer les rendus réels
         run: node capture-admin-165.mjs
