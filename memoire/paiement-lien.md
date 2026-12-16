@@ -202,3 +202,81 @@ fois payé » freine surtout le voyageur étranger qui réserve d'avance.
 Réponse de Barbaros : **« Pas de remboursement »**. La règle des CGV (art. 7)
 reste telle quelle ; ne pas la reproposer sans motif nouveau (une plainte,
 une opposition bancaire, un partenaire qui l'exige).
+
+## Décembre 2026 — retour au paiement à bord
+
+Nouvelle règle métier, transmise pour la PR du 9/12/2026 : **le client
+envoie une demande sans paiement ni acompte ; Elatransfer attribue un
+chauffeur ; la réservation est confirmée par Elatransfer (chauffeur attribué,
+prix fixé) ; le client règle le chauffeur à bord, par carte bancaire ou en
+espèces.** Le départ du chauffeur ne dépend plus d'aucun paiement anticipé.
+Le paiement du client et le reversement de la commission restent deux
+opérations distinctes (rien ne change à `commissionDe`).
+
+**Ce qui a été fait :**
+- Nouvelle valeur `paiement:"bord"` (libellé « À bord — directement au
+  chauffeur (carte ou espèces) ») pour le site, le comptoir et « Saisir par
+  téléphone » ; `deposer-course` l'accepte et garde `lien`, `carte`,
+  `especes` (une page en cache envoie encore l'ancienne valeur).
+- **Les courses `lien` sont gardées telles quelles** : leur champ de lien,
+  leur message, leur rappel de prix changé. `payableParLien` ne vise plus
+  qu'elles ; `payableABord` vise les nouvelles.
+- Admin : le bloc « Paiement du client » s'ouvre aussi pour une course à
+  bord, sans champ de lien, avec la case « Payé » (le chauffeur dit avoir
+  reçu le paiement) : **confirmée, réalisée et payée sont trois choses**.
+  La confirmation au client ajoute une ligne « Paiement : à bord… ». Le
+  rappel « client pas prévenu » ne parle plus de lien ni de « sans paiement,
+  le chauffeur ne part pas ».
+- CGV FR/EN (mise à jour du 9/12/2026) : art. 2, 3 (contrat formé à la
+  confirmation expresse ; « tarif à confirmer » seulement après acceptation
+  du prix), 4 (péages compris dans le prix confirmé réglé au chauffeur), 5
+  (à bord, carte ou espèces, sauf modalité écrite avec un professionnel qui
+  paie), 7 (avant confirmation : sans frais ; après : prévenir au plus tôt —
+  **aucun frais ni délai inventé**), 8 (course ratée de notre fait : rien
+  n'est dû, toute somme déjà réglée est remboursée). Politique de
+  confidentialité : plus de lien.
+- `textes-interdits.mjs` : « paiement à bord » sort de la liste, les
+  promesses du lien y entrent.
+
+**Restent à décider par Barbaros (listé dans la PR) :** une annulation tardive
+après confirmation (frais ? délai ?) ; l'absence du client (« prix dû »,
+gardé de l'ancien art. 7, mais comment le recouvrer sans prépaiement ?) ;
+l'équipement carte de chaque chauffeur (le carnet ne le dit pas) ; un
+éventuel tiers payeur (aucun n'est implémenté).
+
+## 10 décembre 2026 — ses réponses aux questions restées ouvertes
+
+Posées pendant la mission SEO (même jour que la PR #464, dans une autre
+session), ses réponses : carte et espèces « Oui, carte et espèces
+garanties » ; portée « Toutes, sauf exceptions » ; à l'objection « c'est
+pas possible si le client paie à bord comme la course m'est due », le
+conseil donné : on ne fait pas payer un absent qu'on ne peut pas
+recouvrer, on cesse de travailler avec lui. Il a répondu « Oui, c'est bon »
+à quatre règles :
+1. **annulation gratuite à tout moment avant la prise en charge** ;
+2. **client absent : il ne paie rien, ses demandes suivantes peuvent être
+   refusées** (l'ancien « la course est due en totalité » est retiré) ;
+3. paiement à bord, carte ou espèces ;
+4. **lien de paiement d'avance seulement pour un « Tarif à confirmer »**
+   (étranger, groupe de plus de sept), au cas par cas, jamais automatique.
+
+Appliqué : CGV art. 5 (l'exception du lien), 7 (annulation, absence) ;
+confidentialité (paiement par lien d'exception) ; datées du 10/12/2026.
+Admin : `lienDexception(c)` — une course `bord` « Tarif à confirmer » qui
+porte un lien devient payable par lien ; le champ du lien ne s'offre que sur
+une telle demande ; son message dit « Annulation gratuite avant la prise en
+charge : le paiement vous est alors remboursé », la phrase de
+non-remboursement ne restant qu'aux courses `lien` d'avant.
+
+Toujours ouverts : l'absence d'un client qui a **payé d'avance** (l'exception)
+— les CGV ne disent rien de ce cas ; le tiers payeur ; la capacité bagages.
+
+**Même jour, sa réponse au point resté ouvert** (« Avec ton avis expert, on
+rembourse 48 avant annulation ») : pour une course **payée d'avance par
+lien** (l'exception), le prix est remboursé si l'annulation arrive **au
+moins 48 heures avant** la prise en charge ; plus tard, ou client absent,
+aucun remboursement. Raison donnée : le chauffeur a bloqué une longue course
+et refusé d'autres clients ; 48 h lui laissent le temps d'en retrouver une.
+Une course réglée à bord reste annulable sans frais jusqu'à la prise en
+charge. CGV art. 5 (le client en est informé avec le prix) et 7 ; message
+de l'admin pour l'exception.

@@ -338,7 +338,7 @@ function traceDepuisGeoJSON(g){
 /* ═══ LES PÉAGES NE SONT PAS COMPRIS DANS LE PRIX (19/10/2026) ═══
    Barbaros : « péage non inclus ». Le prix reste un kilométrage ; quand la
    route emprunte une autoroute à péage, la page le DIT à côté du prix, et
-   le montant est ajouté au lien de paiement avant le départ (CGV art. 4).
+   le montant est ajouté au prix avant la confirmation (CGV art. 4).
    ORS sait le dire : « extra_info: tollways » range, pour chaque route, les
    tronçons à péage (valeur 1) et sans (valeur 0). Trois réponses, jamais
    deux : true (péage sur la route), false (ORS a répondu, aucun péage),

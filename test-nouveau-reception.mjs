@@ -140,9 +140,10 @@ check('les onglets du client restent sur SON téléphone',
 /* « Aucun paiement maintenant » sous les prix (19/10/2026) : dit au client
    du flyer, tu au comptoir (contrôlé plus bas). On lit le style CALCULÉ de
    la ligne elle-même : l'écran des prix est caché ici, pas la règle. */
-check('sous les prix du flyer, « Aucun paiement maintenant » est dit au client',
+/* Décembre 2026 : la ligne dit « Réservez maintenant, payez à bord ». */
+check('sous les prix du flyer, « Réservez maintenant, payez à bord » est dit au client',
   await p.evaluate(()=>{ const e = document.getElementById('vehRassure');
-    return !!e && getComputedStyle(e).display !== 'none' && /^Aucun paiement maintenant/.test(e.textContent.trim()); }));
+    return !!e && getComputedStyle(e).display !== 'none' && /^Réservez maintenant, payez à bord/.test(e.textContent.trim()); }));
 
 await p.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
 await p.waitForTimeout(600);
@@ -706,12 +707,13 @@ check('les gammes, les coordonnées et le règlement sont sur la page de saisie'
   && (await dansFormulaire('blocPaiement')));
 check('et le titre ne dit plus « VOS coordonnées » : c\'est un autre qu\'on saisit',
   (await p.locator('#blocCoordonnees .bloc-titre').textContent()).trim() === 'Le client');
-/* LA CHAMBRE NE SUFFIT PLUS (11/10/2026, Barbaros) : le comptoir paie par
-   lien, et ce lien part sur le téléphone du client. La règle le dit. */
+/* LA CHAMBRE NE SUFFIT PLUS (11/10/2026, Barbaros) : la confirmation part
+   sur le téléphone du client (paiement à bord depuis décembre 2026). */
 check('la règle « nom et téléphone » est écrite là où elle s\'applique',
   (await p.locator('[data-t="aide_identite"]').count()) === 1
   && /téléphone/.test(await p.locator('[data-t="aide_identite"]').textContent())
-  && /lien de paiement/.test(await p.locator('[data-t="aide_identite"]').textContent()));
+  && /confirmation/.test(await p.locator('[data-t="aide_identite"]').textContent())
+  && !/lien de paiement/.test(await p.locator('[data-t="aide_identite"]').textContent()));
 /* Le bloc paiement ne s'affiche plus au comptoir (20/10/2026, Barbaros :
    « enlève le paiement lien ») : la règle du lien reste écrite sous
    « Le client » (contrôle précédent), et la course part toujours en
@@ -749,9 +751,9 @@ check('et elle porte la couleur du partenaire, pas celle d\'Elatransfer',
 await p.locator('#btnVoirPrix').click(); await p.waitForTimeout(500);
 check('sans nom ni téléphone, la course est refusée',
   !(await p.locator('#ecran-bon').isVisible()));
-check('et le refus dit pourquoi : le lien de paiement part sur ce numéro',
+check('et le refus dit pourquoi : la confirmation part sur ce numéro',
   /téléphone/i.test(await p.locator('#erreurCoordonnees').textContent())
-  && /lien de paiement/.test(await p.locator('#erreurCoordonnees').textContent()));
+  && /confirmation/.test(await p.locator('#erreurCoordonnees').textContent()));
 await p.fill('#chambre','214');
 await p.locator('#btnVoirPrix').click(); await p.waitForTimeout(500);
 check('LA CHAMBRE SEULE NE SUFFIT PLUS — il faut le téléphone du client',
@@ -829,8 +831,8 @@ const posee = await p.evaluate(() =>
   (JSON.parse(localStorage.getItem('ela_courses') || '[]'))[0] || {});
 check('et la course entre EN ATTENTE, jamais confirmée d\'office',
   posee.statut === 'attente', String(posee.statut));
-check('réglée par lien, comme toute course, et confirmée sur WhatsApp',
-  posee.paiement === 'lien' && posee.contact && posee.contact.prefere === 'whatsapp',
+check('réglée à bord, comme toute course, et confirmée sur WhatsApp',
+  posee.paiement === 'bord' && posee.contact && posee.contact.prefere === 'whatsapp',
   posee.paiement + ' / ' + JSON.stringify(posee.contact));
 check('en se disant venue du comptoir, pas du téléphone d\'un client',
   posee.parReception === true && posee.provenanceCle === 'easyhotel-aeroville',

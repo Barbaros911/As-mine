@@ -104,8 +104,8 @@ D'où l'ordre des pages ci-dessous, et des pages qui vendent ce qui est inclus
   voyageur qui va à Paris va à son hôtel). Deux pages = cannibalisation.
   L'angle hôtel est **dans** la page CDG.
 - **« Just landed » (`/en/airport-pickup/`)** : le service confirme une
-  demande, trouve un chauffeur, envoie un lien de paiement, puis le chauffeur
-  part. Promettre « une voiture tout de suite » à quelqu'un au tapis bagages
+  demande, trouve un chauffeur et confirme, puis le chauffeur part (paiement
+  à bord depuis décembre 2026). Promettre « une voiture tout de suite » à quelqu'un au tapis bagages
   serait une promesse que le parcours ne tient pas toujours, la nuit surtout
   (assistance 5 h–22 h). **Phase 2**, une fois mesuré le délai réel entre une
   demande « dès que possible » et le départ du chauffeur.
@@ -143,8 +143,8 @@ D'où l'ordre des pages ci-dessous, et des pages qui vendent ce qui est inclus
    « Paris → CDG »), puis Call / WhatsApp, et la ligne « Book online 24/7 ·
    Phone support 5 am–10 pm ».
 3. Ce qui est inclus (les quatre faits de l'accueil, mot pour mot).
-4. Comment ça marche, en quatre étapes — dont le paiement par lien, avant le
-   départ, une fois le chauffeur confirmé.
+4. Comment ça marche, en quatre étapes — dont le paiement à bord, au
+   chauffeur, une fois la réservation confirmée (décembre 2026).
 5. Le contenu propre à la page (terminaux, Disneyland en famille,
    correspondance…).
 6. Berline 4 places / van 7 places.

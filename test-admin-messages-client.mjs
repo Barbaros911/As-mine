@@ -196,8 +196,10 @@ try {
   /* ═══ C. CONFIRMER POSE LE PENSE-BÊTE ═══ */
   await p.fill('#bbChauffeurNom', 'Mehmet Valide'); await p.fill('#bbChauffeurTel', '06 55 66 77 88');
   await toucher('#btnConfirmerCourse'); await surBon();
-  check('C. confirmée : l\'alerte rouge dit que la confirmation et le lien de paiement restent à envoyer',
-    await visible('#bbAPrevenir') && /confirmation/.test(await texte('#bbAPrevenir')) && /lien de paiement/.test(await texte('#bbAPrevenir')), await texte('#bbAPrevenir'));
+  /* Paiement à bord (décembre 2026) : la confirmation reste à envoyer, sans
+     lien de paiement ni départ conditionné au paiement. */
+  check('C. confirmée : l\'alerte rouge dit que la confirmation reste à envoyer, sans parler de lien',
+    await visible('#bbAPrevenir') && /confirmation/.test(await texte('#bbAPrevenir')) && !/lien de paiement|ne part pas/.test(await texte('#bbAPrevenir')), await texte('#bbAPrevenir'));
   const fondAlerte = await p.locator('#bbAPrevenir').evaluate(e => getComputedStyle(e).backgroundColor);
   check('C. l\'alerte est ROUGE (le rouge de « il manque »), pas un texte gris qu\'on ne voit pas', fondAlerte === 'rgb(251, 233, 233)', fondAlerte);
   check('C. le pense-bête est sur la course : confirmation', ((await local('ELA-26-10-MSG01')) || {}).aPrevenir?.type === 'confirmation');

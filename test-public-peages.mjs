@@ -13,7 +13,7 @@
    — ORS répond sans péage → rien n'est écrit, même loin de Paris ;
    — ORS ne dit rien des péages → « éventuels » au-delà de 90 km, rien en
      deçà : un court trajet ne doit pas se lire comme plus cher ;
-   — l'admin rappelle d'ajouter les péages au lien de paiement, et la carte
+   — l'admin rappelle d'ajouter les péages au prix avant de confirmer, et la carte
      de la demande porte la pastille « Péages en plus » ;
    — les CGV, dans les deux langues, disent que les péages ne sont pas
      compris et comment ils sont ajoutés.
@@ -132,7 +132,7 @@ try {
     check('la page demande les péages à ORS (« extra_info: tollways »)',
       corpsORS.length > 0 && corpsORS.every(c => Array.isArray(c.extra_info) && c.extra_info.includes('tollways')), JSON.stringify(corpsORS));
     const l = await lignePeages(p);
-    check('péage vu : « Péages non compris » avant le choix du véhicule', l.vue && /^Péages non compris/.test(l.texte) && /lien de paiement/.test(l.texte), JSON.stringify(l));
+    check('péage vu : « Péages non compris » avant le choix du véhicule', l.vue && /^Péages non compris/.test(l.texte) && /ajouté au prix avant la confirmation/.test(l.texte) && !/lien de paiement/.test(l.texte), JSON.stringify(l));
     const prix = await p.locator('.veh-carte .veh-prix').allInnerTexts();
     /* La grille du site public (23/10/2026) : 90 € jusqu'à 42 km, puis
        2,50 €/km — 90 + 178 × 2,50 = 535, et le 5 pile descend : 530 €. */
@@ -262,7 +262,7 @@ try {
     await p.waitForTimeout(400);
     const rappel = await p.locator('#bbPeages').innerText().catch(() => '');
     check('admin : le bon rappelle d\'ajouter les péages au prix avant de confirmer',
-      await p.locator('#bbPeages').isVisible() && /Ajoutez leur montant au prix/.test(rappel) && /lien de paiement/.test(rappel), rappel);
+      await p.locator('#bbPeages').isVisible() && /Ajoutez leur montant au prix/.test(rappel) && /avant de confirmer/.test(rappel) && !/lien de paiement/.test(rappel), rappel);
     await ctx.close();
   }
 } catch (e) {
