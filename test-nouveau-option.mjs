@@ -53,6 +53,16 @@ async function ouvrir(photon){
   await p.route('**://api.openrouteservice.org/**', r=>r.abort());
   await p.route('**://router.project-osrm.org/**', r=>r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
+  /* LE SERVEUR EST SIMULÉ AUSSI (16 décembre 2026). Sans cette ligne, la
+     suite lisait la VRAIE grille de production : le jour où Barbaros a
+     réglé l'accueil à 0 € dans Réglages, « 60 + 10 = 70 € » est tombé sans
+     qu'une ligne du site ait changé. Et « Confirmer » déposait sur la vraie
+     fonction (refusée pour l'origine, mais comptée dans son journal).
+     Ici : lectures vides, donc la grille de repli de config.js ; dépôt
+     accepté sans rien joindre. */
+  await p.route('**://*.supabase.co/**', r=>r.request().method()==='POST'
+    ? r.fulfill({status:201,contentType:'application/json',body:'{"ok":true}'})
+    : r.fulfill({contentType:'application/json',body:'[]'}));
   await p.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
   await p.waitForTimeout(500);
   return {p, ctx};
@@ -170,6 +180,7 @@ let avec = 0;
   await p.route('**://api.openrouteservice.org/**', r=>r.abort());
   await p.route('**://router.project-osrm.org/**', r=>r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
+  await p.route('**://*.supabase.co/**', r=>r.fulfill({contentType:'application/json',body:'[]'}));
   await p.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
   await p.waitForTimeout(500);
   await p.type('#depart','versailles',{delay:12}); await p.waitForTimeout(900);

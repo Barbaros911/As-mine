@@ -42,6 +42,17 @@ await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'a
    service, avec une vraie distance, et les prix vérifiés plus bas ne
    tomberaient plus juste. On le coupe donc explicitement. */
 await p.route('**://api.openrouteservice.org/**', r => r.abort());
+/* LE SERVEUR EST SIMULÉ (16 décembre 2026) : sans cela, la demande partait
+   vers la vraie fonction de dépôt, qui la refuse (origine 127.0.0.1) ; la
+   course restait « Envoi à vérifier », jamais demandée à « etat-course »,
+   et la suite tombait ou passait selon la vitesse du réseau de la CI.
+   Lectures vides (grille de repli), dépôt accepté ; « etat-course » est
+   simulé plus bas, au moment où l'on en a besoin. */
+await p.route('**://*.supabase.co/**', r => r.request().method() === 'POST'
+  ? r.fulfill({ status:201, contentType:'application/json', headers:{ 'Access-Control-Allow-Origin':'*' }, body:'{"ok":true}' })
+  : r.request().method() === 'OPTIONS'
+    ? r.fulfill({ status:200, headers:{ 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods':'GET, POST, OPTIONS' }, body:'ok' })
+    : r.fulfill({ contentType:'application/json', headers:{ 'Access-Control-Allow-Origin':'*' }, body:'[]' }));
 await p.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
   body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
 await ctx.addInitScript(()=>{ window.__liens=[]; window.open=(u)=>{window.__liens.push(u);return null;}; });
