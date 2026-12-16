@@ -49,13 +49,21 @@
     berline: { tranches:[{km:12,prix:35},{km:22,prix:50},{km:27,prix:60},{km:32,prix:70},{km:42,prix:90}], auDela:2.50 },
     van:     { tranches:[{km:12,prix:50},{km:22,prix:80},{km:27,prix:95},{km:32,prix:110},{km:42,prix:130}], auDela:3.80 }
   };
+  /* LE REPLI SUIT LE SERVEUR (15 décembre 2026). Le serveur portait
+     Orly 70 € et CDG 80 € en berline (Réglages → Tarifs) quand ce fichier
+     et les pages disaient encore 55 € et 70 € : la page CDG annonçait 80 €,
+     le formulaire calculait 90 €. Le monitoring compare désormais les deux
+     (verifier-production.mjs, repli-grille.mjs). */
   var FORFAITS_PUBLICS = [
-    { cle:"orly",   nom:"Orly",             aeroport:"orly", prix:{ berline:55, van:80 } },
-    { cle:"cdg",    nom:"Roissy-CDG",       aeroport:"cdg",  prix:{ berline:70, van:110 } },
+    { cle:"orly",   nom:"Orly",             aeroport:"orly", prix:{ berline:70, van:80 } },
+    { cle:"cdg",    nom:"Roissy-CDG",       aeroport:"cdg",  prix:{ berline:80, van:110 } },
     { cle:"disney", nom:"Disneyland Paris", lat:48.8722, lon:2.7758, rayonKm:3,
       prix:{ berline:90, van:130 } }
   ];
-  var ACCUEIL_EUR = 10;
+  /* L'ACCUEIL EST COMPRIS, SANS SUPPLÉMENT (16 décembre 2026, Barbaros :
+     « supprime les 10 € de la pancarte, c'est inclus dans le prix »),
+     aéroports et grandes gares, berline et van. La pancarte reste. */
+  var ACCUEIL_EUR = 0;
   var LE_BOURGET = { lat:48.9694, lon:2.4414 };
   var RAYON_AEROPORT_ACCUEIL_KM = 3, RAYON_GARE_KM = 0.4;
   var GRANDES_GARES = [

@@ -74,7 +74,9 @@ if (C) {
   const f = C.FORFAITS_PUBLICS || [];
   check("trois forfaits Paris (orly, cdg, disney), un prix par gamme",
     f.map(x => x.cle).join(",") === "orly,cdg,disney" && f.every(x => x.prix && x.prix.berline > 0 && x.prix.van > 0));
-  check("l'accueil est un montant positif", C.ACCUEIL_EUR > 0);
+  /* 0 € depuis le 16/12/2026 (l'accueil est compris, sans supplément) : un
+     montant, jamais négatif ni absent. */
+  check("l'accueil est un montant positif ou nul", typeof C.ACCUEIL_EUR === "number" && C.ACCUEIL_EUR >= 0);
   const gares = C.GRANDES_GARES || [];
   check("neuf grandes gares, toutes avec un nom et des coordonnées en Île-de-France",
     gares.length === 9 && gares.every(g => g.nom && g.lat > 48 && g.lat < 50 && g.lon > 1.5 && g.lon < 3.5));

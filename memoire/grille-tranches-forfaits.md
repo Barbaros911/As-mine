@@ -154,3 +154,33 @@ toute la France » est celle du 19 octobre (« B2 », `memoire/prix-toutes-dista
 la bascule de `nouveau.html` en `index.html` date du 6 septembre 2026, et
 « il ne garde rien de l'ancien » est sa consigne, donnée deux fois
 (`memoire/ancien-site.md`).
+
+## 15 décembre 2026 — le repli ne suivait plus le serveur (CDG 80 € / 90 €)
+
+ChatGPT a vu la page `/transfert-cdg-paris` annoncer 80 € en berline au départ
+de CDG, quand le formulaire calculait 90 € (Terminal 2E → Gare du Nord ; van
+120 € des deux côtés). Mesuré le même jour : le code donne 80 € avec la grille
+de `config.js`, mais **le serveur** (`grille_publique`, réglée dans Réglages →
+Tarifs) portait **Orly 70 € et CDG 80 € en berline**, au lieu de 55 € et 70 €.
+Aucune règle n'était fausse (ni accueil compté deux fois, ni sens, ni zone
+Paris) : la page écrit le repli en dur, et son script ne le remplace par le
+serveur que dans un navigateur qui l'exécute — Google et un robot lisaient
+l'ancien prix. Personne ne voyait l'écart : aucun contrôle ne comparait le
+repli au serveur. Corrigé : `config.js` et les deux pages suivent le serveur,
+et `verifier-production.mjs` compare désormais la grille du serveur au
+`config.js` servi (`repli-grille.mjs`). Date du changement côté serveur :
+inconnue (aucun journal des réglages de tarif).
+
+## 16 décembre 2026 — l'accueil devient gratuit (0 €), la pancarte reste
+
+Barbaros, après confirmation de sa grille (Orly 70/80, CDG 80/110,
+Disneyland 90/130) : « CDG au départ pour Paris 80 et Orly pour Paris 70 sans
+supplément pancarte […] c'est inclus dans le prix, supprime les 10 € ». Précisé
+ensuite : **partout** (aéroports et grandes gares, forfait ou tranche) et **van
+aussi**. Le chauffeur attend toujours avec la pancarte. Fait sans toucher au
+calcul : l'accueil vaut 0 € (`ACCUEIL_EUR`, et la case « Accueil » de Réglages
+→ Tarifs, que Barbaros met à 0). CGV art. 4 réécrites (FR/EN, « compris, sans
+aucun supplément »), datées du 16 décembre 2026. L'option pancarte à 10 € des
+pages d'hôtel est une autre règle (CGV art. 4, `OPTION_PANCARTE_EUR`) : non
+touchée. La ligne « Compté dans le prix affiché : 10,00 € » de la carte
+« Accueil personnalisé » se retire quand l'accueil vaut 0.

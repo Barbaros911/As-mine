@@ -3546,7 +3546,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <path d="M7.4 10.4h9.2M9 15.6v4.2M15 15.6v4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <b data-t="plus3">Accueil personnalisé</b>
         <span class="plus-texte" data-t="plus3s">À l'aéroport ou dans une grande gare, votre chauffeur vous attend à la sortie des arrivées, avec une pancarte à votre nom.</span>
-        <span class="plus-prix-ligne"><span data-t="plus3_option">Compté dans le prix affiché :</span> <b class="plus-prix">10,00 €</b></span>
+        <span class="plus-prix-ligne" hidden><span data-t="plus3_option">Compté dans le prix affiché :</span> <b class="plus-prix">10,00 €</b></span>
         <span class="plus-action" data-t="plus_reserver">Réserver un trajet</span>
       </a>
     </div>
@@ -18678,7 +18678,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
              + " € jusqu'à " + limites + " km, puis +" + euros(o.auDela) + "/km";
     }).join(" · ") + " · Forfaits Paris ↔ " + FORFAITS_PUBLICS.map(function(z){
       return z.nom + " " + GAMMES.map(function(g){ return z.prix[g.cle]; }).join(" / ") + " €";
-    }).join(", ") + " · Accueil aéroport ou grande gare +" + euros(ACCUEIL_EUR) + ".";
+    }).join(", ") + " · Accueil aéroport ou grande gare "
+      + (ACCUEIL_EUR > 0 ? "+" + euros(ACCUEIL_EUR) : "compris") + ".";
   }
 
   function ouvrirCreer(){
@@ -18783,7 +18784,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
              + gamme.nom
              + " → " + eurosFR(p) + (it.estime ? " (distance estimée)" : "")
              + (forfaitEntre(a, b) ? " — forfait Paris ↔ " + forfaitEntre(a, b).nom : "")
-             + (accueilAuDepart(a) ? " — accueil pancarte compris (" + eurosFR(ACCUEIL_EUR) + ")" : "")
+             + (accueilAuDepart(a) ? " — accueil pancarte compris" + (ACCUEIL_EUR > 0 ? " (" + eurosFR(ACCUEIL_EUR) + ")" : "") : "")
              /* Un lieu pris d'office doit se voir : « Ibis » a des dizaines
                 d'homonymes, et le prix est ferme. */
              + (devine ? " — Adresse prise d'office : vérifiez-la, ou choisissez-la dans la liste." : ""));
@@ -20800,8 +20801,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      une option : il est compté dans le prix affiché d'un départ d'aéroport
      ou de grande gare, d'où l'absence de « + ». */
   function ecrirePrixAccueil(){
+    /* À 0 € (16 décembre 2026 : l'accueil est compris, sans supplément),
+       la ligne de prix se retire : « 0,00 € » ferait croire à une option. */
     chaque(document.querySelectorAll(".plus-prix"), function(e){
       e.textContent = euros(ACCUEIL_EUR); });
+    chaque(document.querySelectorAll(".plus-prix-ligne"), function(e){
+      e.hidden = !(ACCUEIL_EUR > 0); });
   }
   ecrirePrixAccueil();
 
