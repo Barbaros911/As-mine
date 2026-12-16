@@ -60,7 +60,10 @@
     { cle:"disney", nom:"Disneyland Paris", lat:48.8722, lon:2.7758, rayonKm:3,
       prix:{ berline:90, van:130 } }
   ];
-  var ACCUEIL_EUR = 10;
+  /* L'ACCUEIL EST COMPRIS, SANS SUPPLÉMENT (16 décembre 2026, Barbaros :
+     « supprime les 10 € de la pancarte, c'est inclus dans le prix »),
+     aéroports et grandes gares, berline et van. La pancarte reste. */
+  var ACCUEIL_EUR = 0;
   var LE_BOURGET = { lat:48.9694, lon:2.4414 };
   var RAYON_AEROPORT_ACCUEIL_KM = 3, RAYON_GARE_KM = 0.4;
   var GRANDES_GARES = [

@@ -86,7 +86,7 @@ let avec = 0;
   const acc = await p.locator('#resumeAccueil').isVisible() ? await p.locator('#resumeAccueil').innerText() : '';
   check('écran des prix : « Accueil compris », à l\'arrivée du train', /^Accueil compris/.test(acc) && /arrivée de votre train/.test(acc), acc);
   const prixBerline = nombre(await p.locator('.veh-carte .veh-prix').first().innerText());
-  check('le prix montré comprend déjà l\'accueil : 60 + 10 = 70 €', prixBerline === 70, String(prixBerline));
+  check('le prix montré comprend l\'accueil, sans supplément depuis le 16/12/2026 : 60 €', prixBerline === 60, String(prixBerline));
   await p.locator('.veh-carte').first().click();
   await p.locator('#btnContinuer').click(); await p.waitForTimeout(350);
   check('récapitulatif : le bloc « À votre arrivée » est là', !(await p.locator(RECAP).isHidden()));
@@ -94,7 +94,7 @@ let avec = 0;
     await p.locator(RECAP+' .opt-pancarte').isHidden() && await p.locator('#accueilNote').isVisible());
   check('récapitulatif : l\'aperçu de la pancarte est montré', !(await p.locator('#apercuPancarte').isHidden()));
   avec = nombre(await p.locator('#recapTotal').innerText());
-  check('le total est celui de l\'écran des prix, 70 €', avec === 70, String(avec));
+  check('le total est celui de l\'écran des prix, 60 €', avec === 60, String(avec));
   check('aucune ligne d\'option n\'encombre le récapitulatif', await p.locator('#ligneOption').isHidden());
 
   await p.fill('#clientNom','Jean Martin'); await p.waitForTimeout(200);
@@ -153,7 +153,7 @@ let avec = 0;
   await p.locator('#btnContinuer').click(); await p.waitForTimeout(350);
   check('…ni de bloc pancarte au récapitulatif', await p.locator(RECAP).isHidden());
   const apres = nombre(await p.locator('#recapTotal').innerText());
-  check('et le total perd exactement 10 €', avant - apres === 10, avant+' → '+apres);
+  check('et le total ne bouge pas : l\'accueil ne coûtait rien de plus', avant - apres === 0, avant+' → '+apres);
   await ctx.close();
 }
 

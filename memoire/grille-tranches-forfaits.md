@@ -170,3 +170,17 @@ repli au serveur. Corrigé : `config.js` et les deux pages suivent le serveur,
 et `verifier-production.mjs` compare désormais la grille du serveur au
 `config.js` servi (`repli-grille.mjs`). Date du changement côté serveur :
 inconnue (aucun journal des réglages de tarif).
+
+## 16 décembre 2026 — l'accueil devient gratuit (0 €), la pancarte reste
+
+Barbaros, après confirmation de sa grille (Orly 70/80, CDG 80/110,
+Disneyland 90/130) : « CDG au départ pour Paris 80 et Orly pour Paris 70 sans
+supplément pancarte […] c'est inclus dans le prix, supprime les 10 € ». Précisé
+ensuite : **partout** (aéroports et grandes gares, forfait ou tranche) et **van
+aussi**. Le chauffeur attend toujours avec la pancarte. Fait sans toucher au
+calcul : l'accueil vaut 0 € (`ACCUEIL_EUR`, et la case « Accueil » de Réglages
+→ Tarifs, que Barbaros met à 0). CGV art. 4 réécrites (FR/EN, « compris, sans
+aucun supplément »), datées du 16 décembre 2026. L'option pancarte à 10 € des
+pages d'hôtel est une autre règle (CGV art. 4, `OPTION_PANCARTE_EUR`) : non
+touchée. La ligne « Compté dans le prix affiché : 10,00 € » de la carte
+« Accueil personnalisé » se retire quand l'accueil vaut 0.

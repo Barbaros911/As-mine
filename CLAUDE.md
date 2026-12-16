@@ -209,7 +209,7 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 | Jusqu'à 12 / 22 / 27 / 32 / 42 km | 35 / 50 / 60 / 70 / 90 € | 50 / 80 / 95 / 110 / 130 € |
 | Au-delà, par km | +2,50 € | +3,80 € |
 | Paris ↔ Orly / Roissy-CDG / Disneyland | 70 / 80 / 90 € | 80 / 110 / 130 € |
-| Accueil (départ aéroport, grande gare) | +10 € | +10 € |
+| Accueil (départ aéroport, grande gare), compris | +0 € | +0 € |
 
 | Pages des hôtels | Au kilomètre | Minimum |
 |---|---|---|
@@ -229,9 +229,9 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
   source), jamais un rayon ; les forfaits valent dans les deux sens.
 - **L'arrondi est le sien** : à la dizaine, **le 5 pile DESCEND** (`>`, jamais
   `>=`), par division entière, après passage en centimes.
-- **L'accueil s'ajoute en dernier**, seulement au DÉPART d'un aéroport (lieu
-  choisi comme tel) ou d'une des neuf grandes gares (`GRANDES_GARES`) ; jamais
-  sur une dépose, un hôtel voisin ou une petite gare.
+- **L'accueil (pancarte) est compris, à 0 €**, au DÉPART d'un aéroport
+  choisi comme tel ou d'une des neuf `GRANDES_GARES` ; jamais sur une
+  dépose, un hôtel voisin ou une petite gare.
 - **IL N'Y A PLUS DE MAJORATION**, nulle part. Le champ `majoration` des
   courses reste, toujours faux : l'historique en dépend.
 - TVA 10 % incluse. Le prix est **annoncé avant**, **ferme à la confirmation**.

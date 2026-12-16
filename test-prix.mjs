@@ -120,7 +120,16 @@ const BOURGET = L(48.9694, 2.4414, { label: "Aéroport de Paris-Le Bourget, 9335
 
 /* ── 4. Les forfaits Paris, dans les deux sens, et l'accueil ajouté en dernier ── */
 {
-  const p = (g, km, a, b) => P.prixSitePublic(REPLI(), g, km, a, b);
+  /* L'ACCUEIL EST À 0 € DEPUIS LE 16/12/2026 (compris, sans supplément).
+     La RÈGLE — un seul accueil, au départ, ajouté en dernier — s'éprouve ici
+     avec un accueil réglé à 10 € : elle doit tenir le jour où un montant
+     revient. Les prix du repli d'aujourd'hui sont éprouvés juste après. */
+  const p = (g, km, a, b) => P.prixSitePublic(Object.assign(REPLI(), { accueil: 10 }), g, km, a, b);
+  const r = (g, km, a, b) => P.prixSitePublic(REPLI(), g, km, a, b);
+  check("repli du 16/12/2026 : CDG → Paris 80 / 110 €, Orly → Paris 70 / 80 €, accueil compris sans supplément",
+    r(BERLINE, 28, T2E, OPERA) === 80 && r(VAN, 28, T2E, OPERA) === 110 && r(BERLINE, 21, ORLY1, OPERA) === 70 && r(VAN, 21, ORLY1, OPERA) === 80);
+  check("repli du 16/12/2026 : au départ d'une grande gare, aucun supplément non plus (Gare de Lyon → Versailles, 25 km : 60 / 95 €)",
+    r(BERLINE, 25, GARE_LYON, VERSAILLES) === 60 && r(VAN, 25, GARE_LYON, VERSAILLES) === 95);
   check("Paris → Orly : 70 / 80 €, on dépose, pas d'accueil", p(BERLINE, 21, OPERA, ORLY1) === 70 && p(VAN, 21, OPERA, ORLY1) === 80);
   check("Orly → Paris : 70 + 10 / 80 + 10 (accueil au départ de l'aéroport)", p(BERLINE, 21, ORLY1, OPERA) === 80 && p(VAN, 21, ORLY1, OPERA) === 90);
   check("Paris → Roissy : 80 / 110 €", p(BERLINE, 28, OPERA, T2E) === 80 && p(VAN, 28, OPERA, T2E) === 110);
@@ -216,13 +225,13 @@ const BOURGET = L(48.9694, 2.4414, { label: "Aéroport de Paris-Le Bourget, 9335
   check("le repli en centimes est la grille du mémo (12/22/27/32/42 ; 35/50/60/70/90 ; 50/80/95/110/130 ; +2,50 / +3,80)",
     meme(c.tranches_km, [12, 22, 27, 32, 42]) && meme(c.berline, { tranches_centimes: [3500, 5000, 6000, 7000, 9000], au_dela_km_centimes: 250 })
     && meme(c.van, { tranches_centimes: [5000, 8000, 9500, 11000, 13000], au_dela_km_centimes: 380 }));
-  check("… forfaits Orly 70/80, Roissy 80/110, Disneyland 90/130, accueil 10 € (ceux du serveur, relus le 15/12/2026)",
-    meme(c.forfaits, { orly: { berline: 7000, van: 8000 }, cdg: { berline: 8000, van: 11000 }, disney: { berline: 9000, van: 13000 } }) && c.accueil_centimes === 1000);
+  check("… forfaits Orly 70/80, Roissy 80/110, Disneyland 90/130 (ceux du serveur, relus le 15/12/2026), accueil 0 € (16/12/2026)",
+    meme(c.forfaits, { orly: { berline: 7000, van: 8000 }, cdg: { berline: 8000, van: 11000 }, disney: { berline: 9000, van: 13000 } }) && c.accueil_centimes === 0);
   const s = P.grilleValide(c, C.GAMMES, REPLI().forfaits);
   check("relue par la porte du serveur, la grille de repli est identique à elle-même",
     !!s && meme(s.grille, C.GRILLE_PUBLIQUE) && s.accueil === C.ACCUEIL_EUR
     && C.FORFAITS_PUBLICS.every((z) => meme(s.forfaits[z.cle], z.prix)));
-  check("le repli rend bien 35 € à 10 km et 80 € d'Orly à Paris", P.prixSitePublic(REPLI(), BERLINE, 10, BOULOGNE, VERSAILLES) === 35 && P.prixSitePublic(REPLI(), BERLINE, 21, ORLY1, OPERA) === 80);
+  check("le repli rend bien 35 € à 10 km et 70 € d'Orly à Paris", P.prixSitePublic(REPLI(), BERLINE, 10, BOULOGNE, VERSAILLES) === 35 && P.prixSitePublic(REPLI(), BERLINE, 21, ORLY1, OPERA) === 70);
   check("la grille du serveur, refusée, laisse le repli : c'est le moteur qui garde ses valeurs (grilleValide rend null)", P.grilleValide({ tranches_km: [12] }, C.GAMMES, REPLI().forfaits) === null);
 }
 
