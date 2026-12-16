@@ -45,7 +45,7 @@
           aConfirmer:"À confirmer", payeChauffeur:"Réglé directement au chauffeur",
           confirmation:"La confirmation vous sera envoyée par Elatransfer.",
           question:"Une question ? Elatransfer vous répond", canaux:"Appel et WhatsApp",
-          canauxTg:"Appel, WhatsApp — Telegram ", horaires:"Assistance humaine de 7\u00a0h à 22\u00a0h", appeler:"Appeler", fermer:"Fermer", sansNom:"Client non nommé", a:" à ",
+          canauxTg:"Appel, WhatsApp — Telegram ", horaires:"Assistance humaine 24\u00a0h/24", appeler:"Appeler", fermer:"Fermer", sansNom:"Client non nommé", a:" à ",
           etats:{ attente:"Demande reçue", confirmee:"Confirmé", realisee:"Effectuée",
                   refusee:"Non prise", annulee:"Annulée" } },
     en: { titre:"Booking voucher", ref:"Ref.", client:"Guest", chambre:"Room",
@@ -55,12 +55,13 @@
           aConfirmer:"To be confirmed", payeChauffeur:"Paid directly to the driver",
           confirmation:"Your confirmation will be sent by Elatransfer.",
           question:"Questions? Elatransfer is here to help", canaux:"Call and WhatsApp",
-          canauxTg:"Call, WhatsApp — Telegram ", horaires:"Live support from 7\u00a0am to 10\u00a0pm (Paris time)", appeler:"Call", fermer:"Close", sansNom:"Unnamed guest", a:" at ",
+          canauxTg:"Call, WhatsApp — Telegram ", horaires:"Live support 24/7", appeler:"Call", fermer:"Close", sansNom:"Unnamed guest", a:" at ",
           etats:{ attente:"Request received", confirmee:"Confirmed", realisee:"Completed",
                   refusee:"Not taken", annulee:"Cancelled" } }
   };
   var PAIEMENTS = { carte:{fr:"Carte bancaire", en:"Card"}, especes:{fr:"Espèces", en:"Cash"},
-                    lien:{fr:"Par lien, avant le départ", en:"By link, before departure"} };
+                    lien:{fr:"Par lien de paiement", en:"By payment link"},
+                    bord:{fr:"À bord — directement au chauffeur", en:"On board — directly to the chauffeur"} };
 
   /* ═══ DEUX FORMES DE COURSE, UNE SEULE FORME DE BON ═══
      La réception reçoit une ligne aplatie du serveur (courses-hotel) ; l'admin
@@ -109,6 +110,8 @@
   function paiementLu(p, langue){
     var cle = String(p || "").toLowerCase();
     if(PAIEMENTS[cle]) return PAIEMENTS[cle][langue];
+    /* « à bord » d'abord : son libellé dit « carte ou espèces » en clair. */
+    if(/bord|board/.test(cle)) return PAIEMENTS.bord[langue];
     if(/lien|link/.test(cle)) return PAIEMENTS.lien[langue];
     if(/carte|card/.test(cle)) return PAIEMENTS.carte[langue];
     if(/esp|cash/.test(cle)) return PAIEMENTS.especes[langue];

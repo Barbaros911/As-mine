@@ -90,6 +90,31 @@ check("construire.sh masque les commentaires de site/textes.js", /site\/textes\.
 const sw = sansCommentaires(lire("sw.js"));
 check("sw.js garde textes.js dans son SHELL", /"\.\/textes\.js"/.test(sw));
 
+/* ── 6. La version des CGV acceptées suit leur date ──
+   Chaque demande enregistre la version des CGV que le client a acceptées
+   (« conditionsAcceptees.version », index.html). Le 9 décembre 2026, les
+   CGV ont changé (paiement à bord) sans que cette version bouge : les
+   nouvelles demandes auraient prouvé l'acceptation des anciennes CGV (le
+   lien de paiement). La version est la date des CGV, en AAAA-MM-JJ, et les
+   deux langues portent la même date. */
+{
+  const MOIS_FR = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const MOIS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const deux = (n) => String(n).padStart(2, "0");
+  const cgvFr = (dico && dico.fr && dico.fr.legal_cgv_body) || "";
+  const cgvEn = (dico && dico.en && dico.en.legal_cgv_body) || "";
+  const mFr = /Dernière mise à jour : (\d{1,2}) (\S+) (\d{4})/.exec(cgvFr);
+  const mEn = /Last updated: (\d{1,2}) (\S+) (\d{4})/.exec(cgvEn);
+  const dateFr = mFr && MOIS_FR.includes(mFr[2]) ? mFr[3] + "-" + deux(MOIS_FR.indexOf(mFr[2]) + 1) + "-" + deux(mFr[1]) : "";
+  const dateEn = mEn && MOIS_EN.includes(mEn[2]) ? mEn[3] + "-" + deux(MOIS_EN.indexOf(mEn[2]) + 1) + "-" + deux(mEn[1]) : "";
+  check("les CGV françaises portent une date lisible", !!dateFr, mFr ? mFr[0] : "introuvable");
+  check("les CGV françaises et anglaises portent la même date", !!dateFr && dateFr === dateEn, dateFr + " / " + dateEn);
+  const moteur = sansCommentaires(lire("index.html"));
+  const versions = [...moteur.matchAll(/conditionsAcceptees\s*:\s*\{\s*version\s*:\s*"([^"]*)"/g)].map(m => m[1]);
+  check("la page enregistre la version des CGV acceptées", versions.length > 0);
+  check("la version des CGV acceptées est la date des CGV", versions.length > 0 && versions.every(v => v === dateFr), versions.join(", ") + " / CGV du " + dateFr);
+}
+
 /* ── Bilan ── */
 for (const l of ok) console.log("✔ " + l);
 if (ko.length) { console.log("\n=== ÉCHECS (" + ko.length + ") ==="); for (const l of ko) console.log("✘ " + l); console.log(""); }
