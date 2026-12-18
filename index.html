@@ -593,15 +593,30 @@ body.reception #blocPaiement{display:none;}
       est monté d'autant.
    La hauteur passe de 190 à 220 px : à 190, un Roissy → Paris tenait dans
    une bande où plus rien n'était lisible. */
+/* ═══ LA CARTE SOMBRE (18 décembre 2026, à la demande du développeur qui a
+   repris le site) ═══ Les MÊMES tuiles OpenStreetMap, assombries par un
+   filtre : ni nouveau fournisseur, ni compte, ni licence de plus, et la
+   carte n'empêche toujours jamais de réserver. invert + hue-rotate(180°)
+   rend un plan nuit qui garde ses teintes (l'eau reste bleue, les bois
+   verts) ; la désaturation laisse la couleur au tracé. Le fond du cadre est
+   bleu nuit, sinon il clignote en clair avant l'arrivée des tuiles. */
 .carte-trajet{height:220px;margin:14px 20px 0;border-radius:16px;overflow:hidden;
-  background:var(--filet);border:1px solid var(--filet);}
-.carte-trajet .leaflet-tile-pane{filter:saturate(.8) contrast(1.06);}
+  background:var(--noir);border:1px solid var(--noir);}
+.carte-trajet .leaflet-container,.carte-trajet.leaflet-container{background:var(--noir);}
+.carte-trajet .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.45);}
+/* LE TRACÉ BRILLE : une ombre cyan (la couleur de la marque) posée sur le
+   calque SVG entier — un filtre sur l'élément <svg> lui-même fonctionne
+   partout, sur un <path> seul il n'est pas garanti. */
+.carte-trajet .leaflet-overlay-pane svg{filter:drop-shadow(0 0 3px rgba(18,196,238,.95)) drop-shadow(0 0 9px rgba(18,196,238,.6));}
 /* Leaflet pose ses propres polices et couleurs de lien dans l'attribution ;
    on la rend discrète sans la retirer — les données OpenStreetMap sont sous
    licence ODbL, et la citation des contributeurs est une obligation, pas un
    ornement. */
-.carte-trajet .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.82);}
-.carte-trajet .leaflet-control-attribution a{color:var(--gris);}
+/* « .leaflet-container » en plus : la feuille de Leaflet arrive APRÈS la
+   nôtre avec la même force, et son fond blanc gagnait — texte clair sur
+   blanc, la mention obligatoire devenait illisible. */
+.carte-trajet.leaflet-container .leaflet-control-attribution{font-size:9px;background:rgba(22,35,43,.78);color:#C9D4DE;}
+.carte-trajet.leaflet-container .leaflet-control-attribution a{color:#C9D4DE;}
 
 /* ═══ LE BOUTON COLLANT EST L'EXCEPTION, PLUS LE DÉFAUT ═══
    Septembre 2026, sur une capture de Barbaros : « c'est pas fonctionnel du
@@ -9517,10 +9532,11 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       if(carteTrajet.__couche) carteTrajet.removeLayer(carteTrajet.__couche);
       var groupe = L.layerGroup().addTo(carteTrajet);
       carteTrajet.__couche = groupe;
-      /* DEUX TRAITS SUPERPOSÉS : un large et clair dessous, l'accent dessus.
-         Un trait unique se perd sur les zones sombres du fond de plan. */
-      L.polyline(trace, { color:"#FFFFFF", weight:7, opacity:.9 }).addTo(groupe);
-      L.polyline(trace, { color:"#0E6FC7", weight:4, opacity:1 }).addTo(groupe);
+      /* DEUX TRAITS SUPERPOSÉS, sur la carte sombre : un halo cyan large et
+         transparent dessous, un cœur clair dessus. L'éclat vient du filtre
+         posé sur le calque (voir .carte-trajet .leaflet-overlay-pane). */
+      L.polyline(trace, { color:"#12C4EE", weight:10, opacity:.35, lineCap:"round", lineJoin:"round" }).addTo(groupe);
+      L.polyline(trace, { color:"#E6FAFF", weight:3.5, opacity:1, lineCap:"round", lineJoin:"round" }).addTo(groupe);
       var pastille = function(couleur){
         return L.divIcon({ className:"",
           html:'<span style="display:block;width:13px;height:13px;border-radius:50%;'
@@ -9528,8 +9544,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
              + 'box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>',
           iconSize:[13,13], iconAnchor:[6.5,6.5] });
       };
-      L.marker([a.lat, a.lon], { icon:pastille("#151C22"), interactive:false }).addTo(groupe);
-      L.marker([b.lat, b.lon], { icon:pastille("#0E6FC7"), interactive:false }).addTo(groupe);
+      /* Sur fond sombre, le départ noir disparaissait : il passe en bleu nuit
+         cerclé de blanc, l'arrivée prend le cyan du tracé. */
+      L.marker([a.lat, a.lon], { icon:pastille("#16232B"), interactive:false }).addTo(groupe);
+      L.marker([b.lat, b.lon], { icon:pastille("#12C4EE"), interactive:false }).addTo(groupe);
       carteTrajet.fitBounds(L.latLngBounds(trace), { padding:[22,22] });
       /* La carte est dessinée pendant que son cadre vient d'apparaître :
          Leaflet a mesuré une hauteur qui pouvait encore valoir zéro, et la
