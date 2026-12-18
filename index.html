@@ -9654,10 +9654,14 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       });
       liste.appendChild(b);
     });
-    if(!modeHotel() && liste.querySelector(".veh-photo")){
+    /* Pendant une mise à jour, la page peut être neuve et textes.js encore
+       l'ancien (servi par le cache du service worker) : T() rendrait alors
+       la clé brute. Sans texte, pas de ligne. */
+    var texteNote = T("photo_non_contractuelle");
+    if(!modeHotel() && liste.querySelector(".veh-photo") && texteNote !== "photo_non_contractuelle"){
       var note = document.createElement("p");
       note.className = "veh-photo-note"; note.setAttribute("data-t", "photo_non_contractuelle");
-      note.textContent = T("photo_non_contractuelle");
+      note.textContent = texteNote;
       liste.appendChild(note);
     }
   }
