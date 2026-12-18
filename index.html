@@ -553,6 +553,10 @@ body.reception #blocPaiement{display:none;}
    blanche déplace le regard vers la couleur au lieu du prix. */
 .veh-carte.choisi{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);}
 .veh-corps{flex:1 1 auto;min-width:0;}
+.veh-photo{flex:0 0 auto;width:96px;height:64px;border-radius:10px;overflow:hidden;
+  background:#fff;}
+.veh-photo img{display:block;width:100%;height:100%;object-fit:contain;}
+.veh-photo-note{margin:2px 2px 0;font-size:11px;color:var(--gris);text-align:right;}
 .veh-nom{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.012em;}
 .veh-detail{display:block;font-size:11.5px;color:var(--gris);margin-top:3px;
   line-height:1.3;}
@@ -9554,6 +9558,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       la.textContent = acc ? T(cle) : ""; la.hidden = !acc;
     }
   }
+  /* Chemins écrits EN ENTIER : test-routage vérifie que chaque fichier
+     nommé par la page existe dans le site construit. */
+  var PHOTOS_GAMMES = { berline:"photos/vehicule-berline.webp", van:"photos/vehicule-van.webp" };
   function dessinerGammes(){
     var liste = document.getElementById("listeVehicules");
     var pax = Math.max(1, parseInt(champPax.value, 10) || 1);
@@ -9594,11 +9601,26 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       b.dataset.cle = g.cle;
       var heureArrivee = (isNaN(arrBas.getTime()) || !(course.km > 0)) ? "" :
         ("\u00a0· " + T("arrivee_h") + " " + hhmmLoc(arrBas) + "–" + hhmmLoc(arrHaut));
+      /* LA PHOTO DE LA GAMME (18 décembre 2026, demandée par le développeur
+         qui a repris le site ; photos fournies par lui). Site public
+         seulement : les pages des hôtels et le comptoir ont leur propre mise
+         en page de cette carte. « Plusieurs véhicules » montre le van. La
+         photo n'engage rien : une ligne sous la liste le dit (jamais une
+         marque promise). */
       b.innerHTML = '<span class="veh-corps">'
         +   '<span class="veh-nom"></span>'
         +   '<span class="veh-detail"></span>'
         + '</span>'
         + '<span class="veh-prix"></span>';
+      var photoVeh = modeHotel() ? null : PHOTOS_GAMMES[g.cle];
+      if(photoVeh){
+        var cadre = document.createElement("span"); cadre.className = "veh-photo";
+        var img = document.createElement("img");
+        img.alt = ""; img.width = 96; img.height = 64; img.decoding = "async";
+        img.src = photoVeh;
+        cadre.appendChild(img);
+        b.insertBefore(cadre, b.firstChild);
+      }
       b.querySelector(".veh-nom").textContent = g.nom;
       /* LA DURÉE A QUITTÉ LA CARTE, et ce n'est pas une perte : elle est
          IDENTIQUE sur les quatre lignes — c'est la même route — et elle est
@@ -9632,6 +9654,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       });
       liste.appendChild(b);
     });
+    if(!modeHotel() && liste.querySelector(".veh-photo")){
+      var note = document.createElement("p");
+      note.className = "veh-photo-note"; note.setAttribute("data-t", "photo_non_contractuelle");
+      note.textContent = T("photo_non_contractuelle");
+      liste.appendChild(note);
+    }
   }
   /* Le bouton se NOMME — « Continuer · Ela One » — parce qu'on ne confirme
      pas dans le vide. */
