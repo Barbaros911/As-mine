@@ -60,7 +60,9 @@ jobs:
       # unique, lui, ne s'arrêtait jamais à la première rouge.
       fail-fast: false
       matrix:
-        groupe: [admin, public, reservation, partenaires]
+        # HUIT MACHINES (19 décembre 2026) : chaque domaine en deux moitiés
+        # (« public-1 », « public-2 »…). Voir moitie_de() plus bas.
+        groupe: [admin-1, admin-2, public-1, public-2, reservation-1, reservation-2, partenaires-1, partenaires-2]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
@@ -165,11 +167,33 @@ jobs:
               *) echo AUCUN;;
             esac
           }
+          # CHAQUE DOMAINE EN DEUX MOITIÉS (19 décembre 2026). Mesuré sur le
+          # passage 50333551191 (PR #471) : admin 666 s, public 759 s,
+          # réservation 629 s, partenaires 615 s de suites, l'une après
+          # l'autre — 11 à 13 min par machine. La moitié 2 est une LISTE
+          # EXPLICITE tirée de ces durées (moitiés de 300 à 380 s) ; tout le
+          # reste va en moitié 1, y compris une suite ajoutée demain : aucune
+          # suite ne change de machine quand une autre arrive. Rééquilibrer
+          # d'après le résumé du passage, jamais au jugé. Le domaine reste dans
+          # le nom : « suites (public-2) » dit toujours ce qui est cassé.
+          moitie_de() {
+            case "$1" in
+              test-admin-trafic.mjs|test-admin-voyant.mjs|test-admin-messages-client.mjs|test-admin-audit.mjs|test-admin-non-vues.mjs|test-admin-donnees-serveur.mjs|test-admin-code-admin.mjs|test-admin-cloture.mjs|test-admin-delai.mjs|test-admin-reference.mjs|test-admin-factures.mjs|test-admin-gestes.mjs|test-admin-affiche.mjs|test-admin-papiers.mjs|test-securite-fonctions.mjs|test-admin-pilotage.mjs|test-unified-facade.mjs|test-etat.mjs|test-routage.mjs|test-push.mjs|test-protections.mjs|test-notification.mjs|test-doc.mjs|test-chien-de-garde.mjs|test-auth-source.mjs|test-admin-responsive.mjs)
+                echo 2;;
+              test-grille-publique.mjs|test-public-horaires.mjs|test-public-ordinateur.mjs|test-public-peages.mjs|test-public-retour.mjs|test-public-avis-google.mjs|test-public-finition.mjs|test-public-erreurs.mjs|test-public-textes.mjs|test-public-chiffres.mjs|test-textes.mjs|test-prix.mjs|test-lieux.mjs|test-config.mjs)
+                echo 2;;
+              test-nouveau-serveur.mjs|test-nouveau-itineraire.mjs|test-nouveau-sans-blocage.mjs|test-nouveau-exploitant.mjs|test-nouveau-suppression.mjs|test-nouveau-paiement.mjs|test-nouveau-carte.mjs|test-nouveau-langues.mjs|test-nouveau-confirmation.mjs|test-nouveau.mjs|test-nouveau-bon.mjs|test-nouveau-whatsapp.mjs|test-nouveau-recherche.mjs|test-monitoring-etats.mjs)
+                echo 2;;
+              test-demo-hotel.mjs|test-nouveau-hotel.mjs|test-liens-suivi.mjs|test-pro-page.mjs|test-reception-numero.mjs|test-reception-choix.mjs|test-reception-bon.mjs|test-hotels.mjs)
+                echo 2;;
+              *) echo 1;;
+            esac
+          }
           suites=""; orphelines=""
           for f in test-*.mjs; do
             g=$(groupe_de "$f")
             [ "$g" = AUCUN ] && orphelines="$orphelines ${f%.mjs}"
-            [ "$g" = "$GROUPE" ] && suites="$suites ${f%.mjs}"
+            [ "$g-$(moitie_de "$f")" = "$GROUPE" ] && suites="$suites ${f%.mjs}"
           done
           if [ -n "$orphelines" ]; then
             echo "::error::Suite(s) sans groupe :$orphelines — l'ajouter à un groupe de groupe_de() dans admin-regression.yml ; ne pas la retirer du dépôt."
@@ -231,7 +255,7 @@ jobs:
 
   # LE CONTRÔLE QU'EXIGE LA RÈGLE DE MAIN S'APPELLE TOUJOURS « admin » : le
   # découpage ne change aucune protection (.github/ruleset-main.json). Il
-  # attend les quatre groupes et ne passe que s'ils sont TOUS au vert.
+  # attend les huit groupes et ne passe que s'ils sont TOUS au vert.
   # « if: always() » N'EST PAS UN DÉTAIL. Sans lui, un groupe rouge fait
   # SAUTER ce job, et GitHub compte un contrôle exigé sauté comme RÉUSSI : la
   # fusion serait permise avec une suite rouge. Avec lui, ce job tourne
@@ -242,13 +266,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Les quatre groupes sont au vert
+      - name: Tous les groupes sont au vert
         env:
           RESULTAT: ${{ needs.suites.result }}
         run: |
-          echo "Résultat des quatre groupes : $RESULTAT"
+          echo "Résultat des groupes : $RESULTAT"
           if [ "$RESULTAT" != "success" ]; then
             echo "::error::Un groupe au moins n'est pas au vert ($RESULTAT) : ouvrir les lignes « suites (…) » de ce passage."
             exit 1
           fi
-          echo "Les quatre groupes de l'admin retenu sont au vert."
+          echo "Tous les groupes de l'admin retenu sont au vert."
