@@ -88,7 +88,7 @@ jobs:
       # lire « Version de la CLI Supabase » et le déploiement au vert dans le
       # journal. Dependabot peut déplacer le SHA de l'action ; le numéro de
       # la CLI, jamais — test-doc.mjs refuse qu'il redevienne « latest ».
-      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
         with:
           version: 2.121.0
 
