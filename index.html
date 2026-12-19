@@ -556,7 +556,25 @@ body.reception #blocPaiement{display:none;}
 .veh-photo{flex:0 0 auto;width:96px;height:64px;border-radius:10px;overflow:hidden;
   background:#fff;}
 .veh-photo img{display:block;width:100%;height:100%;object-fit:contain;}
+.veh-arrivee{white-space:nowrap;}
 .veh-photo-note{margin:2px 2px 0;font-size:11px;color:var(--gris);text-align:right;}
+/* ═══ LA CARTE AVEC PHOTO, SUR TÉLÉPHONE (19 décembre 2026) ═══ Photo,
+   texte et prix côte à côte ne laissaient que 132 px au texte : « Jusqu'à 4
+   passagers · arrivée … » et le surclassement tenaient sur quatre lignes.
+   La photo rétrécit et le prix monte sur la ligne du nom ; le détail prend
+   toute la largeur restante. Seulement les cartes AVEC photo (site public) :
+   les pages des hôtels gardent leur mise en page. */
+@media (max-width:560px){
+  .veh-carte.avec-photo{display:grid;grid-template-columns:80px minmax(0,1fr) auto;
+    grid-template-areas:"photo nom prix" "photo detail detail" "photo plus plus";
+    column-gap:12px;row-gap:2px;align-items:center;}
+  .veh-carte.avec-photo .veh-corps{display:contents;}
+  .veh-carte.avec-photo .veh-photo{grid-area:photo;width:80px;height:54px;align-self:center;}
+  .veh-carte.avec-photo .veh-nom{grid-area:nom;}
+  .veh-carte.avec-photo .veh-detail{grid-area:detail;margin-top:0;}
+  .veh-carte.avec-photo .veh-plus{grid-area:plus;}
+  .veh-carte.avec-photo .veh-prix{grid-area:prix;padding-left:0;}
+}
 .veh-nom{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.012em;}
 .veh-detail{display:block;font-size:11.5px;color:var(--gris);margin-top:3px;
   line-height:1.3;}
@@ -648,6 +666,13 @@ body.reception #blocPaiement{display:none;}
    invite à confirmer sans avoir lu ce qu'on demande d'accepter. */
 #ecran-vehicules .veh-action{position:sticky;
   bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:4px;}
+/* LE BOUTON COLLANT A UN FOND (19 décembre 2026) : transparent, il laissait
+   passer dessous la ligne « Réservez maintenant… », coupée à mi-hauteur
+   juste au-dessus du bouton. Un fondu vers le fond de la page : ce qui
+   défile disparaît proprement sous le bouton. Site public seulement — le
+   fond de la page y est blanc (façade) ; les hôtels ont leur propre fond. */
+body:not(.hotel) #ecran-vehicules .veh-action{
+  background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 18px);padding-top:22px;}
 .bouton:disabled{background:var(--filet);color:var(--gris);cursor:default;}
 
 /* ---------- L'ESPACE EXPLOITANT ---------- */
@@ -9642,6 +9667,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         img.src = photoVeh;
         cadre.appendChild(img);
         b.insertBefore(cadre, b.firstChild);
+        b.classList.add("avec-photo");
       }
       b.querySelector(".veh-nom").textContent = g.nom;
       /* LA DURÉE A QUITTÉ LA CARTE, et ce n'est pas une perte : elle est
@@ -9653,7 +9679,17 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
          elle qu'il compare à l'heure d'enregistrement de son vol. */
       b.querySelector(".veh-detail").textContent = g.multi
         ? T("multi_detail").replace("{{n}}", pax)
-        : T("jusqua") + " " + g.places + " " + T("passagers_bas") + heureArrivee;
+        : T("jusqua") + " " + g.places + " " + T("passagers_bas");
+      /* L'heure d'arrivée reste d'un seul tenant : coupée après le tiret
+         (« 10:33– » / « 10:38 »), on ne lit plus une fourchette. Même texte,
+         seulement interdit de coupure. */
+      if(!g.multi && heureArrivee){
+        var sep = heureArrivee.match(/^\u00a0· /) ? "\u00a0· " : "";
+        var arr = document.createElement("span");
+        arr.className = "veh-arrivee"; arr.textContent = heureArrivee.slice(sep.length);
+        b.querySelector(".veh-detail").appendChild(document.createTextNode(sep));
+        b.querySelector(".veh-detail").appendChild(arr);
+      }
       /* LE SURCLASSEMENT, SOUS LA BERLINE SEULEMENT (23 octobre 2026, à sa
          demande, « oui ça arrive ») : selon le chauffeur affecté, le
          véhicule peut être d'une catégorie supérieure, au même prix. Jamais
