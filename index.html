@@ -914,6 +914,10 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .pied-contact{display:flex;flex-direction:column;align-items:center;}
 .pied-horaires{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--gris);text-align:center;}
 @media (min-width:900px){.pied-horaires{text-align:left;max-width:210px;}}
+/* Au-delà de 1100 px, la place ne manque pas : « Réservation et assistance
+   humaine 24 h/24 » tient sur UNE ligne au lieu de se casser sous le numéro
+   (19 décembre 2026). Entre 900 et 1100 px, la limite reste. */
+@media (min-width:1100px){.pied-horaires{max-width:none;white-space:nowrap;}}
 @media (min-width:900px){.pied-contact{align-items:flex-start;}}
 .pied-tel{display:inline-flex;align-items:center;gap:8px;min-height:44px;
   color:var(--accent-encre);font-size:14px;font-weight:700;text-decoration:none;}
