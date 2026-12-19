@@ -97,8 +97,11 @@ async function client(grille = null) {
 }
 async function adresse(p, champ, q, choix) {
   await p.fill('#' + champ, ''); await p.type('#' + champ, q, { delay: 15 });
-  await p.waitForTimeout(700);
+  /* On ATTEND la ligne (jusqu'à 5 s) au lieu d'une pause fixe : sur une
+     machine de CI lente, la liste arrivait après 700 ms et la ligne était
+     déclarée « manquante » à tort (Issue #439). */
   const l = p.locator('#' + champ + 'List [role=option]', { hasText: choix }).first();
+  await l.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   if (await l.count()) await l.click(); else ko.push('« ' + q + ' » : la ligne « ' + choix + ' » manque dans la liste');
   await p.waitForTimeout(250);
 }
