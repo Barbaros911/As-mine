@@ -3694,6 +3694,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <a href="/transfert-cdg-paris" data-t="pied_cdg">Transfert Roissy-CDG</a>
       <a href="/transfert-orly-paris" data-t="pied_orly">Transfert Orly</a>
       <a href="/transfert-disneyland-paris" data-t="pied_disney">Disneyland Paris</a>
+      <a href="/transfert-cdg-orly" data-t="pied_cdg_orly">Transfert CDG ↔ Orly</a>
+      <a href="/transfert-beauvais-paris" data-t="pied_beauvais">Transfert Beauvais</a>
       <a href="/chauffeur-prive-paris" data-t="pied_chauffeur">Chauffeur privé à Paris</a>
       <!-- L'ANGLAIS A SON ADRESSE (14 octobre 2026, SEO international) : un
            seul lien, vers « /en/ », qui relie à son tour chaque page
@@ -11118,7 +11120,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "fr-cdg":        "Page Transfert CDG",
     "fr-orly":       "Page Transfert Orly",
     "fr-chauffeur":  "Page Chauffeur privé",
-    "fr-disneyland": "Page Transfert Disneyland"
+    "fr-disneyland": "Page Transfert Disneyland",
+    "fr-cdg-orly":   "Page Transfert CDG ↔ Orly",
+    "fr-beauvais":   "Page Transfert Beauvais"
   };
   var origineVisite = "", viaVisite = "", aeroportVisite = "";
   /* Ce qui accompagne un geste du moteur, lu sur la page et jamais gardé —
@@ -20799,13 +20803,16 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       var reste = params.toString();
       try{ history.replaceState(history.state, "", location.pathname + (reste ? "?" + reste : "") + location.hash); }catch(e){}
     }
-    if(["cdg", "orly"].indexOf(code) === -1 || ["depart", "arrivee"].indexOf(sens) === -1){
+    /* Beauvais (20 décembre 2026, page /transfert-beauvais-paris) : un seul
+       terminal, mais le client choisit toujours le lieu lui-même dans la liste. */
+    var CODES_AEROPORT = { cdg:"CDG", orly:"Orly", beauvais:"Beauvais" };
+    if(!Object.prototype.hasOwnProperty.call(CODES_AEROPORT, code) || ["depart", "arrivee"].indexOf(sens) === -1){
       nettoyer();
       return false;
     }
 
     var champ = sens === "depart" ? champDepart : champArrivee;
-    champ.value = code === "cdg" ? "CDG" : "Orly";
+    champ.value = CODES_AEROPORT[code];
     if(Object.prototype.hasOwnProperty.call(VERS_CONNUS, vers) && vers !== code){
       var autre = sens === "depart" ? champArrivee : champDepart;
       var prise = sens === "depart" ? priseArrivee : priseDepart;
