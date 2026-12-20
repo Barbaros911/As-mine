@@ -64,7 +64,13 @@ if (!shell) {
   process.exit(2);
 }
 const reseauDabord = new Set(cheminsDe(swTete, "NETWORK_FIRST_ASSETS") || []);
-const cacheDabord = shell.filter((p) => !HTML.has(p) && !reseauDabord.has(p));
+/* Depuis le 20/12/2026, sw.js sert TOUT script et toute feuille de style du
+   site « réseau d'abord » (fonction reseauDabord) : ils suivent la page et
+   ne dépendent plus de CACHE. Restent « cache d'abord » : le manifeste, les
+   icônes, les logos. Si sw.js perd cette règle, on retombe sur la liste. */
+const regleScripts = /function reseauDabord\(/.test(swTete);
+const estReseauDabord = (p) => reseauDabord.has(p) || (regleScripts && /\.(js|css)$/.test(p));
+const cacheDabord = shell.filter((p) => !HTML.has(p) && !estReseauDabord(p));
 
 const changes = git("diff", "--name-only", `${base}...${tete}`).split("\n").filter(Boolean);
 const touches = cacheDabord.filter((p) => changes.includes(p));
