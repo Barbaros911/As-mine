@@ -930,6 +930,16 @@ listeHotel[1].bon.modifieLe='2026-09-30T08:00:00Z';
   ok(r.status===200&&dernier().evenement==='prix_erreur','mesure : une erreur de calcul est écrite');
   r=await envoi({...base,evenement:'prix_a_confirmer'});
   ok(r.status===200&&dernier().evenement==='prix_a_confirmer','mesure : un tarif à confirmer est écrit');
+  /* 20 décembre 2026 : les étapes entre le prix et la demande. */
+  r=await envoi({...base,evenement:'vehicule_choisi',detail:{gamme:'van'}});
+  ok(r.status===200&&dernier().evenement==='vehicule_choisi'&&dernier().detail?.gamme==='van','mesure : un véhicule choisi part avec sa gamme');
+  r=await envoi({...base,evenement:'recap_vu'});
+  ok(r.status===200&&dernier().evenement==='recap_vu','mesure : un récapitulatif ouvert est écrit');
+  r=await envoi({...base,evenement:'demande_echouee',detail:{ref:'ELA-26-12-ECHEC'}});
+  ok(r.status===200&&dernier().evenement==='demande_echouee'&&dernier().detail?.ref==='ELA-26-12-ECHEC','mesure : un dépôt raté part avec sa référence');
+  const n1=ecrits.length;
+  r=await envoi({...base,evenement:'demande_echouee'});
+  ok(r.status===400&&ecrits.length===n1,'mesure : un dépôt raté sans référence est refusé, rien d\'écrit');
   ok(!('automatise' in dernier()),'mesure : un geste ordinaire ne porte pas le drapeau « automatisé »');
   r=await envoi({...base,auto:true});
   ok(r.status===200&&dernier().automatise===true,'mesure : un navigateur piloté (webdriver) est écrit À PART, jamais jeté ni compté comme visiteur');

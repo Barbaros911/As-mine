@@ -9706,6 +9706,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       }
       b.querySelector(".veh-prix").textContent = prixAffiche(p, course.estime);
       b.addEventListener("click", function(){
+        /* Mesure du tunnel (20/12/2026) : quelle gamme, rien d'autre. */
+        if(course.gamme !== g) mesurerVisite("vehicule_choisi", { gamme: g.cle });
         course.gamme = g;
         Array.prototype.forEach.call(liste.children, function(c){
           c.classList.toggle("choisi", c === b);
@@ -10988,6 +10990,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     jugerPancarte();
     ecrirePancarte();
     ecran("ecran-recap");
+    mesurerVisite("recap_vu");
   });
   document.getElementById("btnRetourVehicules")
           .addEventListener("click", function(){ ecran("ecran-vehicules"); });
@@ -12033,6 +12036,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(etat === false){
       depotEchecCause = nuage.causeDepot || (verification ? "non vérifié après rechargement" : "inconnue");
       nuage.signaler("dépôt : échec (" + depotEchecCause + ") " + refPourTrace(bon.ref), "");
+      /* Et dans le tunnel du Trafic (20/12/2026) : la référence seule. */
+      mesurerVisite("demande_echouee", { ref: bon.ref });
     } else if(etat === true && (depotEchecCause || verification)){
       nuage.signaler("dépôt : reçu après " + (depotEchecCause || "rechargement") + " " + refPourTrace(bon.ref), "");
       depotEchecCause = "";

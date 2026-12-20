@@ -430,3 +430,26 @@ sonde de 10 s, écran ouvert et visible. Pas de Realtime.
   « Ce qui vous apporte des courses » range les sources par réalisées ; hôtels et
   téléphone : Centre de contrôle. Sous les prix, « Aucun paiement maintenant »
   (`#vehRassure`, tu au comptoir). Rétention 90 j. `memoire/trafic.md`.
+
+## 20 décembre 2026 — les étapes entre le prix et la demande
+
+Le Trafic comptait « prix affiché » puis « demande envoyée », rien entre les
+deux. Trois gestes de plus (liste fermée, en visites, hors compteur
+d'origine `ela_mesurer`, comme les gestes du prix) :
+- `vehicule_choisi` — appui sur une carte de gamme (`detail.gamme`) ;
+- `recap_vu` — « Continuer » a ouvert le récapitulatif ;
+- `demande_echouee` — dépôt raté au verdict, envoyé avec la trace
+  `erreur-client` (`detail.ref` obligatoire, la référence seule). Une
+  demande qui passe à la reprise compte AUSSI `demande_envoyee`.
+
+Migration `20261220000000_mesure_etapes_tunnel.sql` (définitions de
+`20261209000000` mot pour mot + les trois gestes ; rejouable ; retour
+arrière : rejouer `20261209000000`). **À appliquer à la main après la
+fusion** (workflow « Appliquer une migration Supabase ») : d'ici là, la base
+refuse les trois gestes (rien ne casse) et l'écran Trafic ne montre pas les
+trois lignes (pas de faux zéro). Épreuve : `supabase/tests/trafic-etapes.sql`
+(chaîne de `admin-v2-regression.yml`), tombée sur `20261209000000` seule.
+Côté code : fonction `mesure` (liste et hors-compteur), `index.html` (trois
+appels `mesurerVisite`), `trafic.js` (« Après « Voir mon prix » »).
+`test-public-depot-fiable` lit désormais les gestes du Trafic : il lui faut
+un navigateur à l'identité ordinaire (la mesure écarte tout « headless »).
