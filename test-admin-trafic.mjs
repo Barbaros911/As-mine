@@ -118,7 +118,8 @@ function fauxServeur() {
   let lacher; const lache = new Promise(r => { lacher = r; });
   s.liberer = () => lacher();
   s.jour = () => totaux({ visiteurs: 127, visites: 140, pages_vues: 221, prix: 39, prix_affiches: 35, formulaires: 45, reservations: 8, appels: 6, whatsapp: s.whatsapp, realisees: 2, confirmees: 5,
-    prix_bloques: 7, prix_erreurs: 1, prix_a_confirmer: 4, interactifs: 52 });
+    prix_bloques: 7, prix_erreurs: 1, prix_a_confirmer: 4, interactifs: 52,
+    vehicules_choisis: 28, recaps_vus: 20, demandes_echouees: 1 });
   s.histo = periode => ({
     periode, debut: '2026-10-15T00:00:00+02:00', fin: '2026-10-15T14:00:00+02:00', pas: periode === '7j' || periode === '30j' ? 'day' : 'hour',
     /* « Hier » est une petite journée : sous cinq personnes à chaque étape
@@ -637,6 +638,8 @@ try {
       [await ligne(AP, 'Visites qui ont appuyé'), await ligne(AP, 'Arrêtées par le formulaire'), await ligne(AP, 'Calcul en échec'),
        await ligne(AP, 'Écran des prix ouvert'), await ligne(AP, 'dont avec un montant')].join() === '39,7,1,35,31'
       && (await p.evaluate(() => [...document.querySelectorAll('.trf-ligne-lib')].some(e => /^dont « tarif à confirmer »/.test(e.textContent)))));
+    check('13 les étapes après le prix (20/12/2026) : 28 véhicules choisis, 20 récapitulatifs, 1 envoi en échec',
+      [await ligne(AP, 'Véhicule choisi'), await ligne(AP, 'Récapitulatif ouvert'), await ligne(AP, 'Envoi de la demande en échec')].join() === '28,20,1');
     check('13 les motifs sont nommés en clair, le plus fréquent d\'abord, un motif inconnu n\'est pas affiché',
       /Motifs des blocages \(en appuis\) : adresse tapée sans être choisie dans la liste 5 · heure déjà passée 2\./.test(z) && !/pirate/.test(z), (z.match(/Motifs[^.]*\./) || [''])[0]);
     const Q = 'Qualité du trafic';

@@ -380,7 +380,14 @@
      ["Calcul en échec", t.prix_erreurs],
      ["Écran des prix ouvert", affiches],
      ["dont avec un montant", Math.max(0, affiches - aConfirmer)],
-     ["dont « tarif à confirmer » (adresse non reconnue, étranger, groupe)", aConfirmer]].forEach(function(x){
+     ["dont « tarif à confirmer » (adresse non reconnue, étranger, groupe)", aConfirmer]].concat(
+      /* LES ÉTAPES APRÈS LE PRIX (20/12/2026, migration 20261220000000) :
+         absentes des totaux tant qu'elle n'est pas appliquée — on ne montre
+         alors pas de zéro trompeur. */
+      ("vehicules_choisis" in t) ? [
+        ["Véhicule choisi", t.vehicules_choisis],
+        ["Récapitulatif ouvert", t.recaps_vus],
+        ["Envoi de la demande en échec", t.demandes_echouees]] : []).forEach(function(x){
       var li = el("li", "trf-ligne");
       ajout(li, [el("span", "trf-ligne-lib", x[0]), el("b", "trf-ligne-n", nombre(x[1]))]);
       ul.appendChild(li);

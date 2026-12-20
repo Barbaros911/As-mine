@@ -43,9 +43,14 @@ const EVENEMENTS = new Set(["page_vue", "clic_reserver", "clic_appel", "clic_wha
   /* 9 décembre 2026 (20261209000000) : ce qui arrive APRÈS l'appui sur
      « Voir mon prix » — arrêté par un contrôle du formulaire (avec son motif,
      liste fermée), calcul en échec, écran des prix sans montant. */
-  "prix_bloque", "prix_erreur", "prix_a_confirmer"]);
+  "prix_bloque", "prix_erreur", "prix_a_confirmer",
+  /* 20 décembre 2026 (20261220000000) : les étapes entre le prix et la
+     demande — carte de gamme choisie, récapitulatif ouvert, dépôt raté au
+     verdict (avec sa référence, et elle seule). */
+  "vehicule_choisi", "recap_vu", "demande_echouee"]);
 /* Les gestes que le compteur d'origine (ela_mesurer) ne connaît pas. */
-const HORS_COMPTEUR = new Set(["prix_demande", "prix_affiche", "prix_bloque", "prix_erreur", "prix_a_confirmer"]);
+const HORS_COMPTEUR = new Set(["prix_demande", "prix_affiche", "prix_bloque", "prix_erreur", "prix_a_confirmer",
+  "vehicule_choisi", "recap_vu", "demande_echouee"]);
 const MOTIFS = new Set(["adresse_vide", "adresse_non_choisie", "meme_adresse", "heure_passee"]);
 const APPAREILS = new Set(["mobile", "tablette", "ordinateur"]);
 const DETAIL_CLES = new Set(["aeroport", "gamme", "choix_wa", "ref", "motif"]);
@@ -131,6 +136,7 @@ Deno.serve(async (req: Request) => {
   }
   if (evenement === "demande_envoyee" && !detail.ref) return reponse(400, { erreur: "invalide" }, origin);
   if (evenement === "prix_bloque" && !detail.motif) return reponse(400, { erreur: "invalide" }, origin);
+  if (evenement === "demande_echouee" && !detail.ref) return reponse(400, { erreur: "invalide" }, origin);
   /* UN NAVIGATEUR PILOTÉ PAR UN PROGRAMME (9 décembre 2026). La page lit
      « navigator.webdriver » (norme W3C : vrai sous Selenium, Playwright,
      Puppeteer…) et l'envoie. Le geste est écrit À PART (automatise = true) :

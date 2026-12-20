@@ -15,9 +15,11 @@ const base=`http://127.0.0.1:${server.address().port}`;
 const browser=await (process.env.ELA_WEBKIT ? webkit : chromium).launch();
 const ok=[],ko=[];const check=(name,yes)=>{(yes?ok:ko).push(name);console.log((yes?'✔ ':'✘ ')+name);};
 async function form(space,mode='slow'){
- const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'fr-FR',timezoneId:'Europe/Paris'}), p=await ctx.newPage();
+ // Un navigateur ordinaire (20/12/2026) : la mesure écarte tout « headless », et c'est elle qu'on lit aussi ici.
+ const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'fr-FR',timezoneId:'Europe/Paris',
+   userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'}), p=await ctx.newPage();
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- const requests=[], rows=new Map(), signaux=[];let release;const gate=new Promise(r=>release=r);let etat='serveur'; // la vérité du faux serveur : connue si écrite
+ const requests=[], rows=new Map(), signaux=[], mesures=[];let release;const gate=new Promise(r=>release=r);let etat='serveur'; // la vérité du faux serveur : connue si écrite
  await p.route('**/*',async r=>{
   const u=r.request().url();if(u.startsWith(base))return r.continue();
   if(u.includes('/functions/v1/deposer-course')){
@@ -45,6 +47,8 @@ async function form(space,mode='slow'){
   }
   // La trace d'un dépôt raté (1er/11/2026) : ce qui part à erreur-client, lu tel quel.
   if(u.includes('/functions/v1/erreur-client')){signaux.push(JSON.parse(r.request().postData()||'{}'));return r.fulfill({status:204,body:''});}
+  // Les gestes du Trafic (20/12/2026) : « demande_echouee » part au même verdict que la trace.
+  if(u.includes('/functions/v1/mesure')){try{mesures.push(JSON.parse(r.request().postData()||'{}'));}catch(e){}return r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'});}
   if(u.includes('/functions/v1/courses-hotel'))return r.fulfill({contentType:'application/json',body:JSON.stringify({hotel:'easyhotel-aeroville',courses:[],session:'s.sig',expire:Date.now()+864e5})});
   if(u.includes('.supabase.co/'))return r.fulfill({contentType:'application/json',body:'[]'});
   if(u.includes('photon.komoot.io'))return r.fulfill({contentType:'application/json',body:JSON.stringify({features:[{geometry:{coordinates:[2.3376,48.8606]},properties:{name:'Place Vendôme',postcode:'75001',city:'Paris',countrycode:'FR'}}]})});
@@ -65,7 +69,7 @@ async function form(space,mode='slow'){
  if(space==='reception')await p.fill('#noteCourse','Note du client précédent');
  await p.evaluate(()=>{const b=[...document.querySelectorAll('#blocContact [data-contact]')].find(e=>e.offsetParent);if(b)b.click();});
  const submit=()=>p.click(space==='reception'?'#btnVoirPrix':'#btnConfirmer');
- return {p,ctx,requests,rows,signaux,release,submit,errors,setMode:m=>{mode=m;},setEtat:e=>{etat=e;}};
+ return {p,ctx,requests,rows,signaux,mesures,release,submit,errors,setMode:m=>{mode=m;},setEtat:e=>{etat=e;}};
 }
 // LA TRACE D'UN DÉPÔT RATÉ : ses messages commencent par « dépôt : », portent la référence (dernier tiret en point médian,
 // pour que le masque des téléphones ne la mange pas), jamais le nom ni le téléphone ; la version de la page construite part avec.
@@ -102,6 +106,8 @@ try{
   check(mode+' : pas de faux succès',!(await r.p.locator('#etatEnvoi').evaluate(e=>e.classList.contains('ok'))));
   const tr=traces(r);
   check(mode+' : une seule trace « échec », sa cause nommée, la référence, sans identité',tr.length===1&&tr[0].message==='dépôt : échec ('+CAUSES[mode]+') '+refTrace(r)&&sansIdentite(r),JSON.stringify(tr.map(x=>x.message)));
+  const ech=r.mesures.filter(m=>m.evenement==='demande_echouee');
+  check(mode+' : le Trafic compte UN « demande_echouee », avec la référence et rien d’autre',ech.length===1&&Object.keys(ech[0].detail||{}).join()==='ref'&&ech[0].detail.ref===r.requests[0].ref);
   if(mode==='error'){
    r.setMode('success');if(await r.p.locator('#btnReessayerDepot').count())await r.p.click('#btnReessayerDepot');else await r.p.evaluate(()=>document.getElementById('btnConfirmer').click());await r.p.waitForTimeout(300);
    check('nouvel essai : référence inchangée',new Set(r.requests.map(b=>b.ref)).size===1);
