@@ -26,7 +26,7 @@ function siteVoisin(url) {
 }
 
 /* v84 : le lien du manifeste ne porte plus d adresse en dur. */
-const CACHE = "elatransfer-v251";
+const CACHE = "elatransfer-v252";
 const SHELL = ["./", "./index.html", "./application.html",
                "./ela-admin/", "./manifest-exploitant.webmanifest",
                /* Le lecteur des demandes collées : sans lui dans le SHELL,
@@ -67,11 +67,25 @@ const SHELL = ["./", "./index.html", "./application.html",
                "./application-facade.css", "./hotel-engine-polish.css", "./hotel-engine-polish.js",
                "./manifest.webmanifest", "./icon-180.png", "./icon-512.png",
                "./brand-logo.webp", "./brand-logo-negatif.webp", "./brand-logo-white.png"];
-const NETWORK_FIRST_ASSETS = [
-  "/application-facade.css",
-  "/hotel-engine-polish.css",
-  "/hotel-engine-polish.js"
-];
+/* ═══ LE MOTEUR SUIT LA PAGE (20 décembre 2026) ═══
+   La page (HTML) est servie « réseau d'abord » ; ses scripts l'étaient
+   « cache d'abord », jusqu'au prochain changement de CACHE. Pendant une mise
+   à jour, un téléphone recevait donc la page NEUVE avec les scripts ANCIENS.
+   Vu en ligne le 18/12 : la page appelait une clé que l'ancien textes.js
+   n'avait pas, et le client lisait « photo_non_contractuelle ». Le même
+   écart sur prix.js, config.js ou prix-forfaits.js, c'est une page qui
+   calcule avec l'ANCIENNE règle de prix — et le prix annoncé est opposable.
+   UNE RÈGLE, PAS UNE LISTE : tout script et toute feuille de style de NOTRE
+   site sont servis comme la page — réseau d'abord, cache en repli hors
+   ligne (le client sans réseau réserve toujours). Une liste aurait déjà
+   oublié prix-forfaits.js, landing.css et la démo ; un fichier ajouté demain
+   n'hérite plus du piège. Le coût : une revalidation par fichier
+   (Cloudflare les sert en « max-age=0, must-revalidate », un 304 quand rien
+   n'a changé). test-public-sw-moteur.mjs le vérifie dans un vrai navigateur,
+   et .github/scripts/verifier-cache-sw.mjs suit la même règle. */
+function reseauDabord(u){
+  return u.origin === self.location.origin && /\.(js|css)$/.test(u.pathname);
+}
 const NO_CACHE_HOSTS = [
   "api-adresse.data.gouv.fr","photon.komoot.io","router.project-osrm.org",
   "api.mapbox.com","api.openrouteservice.org","api.qrserver.com",
@@ -155,7 +169,7 @@ self.addEventListener("fetch", (event) => {
       .catch(()=>caches.match(req).then((r)=>{if(r)return r;if(estLApplication(url))return caches.match("./index.html").then((f)=>f||Response.error());return Response.error();})));
     return;
   }
-  if(NETWORK_FIRST_ASSETS.some((path)=>url.pathname.endsWith(path))){
+  if(reseauDabord(url)){
     event.respondWith(fetch(req).then((res)=>{if(res&&res.status===200&&res.type!=="opaque"){const copy=res.clone();caches.open(CACHE).then((c)=>c.put(req,copy)).catch(()=>{});}return res;})
       .catch(()=>caches.match(req).then((r)=>r||Response.error())));
     return;
