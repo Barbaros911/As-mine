@@ -13,12 +13,14 @@
 .mm-langues>*{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:38px;border-radius:19px;color:rgba(255,255,255,.76);font-size:13px;font-weight:700;text-decoration:none}
 .mm-langues [aria-current]{background:#fff;color:#041a31}
 @media(max-width:760px){
-  .topbar{gap:8px}
-  .topbar .mm-bouton{display:block}.topbar .mm-langues{display:flex}
+  .topbar,.tete{gap:8px}
+  .topbar .mm-bouton,.tete .mm-bouton{display:block}.topbar .mm-langues,.tete .mm-langues{display:flex}
+  /* Pages anglaises : « Français » cède la place au FR / EN, jamais les deux. */
+  .tete-nav{margin-left:auto}.tete:has(.mm-langues) .tete-langue{display:none}
   .topbar .nav{margin-left:auto}.topbar .nav .nav-cta{padding:0 12px}
 }
 /* Sous 360 px il n'y a plus la place : la barre du bas porte déjà le bouton. */
-@media(max-width:359px){.topbar .nav{display:none}.topbar .mm-langues{margin-left:auto}}
+@media(max-width:359px){.topbar .nav,.tete:has(.mm-bouton) .tete-nav{display:none}.topbar .mm-langues,.tete .mm-langues{margin-left:auto}}
 @media(max-width:899px){
   html[data-ela-space="public"] .entete .mm-bouton{display:block}
 }
