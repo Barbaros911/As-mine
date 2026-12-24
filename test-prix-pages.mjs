@@ -103,6 +103,20 @@ for (const [page, cles] of [['transfert-gare-paris.html', FORFAITS.map(f => f.cl
   check(`${page} : aucun commentaire HTML`, !/<!--/.test(html));
 }
 
+/* LA PAGE HÔTEL (24 décembre 2026) : les trois forfaits au départ d'un hôtel
+   de Paris, donc SANS accueil (un hôtel n'est ni un aéroport ni une gare). */
+{
+  const page = 'transfert-hotel-paris.html', html = fs.readFileSync(page, 'utf8');
+  const lignes = [...html.matchAll(/<tr data-forfaits="([a-z]+)">([\s\S]*?)<\/tr>/g)];
+  check(`${page} : une ligne par forfait public`, lignes.length === FORFAITS.length && FORFAITS.every(f => lignes.some(l => l[1] === f.cle)));
+  for (const [, cle, l] of lignes) for (const g of GAMMES) {
+    const t = ((l.match(new RegExp(`data-gamme="${g}">([^<]*)<`)) || [])[1] || '').replace(/&nbsp;/g, ' ');
+    check(`${page} : ${cle} ${g} = config.js, sans accueil`, t === euros(attendu(cle, g, false)).replace(/\s/g, ' '), t);
+  }
+  check(`${page} : aucun commentaire HTML`, !/<!--/.test(html));
+  check(`${page} : aucun hôtel nommé, aucun partenaire annoncé`, !/easyhotel|partenaire/i.test(html));
+}
+
 /* LES PAGES SUR DEVIS (24 décembre 2026) n'écrivent aucun montant : le prix
    se communique (CGV art. 1), un chiffre ici serait inventé. */
 for (const page of ['chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html'])

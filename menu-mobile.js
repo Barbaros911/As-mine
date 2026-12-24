@@ -31,7 +31,7 @@
   var PAGES = {
     fr:[["/transfert-cdg-paris","Roissy-CDG"],["/transfert-orly-paris","Orly"],["/transfert-beauvais-paris","Beauvais"],
         ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"],
-        ["/transfert-gare-paris","Gares"],
+        ["/transfert-gare-paris","Gares"],["/transfert-hotel-paris","Hôtels"],
         ["/transfert-salons-paris","Salons"],["/chauffeur-a-l-heure-paris","À l'heure"]],
     en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"]]
