@@ -270,8 +270,8 @@ check('le prix part de l\'Ibis CHOISI (Orly), lu dans l\'URL du calculateur d\'i
   /2\.365,48\.73;2\.3292,48\.8675/.test(derniere(urlsOsrm)), derniere(urlsOsrm));
 check('un lieu choisi ne porte pas l\'avertissement « pris d\'office »', !/prise d'office/.test(calc), calc);
 /* Depuis le 23 octobre 2026 : l'Ibis CHOISI est à Orly, dans la zone du
-   forfait Paris ↔ Orly (55 € en berline) — un hôtel, donc sans accueil. */
-check('le prix est calculé (forfait Paris ↔ Orly, 55 € en berline)', (await p.inputValue('#crPrix')) === '55', await p.inputValue('#crPrix'));
+   forfait Paris ↔ Orly (70 € en berline) — un hôtel, donc sans accueil. */
+check('le prix est calculé (forfait Paris ↔ Orly, 70 € en berline)', (await p.inputValue('#crPrix')) === '70', await p.inputValue('#crPrix'));
 
 /* Un texte tapé sans choisir : le premier trouvé, comme avant, MAIS dit. */
 await p.fill('#crDepart', 'ibis');

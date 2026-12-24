@@ -71,6 +71,8 @@ import { writeFileSync } from "node:fs";
 import { chercher, exempte } from "./textes-interdits.mjs";
 import { auditerIndexation, lecteurHttp } from "./seo-indexation.mjs";
 import { sonderReservation, relancerErreurTechnique } from "./sonde-reservation.mjs";
+import { ecartsRepli } from "./repli-grille.mjs";
+import vm from "node:vm";
 
 const args = process.argv.slice(2);
 const BASE = (args.find((a) => !a.startsWith("--")) || "https://elatransfer.com/").replace(/\/*$/, "/");
@@ -290,6 +292,35 @@ try {
 } catch (e) {
   relancerErreurTechnique(e);
   ko(`contr\u00f4le d'indexation impossible : ${e.message}`);
+}
+
+/* ---- 1 quinquies. Le prix écrit sur les pages est celui du serveur ----
+   15 décembre 2026 (repli-grille.mjs). Les pages CDG, Orly et Disneyland
+   écrivent en dur le repli de config.js ; le formulaire calcule avec la
+   grille du serveur. Le serveur portait CDG 80 € quand la page disait
+   70 € + accueil : on compare le config.js SERVI à la grille du serveur,
+   en lecture seule (la vue publique que lit déjà chaque page). Appelle le
+   vrai serveur : sauté avec « --sans-sonde », comme la sonde. */
+if (!SANS_SONDE) {
+  console.log("\nLe prix de repli (config.js, pages CDG/Orly/Disney) et la grille du serveur :");
+  try {
+    const bac = { window: {} };
+    const rc = await fetch(BASE + "config.js?t=" + Date.now(), { cache: "no-store" });
+    vm.runInNewContext(await rc.text(), bac);
+    /* Le serveur et la clé publique sont lus dans prix-forfaits.js SERVI :
+       la porte même qu'emprunte la page, et aucune clé écrite ici. */
+    const pf = await (await fetch(BASE + "prix-forfaits.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const url = (pf.match(/SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1], cle = (pf.match(/SUPABASE_CLE\s*=\s*"([^"]+)"/) || [])[1];
+    if (!url || !cle) throw new Error("serveur ou clé publique introuvables dans /prix-forfaits.js");
+    const rg = await fetch(url + "/rest/v1/grille_publique?select=valeur", { headers: { apikey: cle } });
+    const lignes = rg.ok ? await rg.json() : null;
+    const ecarts = ecartsRepli(bac.window.ELA_CONFIG, Array.isArray(lignes) && lignes[0] ? lignes[0].valeur : null);
+    if (!ecarts.length) ok("le repli de config.js (et donc le prix écrit sur les pages) est la grille du serveur");
+    else for (const x of ecarts) ko(`prix écrit ≠ prix calculé \u2014 ${x} : aligner config.js et les pages, ou corriger Réglages → Tarifs`);
+  } catch (e) {
+    relancerErreurTechnique(e);
+    ko(`comparaison du repli et de la grille du serveur impossible : ${e.message}`);
+  }
 }
 
 /* ---- 1 ter. L'ancienne règle de paiement n'est pas en ligne ----------
