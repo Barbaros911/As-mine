@@ -326,3 +326,15 @@ FR / EN y remplace « Français ».
 pages n'ont pas le menu »). Sur Professionnels, le bouton du menu est la démo,
 et FR / EN traduit sur place ; « For business » y mène avec `?lang=en`. Restent
 sans ☰, exprès : pages des hôtels, réception, démo, admin.
+
+## La page Hôtel et une image par page (24 décembre 2026)
+
+- `/transfert-hotel-paris` vise le **départ de l'hôtel** : la page CDG parle
+  déjà du trajet vers l'hôtel. Forfaits sans accueil, aucun hôtel nommé.
+- `photos/page-hotel.webp` est un recadrage allégé de `service-hotel.webp`
+  (image générée, fournie par le client).
+- **Chaque page a une image dans son bandeau**, à la demande du client ; cela
+  remplace la règle « pas de photo » des pages anglaises (LCP texte). Une page
+  française et son équivalent anglais ont la même. **Provisoire** : Orly,
+  Beauvais et CDG ↔ Orly partagent l'image de l'aéroport, Disneyland celle de
+  « Chauffeur privé ». Changer une image : `seo-pages.css` et `landing.css`.
