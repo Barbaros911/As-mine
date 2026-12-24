@@ -71,6 +71,7 @@
   function lien(classe, texte, href, action){
     var a = el("a", classe, texte);
     a.href = href;
+    if(!accueil && location.pathname.replace(/\.html$/, "") === href) a.setAttribute("aria-current", "page");
     a.addEventListener("click", function(e){
       if(action) e.preventDefault();
       menu.close();
@@ -111,11 +112,7 @@
 
     corps.appendChild(el("p", "mm-titre", M.transferts));
     var grille = el("div", "mm-pages");
-    PAGES[l].forEach(function(p){
-      var a = lien("mm-page", p[1], p[0]);
-      if(location.pathname.replace(/\.html$/, "") === p[0]) a.setAttribute("aria-current", "page");
-      grille.appendChild(a);
-    });
+    PAGES[l].forEach(function(p){ grille.appendChild(lien("mm-page", p[1], p[0])); });
     corps.appendChild(grille);
 
     if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));

@@ -39,7 +39,7 @@
 .mm-pages{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .mm-page{display:flex;align-items:center;min-height:48px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05);font-size:16px;font-weight:700}
 .mm-page:last-child:nth-child(odd){grid-column:1/-1}
-.mm-page[aria-current]{border-color:#12C4EE;color:#6ee5ff}
+.mm-page[aria-current]{border-color:#12C4EE}.mm a[aria-current]{color:#6ee5ff}
 .mm-lien{display:flex;align-items:center;justify-content:space-between;min-height:54px;border-bottom:1px solid rgba(255,255,255,.1);font-size:18px;font-weight:700}
 .mm-lien::after{content:"";width:8px;height:8px;margin-right:4px;border-right:2px solid #6ee5ff;border-top:2px solid #6ee5ff;transform:rotate(45deg)}
 .mm-contact{display:flex;gap:8px;margin-top:20px}

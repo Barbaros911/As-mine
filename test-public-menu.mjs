@@ -91,7 +91,7 @@ for (const [nom, url] of [['accueil', '/'], ...PAGES.map(x => [x, x])]) for (con
 for (const page of PAGES) { const p = await ouvrir(page); await p.click('.mm-bouton');
   const [menu, haut] = await p.evaluate(() => ['.mm-reserver', '.topbar .nav-cta'].map(s => document.querySelector(s).getAttribute('href')));
   check(`${page} : Réserver du menu est celui de la page (aéroport, origine)`, menu === haut && /src=fr-/.test(menu), menu);
-  check(`${page} : le menu dit où l'on est`, await p.getAttribute('.mm [aria-current="page"]', 'href') === page);
+  check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === page);
   await p.context().close(); }
 
 /* LA LANGUE EST À GAUCHE DU ☰, hors du menu : on mesure les rectangles et ce
