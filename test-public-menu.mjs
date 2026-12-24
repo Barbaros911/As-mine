@@ -135,7 +135,7 @@ for (const url of ['/', ...TOUTES, ...AUTRES]) for (const w of [320, 360, 375, 3
   await p.click('.mm-bouton');
   check('Professionnels : le menu suit la langue', /Try the demo[\s\S]*Our transfers[\s\S]*Book a ride/.test(await p.innerText('.mm')));
   check('Professionnels : le menu dit où l\'on est', (await p.getAttribute('.mm [aria-current="page"]', 'href')).startsWith('/professionnels/'));
-  await p.click('.mm-reserver'); await p.waitForTimeout(900);
+  await p.click('.mm-reserver'); await p.waitForFunction(() => { const y = scrollY, avant = window.__y; window.__y = y; return y > 0 && y === avant; }, null, { polling: 200 });
   const y = await p.evaluate(() => document.querySelector('#demo').getBoundingClientRect().top);
   check('Professionnels : « Try the demo » descend à la démo', !(await ouvert(p)) && y > -20 && y < 400, y);
   await p.context().close(); }
@@ -149,8 +149,12 @@ for (const url of ['/', ...TOUTES, ...AUTRES]) for (const w of [320, 360, 375, 3
   await p.context().close(); }
 
 for (const [n, u, w] of [['accueil ordinateur', '/', 1366], ...[...TOUTES, ...AUTRES].map(x => [x + ' ordinateur', x, 1366]),
-  ['hôtel', '/easyhotel-client/', 390], ['réception', '/easyhotel-reception/', 390], ['démo', '/demo/hotel/', 390], ['admin', '/ela-admin/', 390]]) {
+  ['hôtel', '/easyhotel-client/', 390], ['réception', '/easyhotel-reception/', 390], ['admin', '/ela-admin/', 390]]) {
   const p = await ouvrir(u, w); check(`${n} : pas de ☰`, !(await p.locator('.mm-bouton').isVisible())); await p.context().close(); }
+
+/* La démo sans session renvoie à Professionnels, qui a le menu : on lit ses fichiers. */
+for (const f of ['/demo/hotel/', '/demo/hotel/reception/'])
+  check(`${f} : pas de ☰`, !/menu-mobile\.js/.test(await readFile(await fichier(f), 'utf8')));
 
 await b.close(); serveur.close();
 console.log(`=== ${ok.length} réussis, ${ko.length} échecs ===`);

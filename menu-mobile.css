@@ -19,8 +19,14 @@
   .tete-nav{margin-left:auto}.tete:has(.mm-langues) :is(.tete-langue,.langue){display:none}
   .topbar .nav{margin-left:auto}.topbar .nav .nav-cta{padding:0 12px}
 }
-/* Sous 360 px il n'y a plus la place : la barre du bas porte déjà le bouton. */
-@media(max-width:359px){.topbar .nav,.tete:has(.mm-bouton) .tete-nav{display:none}.topbar .mm-langues,.tete .mm-langues{margin-left:auto}}
+/* Sous 360 px il n'y a plus la place : la barre du bas porte déjà le bouton.
+   Professionnels n'a pas cette barre : sa démo reste, l'en-tête se resserre. */
+@media(max-width:359px){
+  .topbar .nav,.tete:has(.mm-bouton):not(:has(.tete-demo)) .tete-nav{display:none}
+  .topbar .mm-langues,.tete:not(:has(.tete-demo)) .mm-langues{margin-left:auto}
+  .tete:has(.tete-demo){gap:6px}.tete:has(.tete-demo) .mm-langues>*{min-width:34px}
+  .tete .tete-nav a.tete-demo{padding:0 8px}
+}
 @media(max-width:899px){
   html[data-ela-space="public"] .entete .mm-bouton{display:block}
 }
