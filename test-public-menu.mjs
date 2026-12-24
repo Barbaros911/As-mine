@@ -82,17 +82,36 @@ for (const [nom, url] of [['accueil', '/'], ...PAGES.map(x => [x, x])]) for (con
   await aller('WhatsApp'); 
   check('WhatsApp ouvre le choix de la barre, sans quitter la page', p.url().startsWith(SITE) && await p.locator('text=Réserver un trajet').first().isVisible());
   await p.reload(); await p.waitForTimeout(250);
-  await aller('English'); check('English traduit la page', await p.evaluate(() => document.documentElement.lang) === 'en');
+  await p.click('.langues [data-langue="en"]'); await p.waitForTimeout(300); check('EN de l\'en-tête traduit la page', await p.evaluate(() => document.documentElement.lang) === 'en');
   await p.click('.mm-bouton'); check('et le menu avec', await p.locator('.mm a:text-is("Book a ride")').isVisible());
   for (const l of await p.$$eval('.mm a', a => a.map(x => x.getAttribute('href')).filter(x => x.startsWith('/')))) check(`anglais : ${l} existe`, !!(await fichier(l)));
-  await p.click('.mm a:text-is("Français")'); check('Français revient', await p.evaluate(() => document.documentElement.lang) === 'fr');
+  await p.click('.mm-fermer'); await p.click('.langues [data-langue="fr"]'); await p.waitForTimeout(300); check('Français revient', await p.evaluate(() => document.documentElement.lang) === 'fr');
   await p.context().close(); }
 
 for (const page of PAGES) { const p = await ouvrir(page); await p.click('.mm-bouton');
   const [menu, haut] = await p.evaluate(() => ['.mm-reserver', '.topbar .nav-cta'].map(s => document.querySelector(s).getAttribute('href')));
   check(`${page} : Réserver du menu est celui de la page (aéroport, origine)`, menu === haut && /src=fr-/.test(menu), menu);
-  check(`${page} : le menu dit où l'on est`, await p.locator(`.mm a[href="${page}"]`).count() === 1);
+  check(`${page} : le menu dit où l'on est`, await p.getAttribute('.mm [aria-current="page"]', 'href') === page);
   await p.context().close(); }
+
+/* LA LANGUE EST À GAUCHE DU ☰, hors du menu : on mesure les rectangles et ce
+   que reçoit le doigt, aux largeurs de téléphone courantes. */
+for (const url of ['/', ...PAGES]) for (const w of [320, 360, 375, 390]) {
+  const p = await ouvrir(url, w);
+  const m = await p.evaluate(() => {
+    const r = e => e.getBoundingClientRect(), vu = e => e && r(e).width > 0;
+    const lg = [...document.querySelectorAll('.langues, .mm-langues')].filter(vu);
+    const rang = [document.querySelector('.topbar .brand, .entete .logo'), document.querySelector('.topbar .nav-cta'), lg[0], document.querySelector('.mm-bouton')].filter(vu).map(r);
+    const en = lg[0] && lg[0].lastElementChild, c = en && r(en);
+    return { n: lg.length, bord: innerWidth - rang[rang.length - 1].right, ecarts: rang.slice(1).map((x, i) => Math.round(x.left - rang[i].right)),
+      doigt: !!en && en.contains(document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)), vers: en && en.getAttribute('href'),
+      deb: document.documentElement.scrollWidth - innerWidth };
+  });
+  check(`${url} ${w}px : FR / EN une fois, à gauche du ☰, sans rien toucher`, m.n === 1 && m.ecarts.every(e => e >= 4) && m.bord >= 8 && m.deb <= 0 && m.doigt, JSON.stringify(m));
+  if (w === 390 && m.vers) check(`${url} : EN mène à une page qui existe`, m.vers.startsWith('/en/') && !!(await fichier(m.vers)), m.vers);
+  if (w === 390) { await p.click('.mm-bouton'); check(`${url} : la langue n'est pas répétée dans le menu`, !(await p.locator('.mm a:text-is("English"), .mm a:text-is("Français")').count())); }
+  await p.context().close();
+}
 
 { const p = await ouvrir('/transfert-cdg-paris'); await p.click('.mm-bouton');
   const h = await p.getAttribute('.mm-reserver', 'href');

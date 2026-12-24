@@ -315,4 +315,6 @@ Les cartes de l'accueil ne changent pas : seule « Gare » ouvre sa page.
 Les dix pages françaises chargent `menu-mobile.js` et se lient toutes entre
 elles (`nav.links`, même ordre partout). `test-public-menu` lit la liste dans le
 plan du site : une page ajoutée sans menu, ou que les autres oublient, le fait
-tomber. Pages anglaises et Professionnels : pas de ☰ pour l'instant.
+tomber. **FR / EN est dans l'en-tête, à gauche du ☰**, sur l'accueil comme sur
+ces pages (demande du même jour), jamais répété dans le menu ; sous 360 px,
+« Réserver » quitte l'en-tête, la barre du bas le porte. Pages anglaises et Professionnels : pas de ☰ pour l'instant.
