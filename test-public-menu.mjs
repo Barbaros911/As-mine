@@ -35,7 +35,18 @@ async function ouvrir(url, w = 390, h = 844) {
 }
 const ouvert = p => p.evaluate(() => !!document.querySelector('dialog.mm[open]'));
 
-for (const [nom, url] of [['accueil', '/'], ['CDG', '/transfert-cdg-paris']]) for (const [w, h] of [[390, 844], [320, 568]]) {
+/* LES PAGES DE SERVICE sont celles du plan du site, pas une liste recopiée :
+   une page ajoutée sans menu ou sans lien des autres tombe ici. */
+const PAGES = [...(await readFile('sitemap.xml', 'utf8')).matchAll(/<loc>https:\/\/elatransfer\.com(\/[a-z-]+)<\/loc>/g)].map(m => m[1]);
+check('le plan du site porte des pages de service', PAGES.length >= 2, PAGES.length);
+for (const page of PAGES) {
+  const nav = ((await readFile(await fichier(page), 'utf8')).match(/<nav class="links"[\s\S]*?<\/nav>/) || [''])[0];
+  const absents = PAGES.filter(x => x !== page && !nav.includes(`href="${x}"`));
+  check(`${page} : liée à toutes les autres pages de service`, !absents.length, absents.join(', '));
+  check(`${page} : ne se lie pas à elle-même`, !nav.includes(`href="${page}"`));
+}
+
+for (const [nom, url] of [['accueil', '/'], ...PAGES.map(x => [x, x])]) for (const [w, h] of [[390, 844], [320, 568]]) {
   const p = await ouvrir(url, w, h), t = `${nom} ${w}px`;
   await p.click('.mm-bouton'); await p.waitForTimeout(250);
   check(`${t} : le menu s'ouvre`, await ouvert(p));
@@ -77,12 +88,18 @@ for (const [nom, url] of [['accueil', '/'], ['CDG', '/transfert-cdg-paris']]) fo
   await p.click('.mm a:text-is("Français")'); check('Français revient', await p.evaluate(() => document.documentElement.lang) === 'fr');
   await p.context().close(); }
 
+for (const page of PAGES) { const p = await ouvrir(page); await p.click('.mm-bouton');
+  const [menu, haut] = await p.evaluate(() => ['.mm-reserver', '.topbar .nav-cta'].map(s => document.querySelector(s).getAttribute('href')));
+  check(`${page} : Réserver du menu est celui de la page (aéroport, origine)`, menu === haut && /src=fr-/.test(menu), menu);
+  check(`${page} : le menu dit où l'on est`, await p.locator(`.mm a[href="${page}"]`).count() === 1);
+  await p.context().close(); }
+
 { const p = await ouvrir('/transfert-cdg-paris'); await p.click('.mm-bouton');
   const h = await p.getAttribute('.mm-reserver', 'href');
   check('CDG : Réserver garde l\'aéroport et l\'origine', /aeroport=cdg/.test(h) && /src=fr-cdg/.test(h), h);
   await p.context().close(); }
 
-for (const [n, u, w] of [['accueil ordinateur', '/', 1366], ['CDG ordinateur', '/transfert-cdg-paris', 1366],
+for (const [n, u, w] of [['accueil ordinateur', '/', 1366], ...PAGES.map(x => [x + ' ordinateur', x, 1366]),
   ['hôtel', '/easyhotel-client/', 390], ['réception', '/easyhotel-reception/', 390], ['démo', '/demo/hotel/', 390], ['admin', '/ela-admin/', 390]]) {
   const p = await ouvrir(u, w); check(`${n} : pas de ☰`, !(await p.locator('.mm-bouton').isVisible())); await p.context().close(); }
 
