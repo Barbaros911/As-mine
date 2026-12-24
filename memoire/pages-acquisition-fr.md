@@ -294,3 +294,18 @@ gares sont celles de `GRANDES_GARES`. Les destinations des gares ne sont pas
 écrites : les sources se contredisent. Pas d'équivalent anglais, donc pas de
 hreflang. Classe `courte` : modèle des prochaines pages (moins de cinq écrans
 à 390 × 844, le bouton dans le premier).
+
+## 24 décembre 2026 — Salons, Chauffeur à l'heure, Groupes
+
+Trois pages sur le modèle court de la page Gare (`hero-photo`, une photo par
+page dans `seo-pages.css`) :
+- **`/transfert-salons-paris`** (`fr-salons`) : forfaits CDG et Orly vers la
+  Porte de Versailles (Paris 15e, donc forfait Paris), jamais un chiffre pour
+  Villepinte ni Le Bourget (le prix suit la distance). Pas de calendrier des
+  salons : il périmerait.
+- **`/chauffeur-a-l-heure-paris`** (`fr-heure`) et
+  **`/transport-groupes-evenements-paris`** (`fr-groupes`) : **sur devis, aucun
+  montant** (CGV art. 1 et 4 ; `test-prix-pages` le vérifie), ni durée minimale
+  ni nombre de véhicules : le client ne les a pas donnés. « Demander un devis »
+  ouvre WhatsApp avec un message à compléter ; téléphone et e-mail à côté.
+Les cartes de l'accueil ne changent pas : seule « Gare » ouvre sa page.

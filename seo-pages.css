@@ -112,8 +112,12 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
 
 /* LA PAGE COURTE (24 décembre 2026) : modèle de la page Gare. Le bouton dans
    le premier écran, des lignes au lieu de cartes, les « + » de l'accueil. */
-.hero-gare { background: var(--navy-deep); }
-.hero-gare::before { content: ""; position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 1.42; max-width: 100%; background: linear-gradient(90deg, var(--navy-deep) 0, rgba(0, 31, 59, .55) 26%, rgba(0, 31, 59, .08) 60%), url('/photos/service-gare.webp') 60% 30%/cover; }
+.hero-gare { --photo: url('/photos/service-gare.webp'); --cadre: 60% 30%; --cadre-tel: 62% 0; }
+.hero-salons { --photo: url('/photos/service-deplacement-pro.jpg'); --cadre: 50% 40%; --cadre-tel: 82% 0; }
+.hero-heure { --photo: url('/photos/champs-depuis-arc.jpg'); --cadre: 50% 50%; --cadre-tel: 50% -20px; }
+.hero-groupes { --photo: url('/photos/service-salons.webp'); --cadre: 16% 50%; --cadre-tel: 14% -75px; }
+.hero-photo { background: var(--navy-deep); }
+.hero-photo::before { content: ""; position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 1.42; max-width: 100%; background: linear-gradient(90deg, var(--navy-deep) 0, rgba(0, 31, 59, .55) 26%, rgba(0, 31, 59, .08) 60%), var(--photo) var(--cadre)/cover; }
 .courte .hero .actions { margin-top: 24px; }
 .courte .content > .bloc:first-child { margin-top: 0; }
 .courte h2 { font-size: 24px; letter-spacing: -.3px; }
@@ -133,10 +137,10 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
 .courte .faq summary::after { content: "+"; flex: none; color: #0e6fc7; font-size: 24px; font-weight: 400; line-height: 1; }
 .courte .faq details[open] summary::after { content: "–"; }
 @media (max-width: 760px) {
-  .hero-gare { padding: 200px 22px 34px; background: linear-gradient(180deg, rgba(0, 31, 59, .05) 0, rgba(0, 31, 59, .25) 130px, #001f3b 270px), url('/photos/service-gare.webp') 62% 0/auto 330px no-repeat #001f3b; }
-  .hero-gare::before { content: none; }
-  .hero-gare h1 { font-size: 34px; line-height: 1.08; letter-spacing: -1px; margin-bottom: 14px; }
-  .hero-gare .eyebrow { letter-spacing: 1.2px; }
+  .hero-photo { padding: 200px 22px 34px; background: linear-gradient(180deg, rgba(0, 31, 59, .05) 0, rgba(0, 31, 59, .25) 130px, #001f3b 270px), var(--photo) var(--cadre-tel)/auto 330px no-repeat #001f3b; }
+  .hero-photo::before { content: none; }
+  .hero-photo h1 { font-size: 34px; line-height: 1.08; letter-spacing: -1px; margin-bottom: 14px; }
+  .hero-photo .eyebrow { letter-spacing: 1.2px; }
   .courte .content { padding: 40px 0 46px; }
   .courte .bloc { margin-top: 38px; }
   .prix-gare .forfait { padding: 14px 14px 12px; }

@@ -31,7 +31,8 @@
   var PAGES = {
     fr:[["/transfert-cdg-paris","Roissy-CDG"],["/transfert-orly-paris","Orly"],["/transfert-beauvais-paris","Beauvais"],
         ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"],
-        ["/transfert-gare-paris","Gares"]],
+        ["/transfert-gare-paris","Gares"],
+        ["/transfert-salons-paris","Salons"],["/chauffeur-a-l-heure-paris","À l'heure"]],
     en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"]]
   };
@@ -105,6 +106,7 @@
     corps.appendChild(grille);
 
     if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));
+    if(l === "fr") corps.appendChild(lien("mm-lien", "Groupes et événements", "/transport-groupes-evenements-paris"));
     corps.appendChild(lien("mm-lien", M.pros, "/professionnels/"));
     corps.appendChild(accueil
       ? lien("mm-lien", M.questions, "#questions", comme('.entete-nav [data-defiler="questions"]'))
