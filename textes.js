@@ -118,7 +118,7 @@
     srv4:"Affaires", srv4s:"Clients, collaborateurs, rendez-vous",
     srv5:"Salons & expositions", srv5s:"Porte de Versailles · Villepinte · Le Bourget",
     plus_titre:"Au-delà du trajet", plus_devis:"Demander un devis", plus_reserver:"Réserver un trajet",
-    plus1:"Chauffeur à l'heure", plus1s:"Rendez-vous, visites, Disneyland : votre chauffeur reste avec vous, à l'heure (3 h minimum) ou à la journée.",
+    plus1:"Chauffeur à l'heure", plus1s:"Rendez-vous, visites, Disneyland : votre chauffeur reste avec vous, à l'heure (3 h minimum) ou à la journée.",
     plus2:"Groupes & événements", plus2s:"Mariages, séminaires, salons : plusieurs véhicules coordonnés, un seul interlocuteur.",
     plus3:"Accueil personnalisé", plus3s:"À l'aéroport ou dans une grande gare, votre chauffeur vous attend à la sortie des arrivées, avec une pancarte à votre nom.",
     plus3_option:"Compté dans le prix affiché :",

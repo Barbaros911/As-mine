@@ -105,8 +105,8 @@ const avecPage = cibles.filter(c => c.page);
 check('au moins une carte ouvre sa propre page', avecPage.length >= 1);
 /* LE MINIMUM DU CHAUFFEUR À L'HEURE se lit pareil sur la carte et sur sa page. */
 { const { readFile } = await import('node:fs/promises');
-  const carte = (await p.locator('[data-t="plus1s"]').innerText()).match(/(\d+) h minimum/);
-  const page = [...(await readFile('chauffeur-a-l-heure-paris.html', 'utf8')).matchAll(/(\d+) (?:h|heures)(?: au)? minimum/g)].map(m => m[1]);
+  const carte = (await p.locator('[data-t="plus1s"]').innerText()).match(/(\d+)\sh minimum/);
+  const page = [...(await readFile('chauffeur-a-l-heure-paris.html', 'utf8')).matchAll(/(\d+)\s(?:h|heures)(?: au)? minimum/g)].map(m => m[1]);
   check('minimum à l\'heure : la carte et la page disent la même durée', !!carte && page.length > 0 && page.every(x => x === carte[1]), `${carte && carte[1]} / ${page}`); }
 for(const c of avecPage){
   for(const langue of ['fr', 'en']){
