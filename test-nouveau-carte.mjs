@@ -45,7 +45,8 @@ const TRACE = [[2.3376,48.8606],[2.3520,48.8720],[2.3690,48.8830],
 
 async function reserver(reglages = {}){
   const ctx = await b.newContext({viewport:{width:390,height:844},
-                                  deviceScaleFactor:2, locale:'fr-FR'});
+                                  deviceScaleFactor:2, locale:'fr-FR',
+                                  reducedMotion: reglages.calme ? 'reduce' : 'no-preference'});
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
@@ -346,6 +347,38 @@ async function reserver(reglages = {}){
     await p.locator('#carteTrajet').isVisible());
   check('aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await ctx.close();
+}
+
+/* ═════════ LE TRAJET SE DESSINE (24/12/2026) ═════════
+   L'animation est un ornement : à la fin, comme sans elle, la carte est
+   entière. Et elle ne se rejoue pas à chaque retour sur l'écran. */
+{
+  const etat = p => p.evaluate(() => {
+    const t = [...document.querySelectorAll('#carteTrajet path')], m = [...document.querySelectorAll('#carteTrajet .carte-point')];
+    return { trait: t.length === 2 && t.every(x => !x.style.strokeDasharray && !x.style.strokeDashoffset),
+      reperes: m.length === 2 && m.every(x => !x.classList.contains('attend')), onde: m.some(x => x.classList.contains('onde')),
+      mobile: document.querySelectorAll('#carteTrajet circle').length };
+  });
+  { const { p, ctx, errs } = await reserver();
+    check('animation : elle démarre', (await etat(p)).onde);
+    await p.waitForTimeout(7500);
+    const f = await etat(p);
+    check('animation finie : trait entier, deux repères, plus aucun point mobile', f.trait && f.reperes && f.mobile === 0, JSON.stringify(f));
+    await p.click('#btnRetourAccueil'); await p.waitForTimeout(200);
+    await p.click('#btnVoirPrix'); await p.waitForTimeout(1500);
+    const g = await etat(p);
+    check('le même trajet revu : entier d\'emblée, sans rejouer', g.trait && g.reperes && !g.onde && g.mobile === 0, JSON.stringify(g));
+    check('aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
+    await ctx.close(); }
+  { const { p, ctx } = await reserver();
+    await p.click('#btnRetourAccueil'); await p.click('#btnVoirPrix'); await p.waitForTimeout(1500);
+    const f = await etat(p);
+    check('animation interrompue par « Retour » : la carte est entière', f.trait && f.reperes && f.mobile === 0, JSON.stringify(f));
+    await ctx.close(); }
+  { const { p, ctx } = await reserver({ calme: true });
+    const f = await etat(p);
+    check('« réduire les animations » : tout est là, rien ne bouge', f.trait && f.reperes && !f.onde && f.mobile === 0, JSON.stringify(f));
+    await ctx.close(); }
 }
 
 await b.close();

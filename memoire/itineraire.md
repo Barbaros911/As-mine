@@ -317,3 +317,11 @@ estimation de 5-10 minutes plus longue ».
   page doit afficher « 50–55 min » et **jamais** « 45 min ». Un contrôle qui
   recalculerait la marge passerait au vert même si elle disparaissait des
   deux côtés. Éprouvé marges à zéro : les trois contrôles tombent.
+
+## 24 décembre 2026 — le trajet se dessine
+
+Demandé par le développeur qui a repris le site, qui a choisi la version avec
+point lumineux : départ, tracé (1,5 s), arrivée, puis un rond qui parcourt la
+route deux fois (`animerTrajet`). Une fois par trajet, quand la carte est à
+l'écran, jamais sous « réduire les animations » ; une panne laisse la carte
+entière, le prix n'attend rien. Mesuré à 60 images/s, processeur ralenti 4 fois.
