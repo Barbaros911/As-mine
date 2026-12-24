@@ -808,8 +808,8 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   aucune disponibilité garantie ; suivi « jusqu'à la prise en charge » (CGV
   art. 2) ; `chiffres.json` éteint faute de source.
   `test-public-centrale.mjs`, `memoire/centrale-et-reseau.md`.
-- **Les cinq services de l'accueil** : une carte mène au formulaire si et
-  seulement si elle annonce une adresse, ou à sa page (Gare, en français).
+- **Les cinq services de l'accueil** : une carte qui annonce une adresse mène au
+  formulaire ou à sa page (Gare, FR) ; ni emoji, ni pack.
   `memoire/services-accueil.md`.
 - **Sur ordinateur** : au-delà de 900 px, un menu en haut et plus de barre du
   bas ; au-delà de 1100 px, le formulaire à gauche sous la promesse ; un seul
