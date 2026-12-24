@@ -94,7 +94,7 @@ for (const [chemin, langue] of PAGES) {
   const p = await ouvrir(390, '/professionnels/');
   const lire = async () => plat(await p.evaluate(() => document.body.innerText));
   const fr = await lire();
-  await p.click('#langue'); await p.waitForTimeout(300);
+  await p.click(':is(#langue, .mm-langues a):visible'); await p.waitForTimeout(300);
   const en = await lire();
   check('/professionnels/ : la page dit « 24 h/24 » en français et « 24/7 » en anglais, sans plage horaire',
     /24 h\/24/.test(fr) && /24\/7/.test(en) && !/personne ne (confirme|répond)|7 h ?– ?22|de 7 h à 22|7 am|10 pm|nobody (confirms|answers)/i.test(fr + ' ' + en),

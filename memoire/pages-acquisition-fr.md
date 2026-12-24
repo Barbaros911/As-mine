@@ -320,5 +320,9 @@ ces pages (demande du même jour), jamais répété dans le menu ; sous 360 px,
 « Réserver » quitte l'en-tête, la barre du bas le porte.
 
 Les cinq pages `/en/` ont suivi : même menu, en anglais, ses quatre transferts ;
-FR / EN y remplace « Français ». « For business » n'y est pas : `/professionnels/`
-s'ouvre en français sans choix de langue gardé. Pas de ☰ sur Professionnels.
+FR / EN y remplace « Français ».
+
+**Professionnels et les deux pages introuvables** ont le ☰ aussi (« certaines
+pages n'ont pas le menu »). Sur Professionnels, le bouton du menu est la démo,
+et FR / EN traduit sur place ; « For business » y mène avec `?lang=en`. Restent
+sans ☰, exprès : pages des hôtels, réception, démo, admin.
