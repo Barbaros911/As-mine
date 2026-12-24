@@ -97,3 +97,13 @@ et Salons & expositions (« Affaires » garde la sienne). Les vignettes
 `photos/service-*-480.webp` sont des recadrages ; les anciennes photos
 restent dans `photos/`. L'image de l'hôtel porte la marque d'une création
 ChatGPT (C2PA) ; **l'origine des trois autres reste à confirmer**.
+
+## 24 décembre 2026 — la carte « Gare » ouvre sa page
+
+Accord donné par le développeur qui a repris le site (« oui »). En français, la
+carte ouvre `/transfert-gare-paris`, dont le premier bouton ramène au
+formulaire ; en anglais, où la page n'existe pas, elle garde le formulaire
+(`data-page-fr`). Toujours ni emoji ni pack. **Origine des images** aéroport,
+gare et salons (`photos/service-*.webp`, #479) : générées par IA, dit le même
+jour ; ce ne sont ni de vrais chauffeurs ni de vrais lieux, ne jamais les
+présenter comme tels.

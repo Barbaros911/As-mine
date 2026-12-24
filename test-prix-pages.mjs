@@ -90,6 +90,19 @@ const PAGE_DISNEY = 'transfert-disneyland-paris.html';
     ordre.every(i => i > 0) && ordre.every((v, i) => i === 0 || v > ordre[i - 1]), ordre.join(','));
 }
 
+/* LA PAGE GARE (24 décembre 2026) : trois forfaits au départ d'une gare de
+   Paris, une clé par ligne, accueil compris. */
+{
+  const page = 'transfert-gare-paris.html', html = fs.readFileSync(page, 'utf8');
+  const lignes = [...html.matchAll(/<tr data-forfaits="([a-z]+)">([\s\S]*?)<\/tr>/g)];
+  check(`${page} : une ligne par forfait public`, lignes.length === FORFAITS.length && FORFAITS.every(f => lignes.some(l => l[1] === f.cle)), lignes.map(l => l[1]).join(','));
+  for (const [, cle, l] of lignes) for (const g of GAMMES) {
+    const t = ((l.match(new RegExp(`data-gamme="${g}" data-accueil>([^<]*)<`)) || [])[1] || '').replace(/&nbsp;/g, '\u00a0');
+    check(`${page} : ${cle} ${g} = config.js, accueil compris`, t.replace(/\s/g, ' ') === euros(attendu(cle, g, true)).replace(/\s/g, ' '), t);
+  }
+  check(`${page} : aucun commentaire HTML`, !/<!--/.test(html));
+}
+
 // ─── 1 bis. Le monitoring compare le repli à la grille du serveur ──────
 /* 15 décembre 2026 : le serveur portait CDG 80 € et Orly 70 € en berline,
    le repli (et donc les pages) 70 € et 55 €. La page CDG annonçait 80 €, le

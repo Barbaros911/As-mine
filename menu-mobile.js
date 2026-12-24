@@ -30,7 +30,8 @@
   /* L'anglais ne liste que les pages qui existent en anglais. */
   var PAGES = {
     fr:[["/transfert-cdg-paris","Roissy-CDG"],["/transfert-orly-paris","Orly"],["/transfert-beauvais-paris","Beauvais"],
-        ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"]],
+        ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"],
+        ["/transfert-gare-paris","Gares"]],
     en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"]]
   };

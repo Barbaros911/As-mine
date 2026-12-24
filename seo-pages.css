@@ -109,3 +109,41 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
   .barre .button { width: auto; min-height: 52px; padding: 8px 10px; font-size: 15px; box-shadow: none; }
   .barre .button.secondary { flex-direction: column; gap: 2px; font-size: 12px; background: rgba(255, 255, 255, .06); border-color: rgba(110, 229, 255, .55); }
 }
+
+/* LA PAGE COURTE (24 décembre 2026) : modèle de la page Gare. Le bouton dans
+   le premier écran, des lignes au lieu de cartes, les « + » de l'accueil. */
+.hero-gare { background: var(--navy-deep); }
+.hero-gare::before { content: ""; position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 1.42; max-width: 100%; background: linear-gradient(90deg, var(--navy-deep) 0, rgba(0, 31, 59, .55) 26%, rgba(0, 31, 59, .08) 60%), url('/photos/service-gare.webp') 60% 30%/cover; }
+.courte .hero .actions { margin-top: 24px; }
+.courte .content > .bloc:first-child { margin-top: 0; }
+.courte h2 { font-size: 24px; letter-spacing: -.3px; }
+.prix-gare .forfait { max-width: none; margin: 0; background: linear-gradient(120deg, var(--navy-deep), var(--navy)); }
+.gares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gares li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.gares strong { color: var(--navy); font-weight: 700; line-height: 1.25; }
+.gares span { flex: none; color: var(--muted); font-size: 14px; }
+.intro.apres { margin: 14px 0 0; }
+.frise { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; counter-reset: pas; }
+.frise li { counter-increment: pas; }
+.frise li::before { content: counter(pas); display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 10px; border: 1.5px solid #9fd0f3; border-radius: 50%; color: #0a4f91; background: #e8f2fd; font-weight: 800; }
+.frise strong { display: block; color: var(--navy); font-size: 17px; line-height: 1.3; }
+.frise span { display: block; margin-top: 3px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.courte .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; list-style: none; }
+.courte .faq summary::-webkit-details-marker { display: none; }
+.courte .faq summary::after { content: "+"; flex: none; color: #0e6fc7; font-size: 24px; font-weight: 400; line-height: 1; }
+.courte .faq details[open] summary::after { content: "–"; }
+@media (max-width: 760px) {
+  .hero-gare { padding: 200px 22px 34px; background: linear-gradient(180deg, rgba(0, 31, 59, .05) 0, rgba(0, 31, 59, .25) 130px, #001f3b 270px), url('/photos/service-gare.webp') 62% 0/auto 330px no-repeat #001f3b; }
+  .hero-gare::before { content: none; }
+  .hero-gare h1 { font-size: 34px; line-height: 1.08; letter-spacing: -1px; margin-bottom: 14px; }
+  .hero-gare .eyebrow { letter-spacing: 1.2px; }
+  .courte .content { padding: 40px 0 46px; }
+  .courte .bloc { margin-top: 38px; }
+  .prix-gare .forfait { padding: 14px 14px 12px; }
+  .gares { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .gares li { min-height: 46px; padding: 8px 16px; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+  .gares li:last-child { border-bottom: 0; }
+  .frise { grid-template-columns: 1fr; gap: 18px; }
+  .frise li { display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; }
+  .frise li::before { grid-row: span 2; margin: 0; }
+}

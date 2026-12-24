@@ -283,3 +283,14 @@ anglaise `/en/cdg-orly-transfer/` n'avait pas d'équivalent français.
 - Ajoutées aux listes de test-public-textes, -centrale, -horaires,
   -avis-google et test-nouveau-paiement, à verifier-production.mjs, à
   `construire.sh` (les deux listes) et au sitemap.
+
+## 24 décembre 2026 — la page Gare, et un modèle plus court
+
+`/transfert-gare-paris` (`fr-gare`), demandée par le développeur qui a repris
+le site : la catégorie Gare de l'accueil n'avait aucune page. Les trois
+forfaits Paris (CDG, Orly, Disneyland) y sont affichés au départ d'une gare,
+une clé `data-forfaits` par ligne, relus au serveur comme ailleurs. Les neuf
+gares sont celles de `GRANDES_GARES`. Les destinations des gares ne sont pas
+écrites : les sources se contredisent. Pas d'équivalent anglais, donc pas de
+hreflang. Classe `courte` : modèle des prochaines pages (moins de cinq écrans
+à 390 × 844, le bouton dans le premier).
