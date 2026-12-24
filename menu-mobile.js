@@ -52,20 +52,29 @@
   bouton.appendChild(el("span", "mm-traits"));
   /* LA LANGUE RESTE DANS L'EN-TÊTE, À GAUCHE DU ☰ (24/12/2026), jamais dans
      le menu. L'accueil a déjà son FR / EN ; une page de service mène à son
-     équivalente dans l'autre langue, sinon à l'accueil de cette langue. */
+     équivalente dans l'autre langue, sinon à l'accueil de cette langue ;
+     Professionnels se traduit sur place, par le bouton qu'elle a déjà. */
+  var bascule = document.querySelector(".tete .langue");
   if(!accueil){
     var langues = el("div", "mm-langues");
-    langues.setAttribute("role", "group"); langues.setAttribute("aria-label", MOTS[lg()].langue);
-    [["fr","Français","/"],["en","English","/en/"]].forEach(function(x){
-      var ici = x[0] === lg(), e = el(ici ? "span" : "a", "", x[0].toUpperCase());
-      if(ici) e.setAttribute("aria-current", "true");
-      else {
-        var autre = trouver('link[rel="alternate"][hreflang="' + x[0] + '"]');
-        e.href = autre ? new URL(autre.href).pathname : x[2];
-        e.lang = e.hreflang = x[0]; e.setAttribute("aria-label", x[1]);
-      }
-      langues.appendChild(e);
-    });
+    langues.setAttribute("role", "group");
+    var ecrireLangues = function(){
+      langues.textContent = "";
+      langues.setAttribute("aria-label", MOTS[lg()].langue);
+      [["fr","Français","/"],["en","English","/en/"]].forEach(function(x){
+        var ici = x[0] === lg(), e = el(ici ? "span" : "a", "", x[0].toUpperCase());
+        if(ici) e.setAttribute("aria-current", "true");
+        else {
+          var autre = trouver('link[rel="alternate"][hreflang="' + x[0] + '"]');
+          e.href = bascule ? location.pathname + "?lang=" + x[0] : autre ? new URL(autre.href).pathname : x[2];
+          e.lang = e.hreflang = x[0]; e.setAttribute("aria-label", x[1]);
+          if(bascule) e.addEventListener("click", function(v){ v.preventDefault(); bascule.click(); });
+        }
+        langues.appendChild(e);
+      });
+    };
+    ecrireLangues();
+    if(bascule) bascule.addEventListener("click", function(){ ecrireLangues(); nommer(); });
     hote.appendChild(langues);
   }
   hote.appendChild(bouton);
@@ -76,7 +85,7 @@
   function lien(classe, texte, href, action){
     var a = el("a", classe, texte);
     a.href = href;
-    if(!accueil && location.pathname.replace(/\.html$/, "") === href) a.setAttribute("aria-current", "page");
+    if(!accueil && location.pathname.replace(/\.html$/, "") === href.split("?")[0]) a.setAttribute("aria-current", "page");
     a.addEventListener("click", function(e){
       if(action) e.preventDefault();
       menu.close();
@@ -114,6 +123,9 @@
       ? lien("mm-reserver", M.reserver, "/", comme('.barre [data-ecran="ecran-accueil"]'))
       : lien("mm-reserver", M.reserver, cta ? cta.getAttribute("href") : "/"));
     if(cta) corps.lastChild.setAttribute("data-mesure", "reserver");
+    /* Professionnels : son bouton est la démo, la réservation passe en ligne. */
+    var demo = trouver(".tete .tete-demo");
+    if(demo) corps.replaceChild(lien("mm-reserver", demo.querySelector(".long").textContent, demo.getAttribute("href"), function(){ demo.click(); }), corps.lastChild);
 
     corps.appendChild(el("p", "mm-titre", M.transferts));
     var grille = el("div", "mm-pages");
@@ -122,14 +134,14 @@
 
     if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));
     if(l === "fr") corps.appendChild(lien("mm-lien", "Groupes et événements", "/transport-groupes-evenements-paris"));
-    /* Depuis une page anglaise, /professionnels/ s'ouvrirait en français. */
-    if(accueil || l === "fr") corps.appendChild(lien("mm-lien", M.pros, "/professionnels/"));
+    if(demo) corps.appendChild(lien("mm-lien", M.reserver, l === "en" ? "/?lang=en" : "/"));
+    corps.appendChild(lien("mm-lien", M.pros, l === "en" ? "/professionnels/?lang=en" : "/professionnels/"));
     corps.appendChild(accueil
       ? lien("mm-lien", M.questions, "#questions", comme('.entete-nav [data-defiler="questions"]'))
-      : lien("mm-lien", M.questions, trouver("#t-faq") ? "#t-faq" : "/#questions"));
+      : lien("mm-lien", M.questions, trouver("#t-faq") ? "#t-faq" : trouver("#questions") ? "#questions" : l === "en" ? "/en/#faq" : "/#questions"));
 
     var contact = el("div", "mm-contact");
-    var tel = trouver('a[href^="tel:"]'), mail = trouver('a[href^="mailto:"]'), wa = trouver('.barre a[href*="wa.me"]');
+    var tel = trouver('a[href^="tel:"]'), mail = trouver('a[href^="mailto:"]'), wa = trouver('.barre a[href*="wa.me"], .moyen[href*="wa.me"]');
     if(tel) contact.appendChild(lien("mm-moyen", M.appeler, tel.getAttribute("href")));
     if(accueil) contact.appendChild(lien("mm-moyen", "WhatsApp", "#", comme(".entete-nav [data-ouvre-wa]")));
     else if(wa){

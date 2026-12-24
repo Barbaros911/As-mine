@@ -43,6 +43,8 @@ check('le plan du site porte des pages de service', PAGES.length >= 2, PAGES.len
 const EN = [...(await readFile('sitemap.xml', 'utf8')).matchAll(/<loc>https:\/\/elatransfer\.com(\/en\/[a-z-]*\/?)<\/loc>/g)].map(m => m[1]);
 check('le plan du site porte des pages anglaises', EN.length >= 2, EN.length);
 const TOUTES = [...PAGES, ...EN];
+/* Professionnels et les pages introuvables : même menu, sans adresse de réservation à elles. */
+const AUTRES = ['/professionnels/', '/404', '/en/404'];
 for (const page of PAGES) {
   const nav = ((await readFile(await fichier(page), 'utf8')).match(/<nav class="links"[\s\S]*?<\/nav>/) || [''])[0];
   const absents = PAGES.filter(x => x !== page && !nav.includes(`href="${x}"`));
@@ -50,7 +52,7 @@ for (const page of PAGES) {
   check(`${page} : ne se lie pas à elle-même`, !nav.includes(`href="${page}"`));
 }
 
-for (const [nom, url] of [['accueil', '/'], ...TOUTES.map(x => [x, x])]) for (const [w, h] of [[390, 844], [320, 568]]) {
+for (const [nom, url] of [['accueil', '/'], ...[...TOUTES, ...AUTRES].map(x => [x, x])]) for (const [w, h] of [[390, 844], [320, 568]]) {
   const p = await ouvrir(url, w, h), t = `${nom} ${w}px`;
   await p.click('.mm-bouton'); await p.waitForTimeout(250);
   check(`${t} : le menu s'ouvre`, await ouvert(p));
@@ -106,30 +108,47 @@ for (const page of TOUTES) { const en = page.startsWith('/en/'); const p = await
 
 /* LA LANGUE EST À GAUCHE DU ☰, hors du menu : on mesure les rectangles et ce
    que reçoit le doigt, aux largeurs de téléphone courantes. */
-for (const url of ['/', ...TOUTES]) for (const w of [320, 360, 375, 390]) {
+for (const url of ['/', ...TOUTES, ...AUTRES]) for (const w of [320, 360, 375, 390]) {
   const p = await ouvrir(url, w);
   const m = await p.evaluate(() => {
     const r = e => e.getBoundingClientRect(), vu = e => e && r(e).width > 0;
     const lg = [...document.querySelectorAll('.langues, .mm-langues')].filter(vu);
-    const rang = [document.querySelector('.topbar .brand, .entete .logo, .tete-logo'), document.querySelector('.topbar .nav-cta, .tete .tete-cta'), lg[0], document.querySelector('.mm-bouton')].filter(vu).map(r);
+    const rang = [document.querySelector('.topbar .brand, .entete .logo, .tete-logo'), document.querySelector('.topbar .nav-cta, .tete .tete-cta, .tete .tete-demo'), lg[0], document.querySelector('.mm-bouton')].filter(vu).map(r);
     const en = lg[0] && (lg[0].querySelector('a') || lg[0].lastElementChild), c = en && r(en);
-    lg.push(...[...document.querySelectorAll('.tete-langue')].filter(vu));
+    lg.push(...[...document.querySelectorAll('.tete-langue, .tete .langue')].filter(vu));
     return { n: lg.length, bord: innerWidth - rang[rang.length - 1].right, ecarts: rang.slice(1).map((x, i) => Math.round(x.left - rang[i].right)),
       doigt: !!en && en.contains(document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)), vers: en && en.getAttribute('href'),
       deb: document.documentElement.scrollWidth - innerWidth };
   });
   check(`${url} ${w}px : FR / EN une fois, à gauche du ☰, sans rien toucher`, m.n === 1 && m.ecarts.every(e => e >= 4) && m.bord >= 8 && m.deb <= 0 && m.doigt, JSON.stringify(m));
-  if (w === 390 && m.vers) check(`${url} : l'autre langue mène à une page qui existe`, m.vers.startsWith('/en/') !== url.startsWith('/en/') && !!(await fichier(m.vers)), m.vers);
+  if (w === 390 && m.vers) check(`${url} : l'autre langue mène à une page qui existe`, (/lang=en/.test(m.vers) || m.vers.startsWith('/en/') !== url.startsWith('/en/')) && !!(await fichier(m.vers)), m.vers);
   if (w === 390) { await p.click('.mm-bouton'); check(`${url} : la langue n'est pas répétée dans le menu`, !(await p.locator('.mm a:text-is("English"), .mm a:text-is("Français")').count())); }
   await p.context().close();
 }
+
+/* PROFESSIONNELS se traduit sur place : l'en-tête et le menu suivent, la démo
+   reste à portée, et « For business » y arrive en anglais. */
+{ const p = await ouvrir('/professionnels/');
+  await p.click('.mm-langues a'); await p.waitForTimeout(200);
+  check('Professionnels : EN traduit sans quitter la page', new URL(p.url()).pathname === '/professionnels/' && await p.evaluate(() => document.documentElement.lang) === 'en');
+  check('Professionnels : EN devient la langue active', await p.innerText('.mm-langues [aria-current]') === 'EN');
+  await p.click('.mm-bouton');
+  check('Professionnels : le menu suit la langue', /Try the demo[\s\S]*Our transfers[\s\S]*Book a ride/.test(await p.innerText('.mm')));
+  check('Professionnels : le menu dit où l\'on est', (await p.getAttribute('.mm [aria-current="page"]', 'href')).startsWith('/professionnels/'));
+  await p.click('.mm-reserver'); await p.waitForTimeout(900);
+  const y = await p.evaluate(() => document.querySelector('#demo').getBoundingClientRect().top);
+  check('Professionnels : « Try the demo » descend à la démo', !(await ouvert(p)) && y > -20 && y < 400, y);
+  await p.context().close(); }
+{ const p = await ouvrir('/en/cdg-airport-transfer-paris/'); await p.click('.mm-bouton'); await p.click('.mm a:text-is("For business")'); await p.waitForTimeout(700);
+  check('page anglaise : « For business » s\'ouvre en anglais', new URL(p.url()).pathname === '/professionnels/' && await p.evaluate(() => document.documentElement.lang) === 'en');
+  await p.context().close(); }
 
 { const p = await ouvrir('/transfert-cdg-paris'); await p.click('.mm-bouton');
   const h = await p.getAttribute('.mm-reserver', 'href');
   check('CDG : Réserver garde l\'aéroport et l\'origine', /aeroport=cdg/.test(h) && /src=fr-cdg/.test(h), h);
   await p.context().close(); }
 
-for (const [n, u, w] of [['accueil ordinateur', '/', 1366], ...TOUTES.map(x => [x + ' ordinateur', x, 1366]),
+for (const [n, u, w] of [['accueil ordinateur', '/', 1366], ...[...TOUTES, ...AUTRES].map(x => [x + ' ordinateur', x, 1366]),
   ['hôtel', '/easyhotel-client/', 390], ['réception', '/easyhotel-reception/', 390], ['démo', '/demo/hotel/', 390], ['admin', '/ela-admin/', 390]]) {
   const p = await ouvrir(u, w); check(`${n} : pas de ☰`, !(await p.locator('.mm-bouton').isVisible())); await p.context().close(); }
 

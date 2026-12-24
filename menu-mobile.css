@@ -16,7 +16,7 @@
   .topbar,.tete{gap:8px}
   .topbar .mm-bouton,.tete .mm-bouton{display:block}.topbar .mm-langues,.tete .mm-langues{display:flex}
   /* Pages anglaises : « Français » cède la place au FR / EN, jamais les deux. */
-  .tete-nav{margin-left:auto}.tete:has(.mm-langues) .tete-langue{display:none}
+  .tete-nav{margin-left:auto}.tete:has(.mm-langues) :is(.tete-langue,.langue){display:none}
   .topbar .nav{margin-left:auto}.topbar .nav .nav-cta{padding:0 12px}
 }
 /* Sous 360 px il n'y a plus la place : la barre du bas porte déjà le bouton. */
