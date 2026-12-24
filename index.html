@@ -3540,8 +3540,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       </a>
       <!-- LES SALONS : Paris Expo Porte de Versailles, Paris Nord Villepinte,
            Le Bourget. Ce sont des adresses, donc la carte mène au
-           formulaire, comme les quatre autres. -->
-      <a class="service" href="#" data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
+           formulaire, comme les quatre autres ; en français, par sa page. -->
+      <a class="service" href="/transfert-salons-paris" data-page-fr data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
         <span class="service-corps">
         <span class="service-icone">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -3565,8 +3565,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
        chauffeur à l'heure, groupes et événements, accueil à l'aéroport ; pas
        la conciergerie, qui a donc quitté le bandeau.
        DEUX DEVIS, UNE OPTION. Les deux premières se négocient : elles ouvrent
-       « Nous joindre » (téléphone, WhatsApp, e-mail « devis »), comme la
-       mise à disposition l'a toujours fait. L'accueil est compris au départ
+       leur page en français, « Nous joindre » (téléphone, WhatsApp, e-mail
+       « devis ») en anglais. L'accueil est compris au départ
        d'un aéroport ou d'une grande gare (23 octobre 2026), et son prix est LU
        dans ACCUEIL_EUR : un second « 10 € » écrit à la main divergerait au
        premier changement.
@@ -3577,15 +3577,15 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
   <section class="section plus" id="plus">
     <h2 data-t="plus_titre">Au-delà du trajet</h2>
     <div class="plus-cartes">
-      <a class="plus-carte" href="#" data-ecran="ecran-contact" data-onglet="accueil">
+      <a class="plus-carte" href="/chauffeur-a-l-heure-paris" data-page-fr data-ecran="ecran-contact" data-onglet="accueil">
         <span class="plus-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9.1" stroke="currentColor" stroke-width="1.7"/>
           <path d="M12 6.6V12l3.6 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <b data-t="plus1">Chauffeur à l'heure</b>
-        <span class="plus-texte" data-t="plus1s">Rendez-vous, visites, Disneyland : votre chauffeur reste avec vous, à l'heure ou à la journée.</span>
+        <span class="plus-texte" data-t="plus1s">Rendez-vous, visites, Disneyland : votre chauffeur reste avec vous, à l'heure (3 h minimum) ou à la journée.</span>
         <span class="plus-action" data-t="plus_devis">Demander un devis</span>
       </a>
-      <a class="plus-carte" href="#" data-ecran="ecran-contact" data-onglet="accueil">
+      <a class="plus-carte" href="/transport-groupes-evenements-paris" data-page-fr data-ecran="ecran-contact" data-onglet="accueil">
         <span class="plus-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="9" cy="8.2" r="3.1" stroke="currentColor" stroke-width="1.7"/>
           <path d="M3.3 19.4c.5-3.3 2.8-5.2 5.7-5.2s5.2 1.9 5.7 5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -12708,8 +12708,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   });
   document.querySelectorAll("[data-ecran]").forEach(function(el){
     el.addEventListener("click", function(e){
-      /* La carte « Gare » ouvre sa page (24/12/2026). Elle n'existe qu'en
-         français : en anglais, la carte garde le formulaire. */
+      /* Une carte qui a sa page l'ouvre (24/12/2026). Ces pages n'existent
+         qu'en français : en anglais, la carte garde son écran. */
       if(el.hasAttribute("data-page-fr") && document.documentElement.lang === "fr") return;
       e.preventDefault();
       var cible = el.dataset.ecran;

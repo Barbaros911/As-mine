@@ -305,10 +305,10 @@ page dans `seo-pages.css`) :
   salons : il périmerait.
 - **`/chauffeur-a-l-heure-paris`** (`fr-heure`) et
   **`/transport-groupes-evenements-paris`** (`fr-groupes`) : **sur devis, aucun
-  montant** (CGV art. 1 et 4 ; `test-prix-pages` le vérifie), ni durée minimale
-  ni nombre de véhicules : le client ne les a pas donnés. « Demander un devis »
+  montant** (CGV art. 1 et 4 ; `test-prix-pages` le vérifie), 3 heures minimum
+  à l'heure (donné ensuite) ; pas de nombre de véhicules, non donné. « Demander un devis »
   ouvre WhatsApp avec un message à compléter ; téléphone et e-mail à côté.
-Les cartes de l'accueil ne changent pas : seule « Gare » ouvre sa page.
+Les cartes de l'accueil y mènent depuis (`memoire/services-accueil.md`).
 
 ## 24 décembre 2026 — le menu ☰ et les liens sur toutes les pages françaises
 
