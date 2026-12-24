@@ -1,0 +1,156 @@
+/* =====================================================================
+   MENU-MOBILE.JS — le menu ☰ du téléphone (24 décembre 2026)
+   ---------------------------------------------------------------------
+   Sur téléphone, le menu du haut disparaît et la barre du bas ne porte que
+   la réservation : Professionnels, les pages de transfert et les questions
+   n'étaient atteignables qu'en descendant tout en bas. Un ☰ avait été
+   retiré en septembre parce qu'il répétait la barre du bas ; celui-ci mène
+   à ce qu'elle ne porte pas.
+   UN SEUL FICHIER pour l'accueil et les pages de service. Le bouton est posé
+   par le script : sans script, aucun bouton mort. Numéro, e-mail et liens
+   de réservation sont LUS dans la page, jamais recopiés ici. « dialog »
+   garde le clavier dans le menu et le ferme avec Échap.
+   ===================================================================== */
+(function(){
+  "use strict";
+  var accueil = document.querySelector(".page > .entete");
+  var hote = accueil ? accueil.querySelector(".entete-actions") : document.querySelector(".topbar");
+  if(!hote || typeof HTMLDialogElement === "undefined") return;
+  /* Le site public seul : ni l'admin, ni la réception, ni un hôtel, ni la démo. */
+  if(accueil && document.documentElement.getAttribute("data-ela-space") !== "public") return;
+
+  var MOTS = {
+    fr:{ menu:"Menu", fermer:"Fermer le menu", reserver:"Réserver un trajet", transferts:"Nos transferts",
+         chauffeur:"Chauffeur privé à Paris", pros:"Professionnels", questions:"Questions fréquentes",
+         appeler:"Appeler", mail:"E-mail", langue:"Langue", legal:"Informations légales" },
+    en:{ menu:"Menu", fermer:"Close menu", reserver:"Book a ride", transferts:"Our transfers",
+         pros:"For business", questions:"FAQ",
+         appeler:"Call", mail:"Email", langue:"Language", legal:"Legal information" }
+  };
+  /* L'anglais ne liste que les pages qui existent en anglais. */
+  var PAGES = {
+    fr:[["/transfert-cdg-paris","Roissy-CDG"],["/transfert-orly-paris","Orly"],["/transfert-beauvais-paris","Beauvais"],
+        ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"]],
+    en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],
+        ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"]]
+  };
+  function lg(){ return document.documentElement.lang === "en" ? "en" : "fr"; }
+  function trouver(s){ return document.querySelector(s); }
+  function el(balise, classe, texte){
+    var e = document.createElement(balise);
+    if(classe) e.className = classe;
+    if(texte) e.textContent = texte;
+    return e;
+  }
+
+  var bouton = el("button", "mm-bouton");
+  bouton.type = "button";
+  bouton.setAttribute("aria-haspopup", "dialog");
+  bouton.setAttribute("aria-expanded", "false");
+  bouton.appendChild(el("span", "mm-traits"));
+  hote.appendChild(bouton);
+
+  var menu = el("dialog", "mm");
+  document.body.appendChild(menu);
+
+  function lien(classe, texte, href, action){
+    var a = el("a", classe, texte);
+    a.href = href;
+    a.addEventListener("click", function(e){
+      if(action) e.preventDefault();
+      menu.close();
+      if(action) action();
+    });
+    return a;
+  }
+  /* Une entrée de l'accueil passe par le bouton que la page a DÉJÀ : le même
+     écran, le même message, une seule règle. */
+  function comme(sel){
+    var cible = trouver(sel);
+    return cible ? function(){ cible.click(); } : null;
+  }
+
+  function dessiner(){
+    var l = lg(), M = MOTS[l];
+    menu.textContent = "";
+    menu.setAttribute("aria-label", M.menu);
+
+    var tete = el("div", "mm-tete");
+    var logo = el("img");
+    logo.src = "/brand-logo-negatif.webp"; logo.alt = "Elatransfer"; logo.width = 82; logo.height = 36;
+    var fermer = el("button", "mm-fermer");
+    fermer.type = "button";
+    fermer.setAttribute("aria-label", M.fermer);
+    fermer.addEventListener("click", function(){ menu.close(); });
+    tete.appendChild(logo); tete.appendChild(fermer);
+    menu.appendChild(tete);
+
+    var corps = el("nav", "mm-corps");
+    corps.setAttribute("aria-label", M.menu);
+
+    var cta = trouver(".topbar .nav-cta");
+    corps.appendChild(accueil
+      ? lien("mm-reserver", M.reserver, "/", comme('.barre [data-ecran="ecran-accueil"]'))
+      : lien("mm-reserver", M.reserver, cta ? cta.getAttribute("href") : "/"));
+    if(cta) corps.lastChild.setAttribute("data-mesure", "reserver");
+
+    corps.appendChild(el("p", "mm-titre", M.transferts));
+    var grille = el("div", "mm-pages");
+    PAGES[l].forEach(function(p){
+      var a = lien("mm-page", p[1], p[0]);
+      if(location.pathname.replace(/\.html$/, "") === p[0]) a.setAttribute("aria-current", "page");
+      grille.appendChild(a);
+    });
+    corps.appendChild(grille);
+
+    if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));
+    corps.appendChild(lien("mm-lien", M.pros, "/professionnels/"));
+    corps.appendChild(accueil
+      ? lien("mm-lien", M.questions, "#questions", comme('.entete-nav [data-defiler="questions"]'))
+      : lien("mm-lien", M.questions, trouver("#t-faq") ? "#t-faq" : "/#questions"));
+
+    var contact = el("div", "mm-contact");
+    var tel = trouver('a[href^="tel:"]'), mail = trouver('a[href^="mailto:"]'), wa = trouver('.barre a[href*="wa.me"]');
+    if(tel) contact.appendChild(lien("mm-moyen", M.appeler, tel.getAttribute("href")));
+    if(accueil) contact.appendChild(lien("mm-moyen", "WhatsApp", "#", comme(".entete-nav [data-ouvre-wa]")));
+    else if(wa){
+      contact.appendChild(lien("mm-moyen", "WhatsApp", wa.href));
+      contact.lastChild.target = "_blank"; contact.lastChild.rel = "noopener";
+    }
+    if(mail) contact.appendChild(lien("mm-moyen", M.mail, mail.getAttribute("href")));
+    corps.appendChild(contact);
+
+    var bas = el("div", "mm-bas"), langues = el("div", "mm-langues");
+    langues.setAttribute("role", "group"); langues.setAttribute("aria-label", M.langue);
+    [["fr","Français"],["en","English"]].forEach(function(x){
+      var autre = trouver('link[rel="alternate"][hreflang="' + x[0] + '"]');
+      var a = accueil
+        ? lien("", x[1], x[0] === "en" ? "/en/" : "/", comme('.langues [data-langue="' + x[0] + '"]'))
+        : lien("", x[1], autre ? new URL(autre.href).pathname : (x[0] === "en" ? "/en/" : "/"));
+      a.lang = x[0];
+      if(x[0] === l) a.setAttribute("aria-current", "true");
+      langues.appendChild(a);
+    });
+    bas.appendChild(langues);
+    bas.appendChild(accueil
+      ? lien("mm-legal", M.legal, "/?doc=mentions", comme('.pied-lien[data-ecran="ecran-contact"]'))
+      : lien("mm-legal", M.legal, "/?doc=mentions"));
+    corps.appendChild(bas);
+    menu.appendChild(corps);
+  }
+
+  function nommer(){ bouton.setAttribute("aria-label", MOTS[lg()].menu); }
+  nommer();
+  bouton.addEventListener("click", function(){
+    nommer(); dessiner();
+    menu.showModal();
+    bouton.setAttribute("aria-expanded", "true");
+    document.documentElement.classList.add("mm-ouvert");
+  });
+  menu.addEventListener("close", function(){
+    bouton.setAttribute("aria-expanded", "false");
+    document.documentElement.classList.remove("mm-ouvert");
+  });
+  /* Le téléphone tourné ou la fenêtre élargie : le menu d'ordinateur est là. */
+  window.matchMedia("(min-width:900px)").addEventListener("change", function(e){ if(e.matches && menu.open) menu.close(); });
+})();

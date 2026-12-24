@@ -553,6 +553,28 @@ body.reception #blocPaiement{display:none;}
    blanche déplace le regard vers la couleur au lieu du prix. */
 .veh-carte.choisi{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);}
 .veh-corps{flex:1 1 auto;min-width:0;}
+.veh-photo{flex:0 0 auto;width:96px;height:64px;border-radius:10px;overflow:hidden;
+  background:#fff;}
+.veh-photo img{display:block;width:100%;height:100%;object-fit:contain;}
+.veh-arrivee{white-space:nowrap;}
+.veh-photo-note{margin:2px 2px 0;font-size:11px;color:var(--gris);text-align:right;}
+/* ═══ LA CARTE AVEC PHOTO, SUR TÉLÉPHONE (19 décembre 2026) ═══ Photo,
+   texte et prix côte à côte ne laissaient que 132 px au texte : « Jusqu'à 4
+   passagers · arrivée … » et le surclassement tenaient sur quatre lignes.
+   La photo rétrécit et le prix monte sur la ligne du nom ; le détail prend
+   toute la largeur restante. Seulement les cartes AVEC photo (site public) :
+   les pages des hôtels gardent leur mise en page. */
+@media (max-width:560px){
+  .veh-carte.avec-photo{display:grid;grid-template-columns:80px minmax(0,1fr) auto;
+    grid-template-areas:"photo nom prix" "photo detail detail" "photo plus plus";
+    column-gap:12px;row-gap:2px;align-items:center;}
+  .veh-carte.avec-photo .veh-corps{display:contents;}
+  .veh-carte.avec-photo .veh-photo{grid-area:photo;width:80px;height:54px;align-self:center;}
+  .veh-carte.avec-photo .veh-nom{grid-area:nom;}
+  .veh-carte.avec-photo .veh-detail{grid-area:detail;margin-top:0;}
+  .veh-carte.avec-photo .veh-plus{grid-area:plus;}
+  .veh-carte.avec-photo .veh-prix{grid-area:prix;padding-left:0;}
+}
 .veh-nom{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.012em;}
 .veh-detail{display:block;font-size:11.5px;color:var(--gris);margin-top:3px;
   line-height:1.3;}
@@ -589,15 +611,30 @@ body.reception #blocPaiement{display:none;}
       est monté d'autant.
    La hauteur passe de 190 à 220 px : à 190, un Roissy → Paris tenait dans
    une bande où plus rien n'était lisible. */
+/* ═══ LA CARTE SOMBRE (18 décembre 2026, à la demande du développeur qui a
+   repris le site) ═══ Les MÊMES tuiles OpenStreetMap, assombries par un
+   filtre : ni nouveau fournisseur, ni compte, ni licence de plus, et la
+   carte n'empêche toujours jamais de réserver. invert + hue-rotate(180°)
+   rend un plan nuit qui garde ses teintes (l'eau reste bleue, les bois
+   verts) ; la désaturation laisse la couleur au tracé. Le fond du cadre est
+   bleu nuit, sinon il clignote en clair avant l'arrivée des tuiles. */
 .carte-trajet{height:220px;margin:14px 20px 0;border-radius:16px;overflow:hidden;
-  background:var(--filet);border:1px solid var(--filet);}
-.carte-trajet .leaflet-tile-pane{filter:saturate(.8) contrast(1.06);}
+  background:var(--noir);border:1px solid var(--noir);}
+.carte-trajet .leaflet-container,.carte-trajet.leaflet-container{background:var(--noir);}
+.carte-trajet .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.45);}
+/* LE TRACÉ BRILLE : une ombre cyan (la couleur de la marque) posée sur le
+   calque SVG entier — un filtre sur l'élément <svg> lui-même fonctionne
+   partout, sur un <path> seul il n'est pas garanti. */
+.carte-trajet .leaflet-overlay-pane svg{filter:drop-shadow(0 0 3px rgba(18,196,238,.95)) drop-shadow(0 0 9px rgba(18,196,238,.6));}
 /* Leaflet pose ses propres polices et couleurs de lien dans l'attribution ;
    on la rend discrète sans la retirer — les données OpenStreetMap sont sous
    licence ODbL, et la citation des contributeurs est une obligation, pas un
    ornement. */
-.carte-trajet .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.82);}
-.carte-trajet .leaflet-control-attribution a{color:var(--gris);}
+/* « .leaflet-container » en plus : la feuille de Leaflet arrive APRÈS la
+   nôtre avec la même force, et son fond blanc gagnait — texte clair sur
+   blanc, la mention obligatoire devenait illisible. */
+.carte-trajet.leaflet-container .leaflet-control-attribution{font-size:9px;background:rgba(22,35,43,.78);color:#C9D4DE;}
+.carte-trajet.leaflet-container .leaflet-control-attribution a{color:#C9D4DE;}
 
 /* ═══ LE BOUTON COLLANT EST L'EXCEPTION, PLUS LE DÉFAUT ═══
    Septembre 2026, sur une capture de Barbaros : « c'est pas fonctionnel du
@@ -629,6 +666,13 @@ body.reception #blocPaiement{display:none;}
    invite à confirmer sans avoir lu ce qu'on demande d'accepter. */
 #ecran-vehicules .veh-action{position:sticky;
   bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:4px;}
+/* LE BOUTON COLLANT A UN FOND (19 décembre 2026) : transparent, il laissait
+   passer dessous la ligne « Réservez maintenant… », coupée à mi-hauteur
+   juste au-dessus du bouton. Un fondu vers le fond de la page : ce qui
+   défile disparaît proprement sous le bouton. Site public seulement — le
+   fond de la page y est blanc (façade) ; les hôtels ont leur propre fond. */
+body:not(.hotel) #ecran-vehicules .veh-action{
+  background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 18px);padding-top:22px;}
 .bouton:disabled{background:var(--filet);color:var(--gris);cursor:default;}
 
 /* ---------- L'ESPACE EXPLOITANT ---------- */
@@ -895,6 +939,10 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .pied-contact{display:flex;flex-direction:column;align-items:center;}
 .pied-horaires{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--gris);text-align:center;}
 @media (min-width:900px){.pied-horaires{text-align:left;max-width:210px;}}
+/* Au-delà de 1100 px, la place ne manque pas : « Réservation et assistance
+   humaine 24 h/24 » tient sur UNE ligne au lieu de se casser sous le numéro
+   (19 décembre 2026). Entre 900 et 1100 px, la limite reste. */
+@media (min-width:1100px){.pied-horaires{max-width:none;white-space:nowrap;}}
 @media (min-width:900px){.pied-contact{align-items:flex-start;}}
 .pied-tel{display:inline-flex;align-items:center;gap:8px;min-height:44px;
   color:var(--accent-encre);font-size:14px;font-weight:700;text-decoration:none;}
@@ -2715,12 +2763,10 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         <button type="button" data-langue="fr" aria-pressed="true">FR</button>
         <button type="button" data-langue="en" aria-pressed="false">EN</button>
       </div>
-      <!-- LE MENU ☰ A ÉTÉ RETIRÉ. Il n'avait aucun gestionnaire, et lui en
-           donner un n'aurait servi à rien : il aurait rouvert Accueil, Mes
-           courses et Contact, c'est-à-dire exactement la barre du bas, à
-           deux gestes au lieu d'un. Un site de quatre écrans n'a pas besoin
-           de deux navigations. À remettre le jour où il y aura vraiment
-           quelque chose que la barre ne porte pas. -->
+      <!-- LE MENU ☰ DU TÉLÉPHONE est posé ici par menu-mobile.js (24/12/2026).
+           Retiré en septembre parce qu'il répétait la barre du bas, il
+           revient pour ce qu'elle ne porte pas : pages de transfert,
+           Professionnels, questions, langue, informations légales. -->
     </div>
   </header>
 
@@ -3646,6 +3692,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <a href="/transfert-cdg-paris" data-t="pied_cdg">Transfert Roissy-CDG</a>
       <a href="/transfert-orly-paris" data-t="pied_orly">Transfert Orly</a>
       <a href="/transfert-disneyland-paris" data-t="pied_disney">Disneyland Paris</a>
+      <a href="/transfert-cdg-orly" data-t="pied_cdg_orly">Transfert CDG ↔ Orly</a>
+      <a href="/transfert-beauvais-paris" data-t="pied_beauvais">Transfert Beauvais</a>
       <a href="/chauffeur-prive-paris" data-t="pied_chauffeur">Chauffeur privé à Paris</a>
       <!-- L'ANGLAIS A SON ADRESSE (14 octobre 2026, SEO international) : un
            seul lien, vers « /en/ », qui relie à son tour chaque page
@@ -9513,10 +9561,11 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       if(carteTrajet.__couche) carteTrajet.removeLayer(carteTrajet.__couche);
       var groupe = L.layerGroup().addTo(carteTrajet);
       carteTrajet.__couche = groupe;
-      /* DEUX TRAITS SUPERPOSÉS : un large et clair dessous, l'accent dessus.
-         Un trait unique se perd sur les zones sombres du fond de plan. */
-      L.polyline(trace, { color:"#FFFFFF", weight:7, opacity:.9 }).addTo(groupe);
-      L.polyline(trace, { color:"#0E6FC7", weight:4, opacity:1 }).addTo(groupe);
+      /* DEUX TRAITS SUPERPOSÉS, sur la carte sombre : un halo cyan large et
+         transparent dessous, un cœur clair dessus. L'éclat vient du filtre
+         posé sur le calque (voir .carte-trajet .leaflet-overlay-pane). */
+      L.polyline(trace, { color:"#12C4EE", weight:10, opacity:.35, lineCap:"round", lineJoin:"round" }).addTo(groupe);
+      L.polyline(trace, { color:"#E6FAFF", weight:3.5, opacity:1, lineCap:"round", lineJoin:"round" }).addTo(groupe);
       var pastille = function(couleur){
         return L.divIcon({ className:"",
           html:'<span style="display:block;width:13px;height:13px;border-radius:50%;'
@@ -9524,8 +9573,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
              + 'box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>',
           iconSize:[13,13], iconAnchor:[6.5,6.5] });
       };
-      L.marker([a.lat, a.lon], { icon:pastille("#151C22"), interactive:false }).addTo(groupe);
-      L.marker([b.lat, b.lon], { icon:pastille("#0E6FC7"), interactive:false }).addTo(groupe);
+      /* Sur fond sombre, le départ noir disparaissait : il passe en bleu nuit
+         cerclé de blanc, l'arrivée prend le cyan du tracé. */
+      L.marker([a.lat, a.lon], { icon:pastille("#16232B"), interactive:false }).addTo(groupe);
+      L.marker([b.lat, b.lon], { icon:pastille("#12C4EE"), interactive:false }).addTo(groupe);
       carteTrajet.fitBounds(L.latLngBounds(trace), { padding:[22,22] });
       /* La carte est dessinée pendant que son cadre vient d'apparaître :
          Leaflet a mesuré une hauteur qui pouvait encore valoir zéro, et la
@@ -9554,6 +9605,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       la.textContent = acc ? T(cle) : ""; la.hidden = !acc;
     }
   }
+  /* Chemins écrits EN ENTIER : test-routage vérifie que chaque fichier
+     nommé par la page existe dans le site construit. */
+  var PHOTOS_GAMMES = { berline:"photos/vehicule-berline.webp", van:"photos/vehicule-van.webp" };
   function dessinerGammes(){
     var liste = document.getElementById("listeVehicules");
     var pax = Math.max(1, parseInt(champPax.value, 10) || 1);
@@ -9594,11 +9648,27 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       b.dataset.cle = g.cle;
       var heureArrivee = (isNaN(arrBas.getTime()) || !(course.km > 0)) ? "" :
         ("\u00a0· " + T("arrivee_h") + " " + hhmmLoc(arrBas) + "–" + hhmmLoc(arrHaut));
+      /* LA PHOTO DE LA GAMME (18 décembre 2026, demandée par le développeur
+         qui a repris le site ; photos fournies par lui). Site public
+         seulement : les pages des hôtels et le comptoir ont leur propre mise
+         en page de cette carte. « Plusieurs véhicules » montre le van. La
+         photo n'engage rien : une ligne sous la liste le dit (jamais une
+         marque promise). */
       b.innerHTML = '<span class="veh-corps">'
         +   '<span class="veh-nom"></span>'
         +   '<span class="veh-detail"></span>'
         + '</span>'
         + '<span class="veh-prix"></span>';
+      var photoVeh = modeHotel() ? null : PHOTOS_GAMMES[g.cle];
+      if(photoVeh){
+        var cadre = document.createElement("span"); cadre.className = "veh-photo";
+        var img = document.createElement("img");
+        img.alt = ""; img.width = 96; img.height = 64; img.decoding = "async";
+        img.src = photoVeh;
+        cadre.appendChild(img);
+        b.insertBefore(cadre, b.firstChild);
+        b.classList.add("avec-photo");
+      }
       b.querySelector(".veh-nom").textContent = g.nom;
       /* LA DURÉE A QUITTÉ LA CARTE, et ce n'est pas une perte : elle est
          IDENTIQUE sur les quatre lignes — c'est la même route — et elle est
@@ -9609,7 +9679,17 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
          elle qu'il compare à l'heure d'enregistrement de son vol. */
       b.querySelector(".veh-detail").textContent = g.multi
         ? T("multi_detail").replace("{{n}}", pax)
-        : T("jusqua") + " " + g.places + " " + T("passagers_bas") + heureArrivee;
+        : T("jusqua") + " " + g.places + " " + T("passagers_bas");
+      /* L'heure d'arrivée reste d'un seul tenant : coupée après le tiret
+         (« 10:33– » / « 10:38 »), on ne lit plus une fourchette. Même texte,
+         seulement interdit de coupure. */
+      if(!g.multi && heureArrivee){
+        var sep = heureArrivee.match(/^\u00a0· /) ? "\u00a0· " : "";
+        var arr = document.createElement("span");
+        arr.className = "veh-arrivee"; arr.textContent = heureArrivee.slice(sep.length);
+        b.querySelector(".veh-detail").appendChild(document.createTextNode(sep));
+        b.querySelector(".veh-detail").appendChild(arr);
+      }
       /* LE SURCLASSEMENT, SOUS LA BERLINE SEULEMENT (23 octobre 2026, à sa
          demande, « oui ça arrive ») : selon le chauffeur affecté, le
          véhicule peut être d'une catégorie supérieure, au même prix. Jamais
@@ -9632,6 +9712,16 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       });
       liste.appendChild(b);
     });
+    /* Pendant une mise à jour, la page peut être neuve et textes.js encore
+       l'ancien (servi par le cache du service worker) : T() rendrait alors
+       la clé brute. Sans texte, pas de ligne. */
+    var texteNote = T("photo_non_contractuelle");
+    if(!modeHotel() && liste.querySelector(".veh-photo") && texteNote !== "photo_non_contractuelle"){
+      var note = document.createElement("p");
+      note.className = "veh-photo-note"; note.setAttribute("data-t", "photo_non_contractuelle");
+      note.textContent = texteNote;
+      liste.appendChild(note);
+    }
   }
   /* Le bouton se NOMME — « Continuer · Ela One » — parce qu'on ne confirme
      pas dans le vide. */
@@ -11028,7 +11118,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "fr-cdg":        "Page Transfert CDG",
     "fr-orly":       "Page Transfert Orly",
     "fr-chauffeur":  "Page Chauffeur privé",
-    "fr-disneyland": "Page Transfert Disneyland"
+    "fr-disneyland": "Page Transfert Disneyland",
+    "fr-cdg-orly":   "Page Transfert CDG ↔ Orly",
+    "fr-beauvais":   "Page Transfert Beauvais"
   };
   var origineVisite = "", viaVisite = "", aeroportVisite = "";
   /* Ce qui accompagne un geste du moteur, lu sur la page et jamais gardé —
@@ -20710,13 +20802,16 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       var reste = params.toString();
       try{ history.replaceState(history.state, "", location.pathname + (reste ? "?" + reste : "") + location.hash); }catch(e){}
     }
-    if(["cdg", "orly"].indexOf(code) === -1 || ["depart", "arrivee"].indexOf(sens) === -1){
+    /* Beauvais (20 décembre 2026, page /transfert-beauvais-paris) : un seul
+       terminal, mais le client choisit toujours le lieu lui-même dans la liste. */
+    var CODES_AEROPORT = { cdg:"CDG", orly:"Orly", beauvais:"Beauvais" };
+    if(!Object.prototype.hasOwnProperty.call(CODES_AEROPORT, code) || ["depart", "arrivee"].indexOf(sens) === -1){
       nettoyer();
       return false;
     }
 
     var champ = sens === "depart" ? champDepart : champArrivee;
-    champ.value = code === "cdg" ? "CDG" : "Orly";
+    champ.value = CODES_AEROPORT[code];
     if(Object.prototype.hasOwnProperty.call(VERS_CONNUS, vers) && vers !== code){
       var autre = sens === "depart" ? champArrivee : champDepart;
       var prise = sens === "depart" ? priseArrivee : priseDepart;

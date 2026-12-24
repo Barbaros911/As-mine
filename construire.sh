@@ -4,7 +4,7 @@ rm -rf site
 mkdir -p site
 cp index.html admin.html admin-v2.html admin-v2-actions.js admin-v2-push.js admin-v2-finance.js admin-v2-registre.js admin-v2-factures.js admin-v2-gestes.js admin-v2-affiche.js admin-v2-responsive.css admin-v2-maquette.js textes.js config.js hotels.js telephone.js bon-client.js intake-demande.js qr-affiche.js itineraire-partage.js prix.js lieux.js admin-sante.js pilotage.js pilotage-ecran.js pilotage.css prospects.js prospects.css trafic.js trafic.css mesure.js manifest.webmanifest sw.js \
    icon.svg icon-maskable.svg icon-32.png icon-180.png icon-512.png icone-ela-32.png icone-ela-180.png icone-ela-512.png favicon.ico brand-logo.svg brand-logo.webp brand-logo-negatif.webp brand-logo-white.png robots.txt sitemap.xml \
-   seo-pages.css landing.css application-facade.css hotel-engine-polish.css hotel-engine-polish.js chauffeur-prive-paris.html transfert-cdg-paris.html transfert-orly-paris.html transfert-disneyland-paris.html 404.html site/
+   menu-mobile.js menu-mobile.css seo-pages.css landing.css application-facade.css hotel-engine-polish.css hotel-engine-polish.js chauffeur-prive-paris.html transfert-cdg-paris.html transfert-orly-paris.html transfert-disneyland-paris.html transfert-cdg-orly.html transfert-beauvais-paris.html 404.html site/
 # LES DEUX ADRESSES QUE NAVIGATEURS ET MOTEURS DEMANDENT D'OFFICE (15/10/2026).
 # Safari cherche /apple-touch-icon.png, Google et les navigateurs /favicon.ico,
 # même sur une page qui déclare son icône. Absentes, elles tombaient sur la
@@ -66,7 +66,7 @@ cp _redirects site/
 [ -d photos ] && cp -r photos site/photos || true
 touch site/.nojekyll
 if [ -d sites ]; then
-  reserves="index.html application.html admin.html admin-v2.html admin-v2-actions.js admin-v2-push.js admin-v2-finance.js admin-v2-registre.js admin-v2-factures.js admin-v2-gestes.js admin-v2-affiche.js admin-v2-responsive.css admin-v2-maquette.js textes.js config.js hotels.js telephone.js bon-client.js intake-demande.js qr-affiche.js itineraire-partage.js prix.js lieux.js admin-sante.js pilotage.js pilotage-ecran.js pilotage.css prospects.js prospects.css trafic.js trafic.css styles.css seo-pages.css landing.css mesure.js application-facade.css hotel-engine-polish.css hotel-engine-polish.js photos CNAME manifest.webmanifest sw.js icon.svg icon-maskable.svg icon-180.png icon-512.png icone-ela-32.png icone-ela-180.png icone-ela-512.png favicon.ico apple-touch-icon.png brand-logo.svg brand-logo.webp brand-logo-negatif.webp brand-logo-white.png robots.txt sitemap.xml chauffeur-prive-paris.html transfert-cdg-paris.html transfert-orly-paris.html transfert-disneyland-paris.html 404.html _redirects demos _headers carte icones exploitant reception professionnels demo en"
+  reserves="index.html application.html admin.html admin-v2.html admin-v2-actions.js admin-v2-push.js admin-v2-finance.js admin-v2-registre.js admin-v2-factures.js admin-v2-gestes.js admin-v2-affiche.js admin-v2-responsive.css admin-v2-maquette.js textes.js config.js hotels.js telephone.js bon-client.js intake-demande.js qr-affiche.js itineraire-partage.js prix.js lieux.js admin-sante.js pilotage.js pilotage-ecran.js pilotage.css prospects.js prospects.css trafic.js trafic.css styles.css menu-mobile.js menu-mobile.css seo-pages.css landing.css mesure.js application-facade.css hotel-engine-polish.css hotel-engine-polish.js photos CNAME manifest.webmanifest sw.js icon.svg icon-maskable.svg icon-180.png icon-512.png icone-ela-32.png icone-ela-180.png icone-ela-512.png favicon.ico apple-touch-icon.png brand-logo.svg brand-logo.webp brand-logo-negatif.webp brand-logo-white.png robots.txt sitemap.xml chauffeur-prive-paris.html transfert-cdg-paris.html transfert-orly-paris.html transfert-disneyland-paris.html transfert-cdg-orly.html transfert-beauvais-paris.html 404.html _redirects demos _headers carte icones exploitant reception professionnels demo en"
   for dossier in sites/*/; do
     [ -d "$dossier" ] || continue
     nom=$(basename "$dossier")
@@ -83,6 +83,11 @@ node .github/scripts/construire-espaces-hotel.mjs site/index.html site
 # vérifiée tout en bas, APRÈS le retrait des commentaires.
 node .github/scripts/construire-demo.mjs site
 node .github/scripts/galerie.mjs
+# LE MENU ☰ DU TÉLÉPHONE (24 décembre 2026) : posé sur l'accueil public SEUL,
+# après la fabrication de l'admin, des hôtels et de la démo, qui partent de
+# cette page et ne doivent pas le porter.
+sed -i '0,/<\/head>/s||<link rel="stylesheet" href="/menu-mobile.css"><script src="/menu-mobile.js" defer></script></head>|' site/index.html
+grep -q 'menu-mobile.js' site/index.html || { echo "ERREUR : le menu mobile n'est pas posé sur l'accueil." >&2; exit 1; }
 # LA NOTE GOOGLE (18 octobre 2026) : une seule source, avis-google.json,
 # qui n'est pas publié. Posée ici sur toutes les pages déjà assemblées, avant
 # le retrait des commentaires ; éteinte, sans jamais bloquer la publication,
@@ -128,7 +133,7 @@ node .github/scripts/masquer-commentaires.mjs \
   site/demo/hotel/index.html site/demo/hotel/reception/index.html \
   site/demo/demo-simulateur.js site/demo/bon-client.js site/demo/demo.css site/demo/hotels.js \
   site/mesure.js site/en/index.html site/en/*/index.html site/404.html site/en/404.html \
-  site/prix-forfaits.js \
+  site/prix-forfaits.js site/menu-mobile.js \
   site/*.css site/robots.txt
 
 # LA DÉMO NE DOIT RIEN POUVOIR TOUCHER EN PRODUCTION : la construction

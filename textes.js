@@ -204,6 +204,7 @@
     accueil_gare:"Accueil compris : votre chauffeur vous attend à l'arrivée de votre train, pancarte à votre nom.",
     forfait_public:"Forfait Paris ↔ {{d}} : le même prix partout dans Paris.",
     surclassement:"Surclassement possible, au même prix",
+    photo_non_contractuelle:"Photos non contractuelles",
     /* LES NOTIFICATIONS. « notif_ios » n'est pas un message d'erreur : c'est
        la marche à suivre. Sur iPhone, le navigateur ne sait recevoir une
        notification que si le site est posé sur l'écran d'accueil — le dire
@@ -264,7 +265,7 @@
     trajets_vide:"Aucun trajet effectué pour l'instant.",
     etat_faite:"Terminé", etat_refusee:"Non prise", etat_annulee:"Annulée",
     pied_legal:"Nous joindre et informations légales",
-    pied_pages:"Nos transferts", pied_cdg:"Transfert Roissy-CDG", pied_orly:"Transfert Orly", pied_disney:"Disneyland Paris", pied_chauffeur:"Chauffeur privé à Paris",
+    pied_pages:"Nos transferts", pied_cdg:"Transfert Roissy-CDG", pied_orly:"Transfert Orly", pied_disney:"Disneyland Paris", pied_cdg_orly:"Transfert CDG ↔ Orly", pied_beauvais:"Transfert Beauvais", pied_chauffeur:"Chauffeur privé à Paris",
     courses_vide:"Aucune réservation en cours.",
     courses_vide_cta:"Réserver un trajet",
     contact_titre:"Nous joindre",
@@ -446,6 +447,7 @@
     accueil_gare:"Meet-and-greet included: your chauffeur waits as your train arrives, with a sign bearing your name.",
     forfait_public:"Paris ↔ {{d}} fixed fare: the same price anywhere in Paris.",
     surclassement:"Upgrade possible, at no extra cost",
+    photo_non_contractuelle:"Photos for illustration only",
     notif_titre:"Get notified",
     notif_wa:"You will receive the confirmation on WhatsApp at",
     notif_canal_telegram:"You will receive the confirmation on Telegram at",
@@ -499,7 +501,7 @@
     trajets_vide:"No completed ride yet.",
     etat_faite:"Completed", etat_refusee:"Not taken", etat_annulee:"Cancelled",
     pied_legal:"Contact us and legal information",
-    pied_pages:"Our transfers", pied_cdg:"Roissy-CDG transfer", pied_orly:"Orly transfer", pied_disney:"Disneyland Paris", pied_chauffeur:"Private driver in Paris",
+    pied_pages:"Our transfers", pied_cdg:"Roissy-CDG transfer", pied_orly:"Orly transfer", pied_disney:"Disneyland Paris", pied_cdg_orly:"CDG ↔ Orly transfer", pied_beauvais:"Beauvais transfer", pied_chauffeur:"Private driver in Paris",
     courses_vide:"No booking in progress.",
     courses_vide_cta:"Book a ride",
     contact_titre:"Contact us",

@@ -255,3 +255,31 @@ le paiement à bord est souhaité mais pas décidé dans les CGV ; elle renvoie
 aux conditions générales. Pas de lien depuis le pied de l'accueil : un
 cinquième lien casse la ligne à 1024 px (`test-public-ordinateur`) ; elle
 est liée depuis CDG, Orly, Chauffeur privé et la page anglaise.
+
+## 20 décembre 2026 — deux pages : CDG ↔ Orly et Beauvais
+
+Demandées par le développeur qui a repris le site : l'accueil annonçait
+« Roissy-CDG, Orly et Beauvais » sans aucune page Beauvais, et la page
+anglaise `/en/cdg-orly-transfer/` n'avait pas d'équivalent français.
+
+- **`/transfert-cdg-orly`** (`fr-cdg-orly`) : la version française de la page
+  anglaise, déclarées l'une l'autre en hreflang (le lien « Français » de la
+  page anglaise y mène désormais). **Sans prix chiffré** : aucun forfait
+  CDG ↔ Orly n'existe, le prix suit la distance.
+- **`/transfert-beauvais-paris`** (`fr-beauvais`) : pas d'équivalent anglais,
+  donc pas de hreflang. **Sans prix chiffré** non plus (hors forfaits Paris) ;
+  le bloc de prix est SOUS les boutons — au-dessus, il poussait « Beauvais →
+  Paris » sous la barre du pouce (mesuré : 730–786 px pour une barre à 762).
+  Aucune distance ni durée écrite : rien n'a été mesuré.
+- Les blocs communs (« Inclus », « Bon à savoir », questions, « Qui est
+  Elatransfer ») sont recopiés mot pour mot de la page Orly.
+- Le moteur accepte `?aeroport=beauvais` (un seul terminal : le champ se
+  remplit, le client choisit le lieu dans la liste) ; les deux origines
+  entrent dans `ORIGINES`. Le serveur n'a rien à changer (nom de page libre,
+  au bon format).
+- `test-nouveau-bascule` exige un vrai lien depuis l'accueil : deux liens de
+  plus au pied (« Transfert CDG ↔ Orly », « Transfert Beauvais ») ; la rangée
+  se replie sur deux lignes au-delà de 1100 px, comme prévu par sa règle.
+- Ajoutées aux listes de test-public-textes, -centrale, -horaires,
+  -avis-google et test-nouveau-paiement, à verifier-production.mjs, à
+  `construire.sh` (les deux listes) et au sitemap.
