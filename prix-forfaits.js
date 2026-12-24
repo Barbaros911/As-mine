@@ -36,9 +36,10 @@
    montrée : sans serveur, la page garde ses montants, comme le formulaire.
    ===================================================================== */
 (function(){
-  var bloc = document.querySelector("[data-forfaits]");
-  if(!bloc || !window.fetch || !window.ELA_PRIX || !window.ELA_CONFIG) return;
-  var cle = bloc.getAttribute("data-forfaits");
+  /* Un bloc par page (CDG, Orly, Disneyland), une ligne par trajet sur la
+     page Gare : chaque [data-forfaits] porte sa propre clé. */
+  var blocs = document.querySelectorAll("[data-forfaits]");
+  if(!blocs.length || !window.fetch || !window.ELA_PRIX || !window.ELA_CONFIG) return;
   var C = window.ELA_CONFIG;
 
   /* Les mêmes que dans le moteur (index.html) ; test-prix-pages.mjs les
@@ -62,13 +63,17 @@
     .then(function(lignes){
       var valeur = Array.isArray(lignes) && lignes[0] ? lignes[0].valeur : null;
       var s = window.ELA_PRIX.grilleValide(valeur, C.GAMMES, C.FORFAITS_PUBLICS);
-      if(!s || !s.forfaits[cle]) return;
-      var cases = bloc.querySelectorAll("[data-gamme]");
-      for(var i = 0; i < cases.length; i++){
-        var td = cases[i], g = td.getAttribute("data-gamme");
-        if(typeof s.forfaits[cle][g] !== "number") continue;
-        var texte = euros(s.forfaits[cle][g] + (td.hasAttribute("data-accueil") ? s.accueil : 0));
-        if(td.textContent !== texte) td.textContent = texte;
+      if(!s) return;
+      for(var b = 0; b < blocs.length; b++){
+        var cle = blocs[b].getAttribute("data-forfaits");
+        if(!s.forfaits[cle]) continue;
+        var cases = blocs[b].querySelectorAll("[data-gamme]");
+        for(var i = 0; i < cases.length; i++){
+          var td = cases[i], g = td.getAttribute("data-gamme");
+          if(typeof s.forfaits[cle][g] !== "number") continue;
+          var texte = euros(s.forfaits[cle][g] + (td.hasAttribute("data-accueil") ? s.accueil : 0));
+          if(td.textContent !== texte) td.textContent = texte;
+        }
       }
     })
     .catch(function(){ clearTimeout(minuterie); });
