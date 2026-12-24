@@ -3497,7 +3497,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         <span data-t="srv2s">Vers l'aéroport, Paris ou une gare</span>
         </span>
       </a>
-      <a class="service" href="#" data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
+      <a class="service" href="/transfert-gare-paris" data-page-fr data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
         <span class="service-corps">
         <span class="service-icone">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -12620,6 +12620,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   });
   document.querySelectorAll("[data-ecran]").forEach(function(el){
     el.addEventListener("click", function(e){
+      /* La carte « Gare » ouvre sa page (24/12/2026). Elle n'existe qu'en
+         français : en anglais, la carte garde le formulaire. */
+      if(el.hasAttribute("data-page-fr") && document.documentElement.lang === "fr") return;
       e.preventDefault();
       var cible = el.dataset.ecran;
       /* ON DESSINE AVEC CE QU'ON A, PUIS ON RAFRAÎCHIT. L'inverse ferait

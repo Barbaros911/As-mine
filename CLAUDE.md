@@ -809,7 +809,7 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   art. 2) ; `chiffres.json` éteint faute de source.
   `test-public-centrale.mjs`, `memoire/centrale-et-reseau.md`.
 - **Les cinq services de l'accueil** : une carte mène au formulaire si et
-  seulement si elle annonce une adresse ; ni emoji, ni pack.
+  seulement si elle annonce une adresse, ou à sa page (Gare, en français).
   `memoire/services-accueil.md`.
 - **Sur ordinateur** : au-delà de 900 px, un menu en haut et plus de barre du
   bas ; au-delà de 1100 px, le formulaire à gauche sous la promesse ; un seul

@@ -92,13 +92,34 @@ check('l\'accueil ne télécharge aucune photo', imagesParties.length===0,
 const cibles = await p.evaluate(()=>
   [...document.querySelectorAll('.service, .plus-carte')].map(e=>({
     nom: e.querySelector('b').textContent.trim(),
-    vers: e.getAttribute('data-ecran')
+    vers: e.getAttribute('data-ecran'),
+    page: e.hasAttribute('data-page-fr') ? e.getAttribute('href') : ''
   })));
 check('chaque carte déclare un écran qui existe',
   (await p.evaluate(c => c.every(x => !!document.getElementById(x.vers)), cibles)),
   JSON.stringify(cibles));
 
+/* UNE CARTE QUI A SA PAGE L'OUVRE EN FRANÇAIS, et garde le formulaire en
+   anglais, où la page n'existe pas (24 décembre 2026, la carte « Gare »). */
+const avecPage = cibles.filter(c => c.page);
+check('au moins une carte ouvre sa propre page', avecPage.length >= 1);
+for(const c of avecPage){
+  for(const langue of ['fr', 'en']){
+    const ctx = await b.newContext({ viewport:{width:390,height:844}, locale:'fr-FR' });
+    const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.message));
+    await q.route('**' + c.page, r => r.fulfill({ contentType:'text/html', body:'page' }));
+    await q.goto('http://127.0.0.1:8099/index.html?lang=' + langue, { waitUntil:'networkidle' });
+    await q.locator(`.service[href="${c.page}"]`).click();
+    await q.waitForTimeout(500);
+    const partie = new URL(q.url()).pathname === c.page;
+    check(`« ${c.nom} » (${langue}) : ${langue === 'fr' ? 'ouvre sa page' : 'garde le formulaire'}`,
+      langue === 'fr' ? partie : !partie && await q.locator('#' + c.vers).isVisible(), q.url());
+    await ctx.close();
+  }
+}
+
 for(const [i, c] of cibles.entries()){
+  if(c.page) continue;
   await p.locator('.onglet[data-onglet="accueil"]').click();
   await p.waitForTimeout(200);
   await p.locator('.service, .plus-carte').nth(i).click();
