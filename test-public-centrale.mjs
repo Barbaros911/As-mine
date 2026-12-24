@@ -56,7 +56,7 @@ async function lire(chemin, langue) {
 }
 
 const PAGES = [['', 'fr'], ['', 'en'], ['professionnels/', 'fr'], ['professionnels/', 'en'],
-  ['transfert-cdg-paris.html', 'fr'], ['transfert-orly-paris.html', 'fr'], ['transfert-disneyland-paris.html', 'fr'], ['transfert-cdg-orly.html', 'fr'], ['transfert-beauvais-paris.html', 'fr'], ['transfert-gare-paris.html', 'fr'], ['chauffeur-prive-paris.html', 'fr'],
+  ['transfert-cdg-paris.html', 'fr'], ['transfert-orly-paris.html', 'fr'], ['transfert-disneyland-paris.html', 'fr'], ['transfert-cdg-orly.html', 'fr'], ['transfert-beauvais-paris.html', 'fr'], ['transfert-gare-paris.html', 'fr'], ['transfert-salons-paris.html', 'fr'], ['chauffeur-a-l-heure-paris.html', 'fr'], ['transport-groupes-evenements-paris.html', 'fr'], ['chauffeur-prive-paris.html', 'fr'],
   ['en/', 'en'], ['en/cdg-airport-transfer-paris/', 'en'], ['en/orly-airport-transfer-paris/', 'en'],
   ['en/cdg-orly-transfer/', 'en'], ['en/disneyland-paris-airport-transfer/', 'en']];
 const ESP = '[ \\u00a0\\u202f]';

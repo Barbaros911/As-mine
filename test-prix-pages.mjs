@@ -92,16 +92,21 @@ const PAGE_DISNEY = 'transfert-disneyland-paris.html';
 
 /* LA PAGE GARE (24 décembre 2026) : trois forfaits au départ d'une gare de
    Paris, une clé par ligne, accueil compris. */
-{
-  const page = 'transfert-gare-paris.html', html = fs.readFileSync(page, 'utf8');
+for (const [page, cles] of [['transfert-gare-paris.html', FORFAITS.map(f => f.cle)], ['transfert-salons-paris.html', ['cdg', 'orly']]]) {
+  const html = fs.readFileSync(page, 'utf8');
   const lignes = [...html.matchAll(/<tr data-forfaits="([a-z]+)">([\s\S]*?)<\/tr>/g)];
-  check(`${page} : une ligne par forfait public`, lignes.length === FORFAITS.length && FORFAITS.every(f => lignes.some(l => l[1] === f.cle)), lignes.map(l => l[1]).join(','));
+  check(`${page} : une ligne par forfait public`, lignes.length === cles.length && cles.every(c => lignes.some(l => l[1] === c)), lignes.map(l => l[1]).join(','));
   for (const [, cle, l] of lignes) for (const g of GAMMES) {
     const t = ((l.match(new RegExp(`data-gamme="${g}" data-accueil>([^<]*)<`)) || [])[1] || '').replace(/&nbsp;/g, '\u00a0');
     check(`${page} : ${cle} ${g} = config.js, accueil compris`, t.replace(/\s/g, ' ') === euros(attendu(cle, g, true)).replace(/\s/g, ' '), t);
   }
   check(`${page} : aucun commentaire HTML`, !/<!--/.test(html));
 }
+
+/* LES PAGES SUR DEVIS (24 décembre 2026) n'écrivent aucun montant : le prix
+   se communique (CGV art. 1), un chiffre ici serait inventé. */
+for (const page of ['chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html'])
+  check(`${page} : aucun montant écrit`, !/\d(?:&nbsp;|\s)*(?:€|euros?\b)/i.test(fs.readFileSync(page, 'utf8')));
 
 // ─── 1 bis. Le monitoring compare le repli à la grille du serveur ──────
 /* 15 décembre 2026 : le serveur portait CDG 80 € et Orly 70 € en berline,
