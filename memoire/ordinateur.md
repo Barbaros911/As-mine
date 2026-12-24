@@ -154,3 +154,12 @@ Histoire (septembre puis octobre 2026, sur ordinateur) : `memoire/ordinateur.md`
 Au-delà de 900 px : en-tête « Services · Professionnels · Questions · Mes courses · Contact », plus de barre du bas ni de bande « Hôtel, agence » ; au-delà de 1100 px, formulaire À GAUCHE sous la promesse (Bloc 2), un seul bouton principal. Le téléphone ne bouge pas.
 Ne jamais remettre la barre sur ordinateur, ni promettre un service qu'il ne fait pas (« conciergerie » retirée, accueil = pancarte, pas « VIP »). `test-public-ordinateur.mjs`.
 Pourquoi, et ce qui a été mesuré (1366×768 = 657 px utiles) : `memoire/ordinateur.md`.
+
+## 24 décembre 2026 — le menu ☰ du téléphone
+
+Un ☰ avait été retiré en septembre parce qu'il répétait la barre du bas. Il
+revient pour ce qu'elle ne porte pas : pages de transfert, Professionnels,
+questions, langue, informations légales. Un seul fichier, `menu-mobile.js`,
+posé par `construire.sh` sur l'accueil public seul (ni admin, ni hôtel, ni
+démo) et chargé par `transfert-cdg-paris.html`. Sur téléphone, FR/EN vit dans
+le menu. `test-public-menu.mjs`.

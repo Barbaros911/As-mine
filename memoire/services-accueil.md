@@ -89,3 +89,11 @@ Cinq cartes (Aéroport · Hôtel · Gare · Affaires · Salons & expositions). U
 carte mène au formulaire **si et seulement si** elle annonce une ADRESSE ; ni
 emoji, ni pack, ni carte de visite guidée. Viser `.service-corps > span:not(.service-icone)`,
 jamais `.service span span`. Histoire : `memoire/services-accueil.md`.
+
+## 24 décembre 2026 — quatre nouvelles images
+
+Fournies par le développeur qui a repris le site, pour Aéroport, Hôtel, Gare
+et Salons & expositions (« Affaires » garde la sienne). Les vignettes
+`photos/service-*-480.webp` sont des recadrages ; les anciennes photos
+restent dans `photos/`. L'image de l'hôtel porte la marque d'une création
+ChatGPT (C2PA) ; **l'origine des trois autres reste à confirmer**.
