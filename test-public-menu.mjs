@@ -39,6 +39,10 @@ const ouvert = p => p.evaluate(() => !!document.querySelector('dialog.mm[open]')
    une page ajoutée sans menu ou sans lien des autres tombe ici. */
 const PAGES = [...(await readFile('sitemap.xml', 'utf8')).matchAll(/<loc>https:\/\/elatransfer\.com(\/[a-z-]+)<\/loc>/g)].map(m => m[1]);
 check('le plan du site porte des pages de service', PAGES.length >= 2, PAGES.length);
+/* Les pages anglaises : même menu, mêmes règles, dans leur langue. */
+const EN = [...(await readFile('sitemap.xml', 'utf8')).matchAll(/<loc>https:\/\/elatransfer\.com(\/en\/[a-z-]*\/?)<\/loc>/g)].map(m => m[1]);
+check('le plan du site porte des pages anglaises', EN.length >= 2, EN.length);
+const TOUTES = [...PAGES, ...EN];
 for (const page of PAGES) {
   const nav = ((await readFile(await fichier(page), 'utf8')).match(/<nav class="links"[\s\S]*?<\/nav>/) || [''])[0];
   const absents = PAGES.filter(x => x !== page && !nav.includes(`href="${x}"`));
@@ -46,7 +50,7 @@ for (const page of PAGES) {
   check(`${page} : ne se lie pas à elle-même`, !nav.includes(`href="${page}"`));
 }
 
-for (const [nom, url] of [['accueil', '/'], ...PAGES.map(x => [x, x])]) for (const [w, h] of [[390, 844], [320, 568]]) {
+for (const [nom, url] of [['accueil', '/'], ...TOUTES.map(x => [x, x])]) for (const [w, h] of [[390, 844], [320, 568]]) {
   const p = await ouvrir(url, w, h), t = `${nom} ${w}px`;
   await p.click('.mm-bouton'); await p.waitForTimeout(250);
   check(`${t} : le menu s'ouvre`, await ouvert(p));
@@ -88,27 +92,34 @@ for (const [nom, url] of [['accueil', '/'], ...PAGES.map(x => [x, x])]) for (con
   await p.click('.mm-fermer'); await p.click('.langues [data-langue="fr"]'); await p.waitForTimeout(300); check('Français revient', await p.evaluate(() => document.documentElement.lang) === 'fr');
   await p.context().close(); }
 
-for (const page of PAGES) { const p = await ouvrir(page); await p.click('.mm-bouton');
-  const [menu, haut] = await p.evaluate(() => ['.mm-reserver', '.topbar .nav-cta'].map(s => document.querySelector(s).getAttribute('href')));
-  check(`${page} : Réserver du menu est celui de la page (aéroport, origine)`, menu === haut && /src=fr-/.test(menu), menu);
-  check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === page);
+for (const page of TOUTES) { const en = page.startsWith('/en/'); const p = await ouvrir(page); await p.click('.mm-bouton');
+  const [menu, haut] = await p.evaluate(() => ['.mm-reserver', '.topbar .nav-cta, .tete .tete-cta'].map(s => document.querySelector(s).getAttribute('href')));
+  check(`${page} : Réserver du menu est celui de la page (aéroport, origine)`, menu === haut && (en ? /lang=en&src=en-/ : /src=fr-/).test(menu), menu);
+  check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === (page === '/en/' ? '' : page));
+  if (en) {
+    const t = await p.locator('.mm').innerText(); check(`${page} : menu en anglais`, /Book a ride/.test(t) && /Legal information/.test(t) && !/Réserver|Nos transferts|légales/.test(t));
+    await p.click('.mm a:text-is("FAQ")'); await p.waitForTimeout(700);
+    const y = await p.evaluate(() => [document.querySelector('#t-faq').getBoundingClientRect().top, document.querySelector('.tete').getBoundingClientRect().bottom]);
+    check(`${page} : FAQ y descend, titre visible sous l'en-tête`, y[0] >= y[1] && y[0] < 700, y.join(' / '));
+  }
   await p.context().close(); }
 
 /* LA LANGUE EST À GAUCHE DU ☰, hors du menu : on mesure les rectangles et ce
    que reçoit le doigt, aux largeurs de téléphone courantes. */
-for (const url of ['/', ...PAGES]) for (const w of [320, 360, 375, 390]) {
+for (const url of ['/', ...TOUTES]) for (const w of [320, 360, 375, 390]) {
   const p = await ouvrir(url, w);
   const m = await p.evaluate(() => {
     const r = e => e.getBoundingClientRect(), vu = e => e && r(e).width > 0;
     const lg = [...document.querySelectorAll('.langues, .mm-langues')].filter(vu);
-    const rang = [document.querySelector('.topbar .brand, .entete .logo'), document.querySelector('.topbar .nav-cta'), lg[0], document.querySelector('.mm-bouton')].filter(vu).map(r);
-    const en = lg[0] && lg[0].lastElementChild, c = en && r(en);
+    const rang = [document.querySelector('.topbar .brand, .entete .logo, .tete-logo'), document.querySelector('.topbar .nav-cta, .tete .tete-cta'), lg[0], document.querySelector('.mm-bouton')].filter(vu).map(r);
+    const en = lg[0] && (lg[0].querySelector('a') || lg[0].lastElementChild), c = en && r(en);
+    lg.push(...[...document.querySelectorAll('.tete-langue')].filter(vu));
     return { n: lg.length, bord: innerWidth - rang[rang.length - 1].right, ecarts: rang.slice(1).map((x, i) => Math.round(x.left - rang[i].right)),
       doigt: !!en && en.contains(document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)), vers: en && en.getAttribute('href'),
       deb: document.documentElement.scrollWidth - innerWidth };
   });
   check(`${url} ${w}px : FR / EN une fois, à gauche du ☰, sans rien toucher`, m.n === 1 && m.ecarts.every(e => e >= 4) && m.bord >= 8 && m.deb <= 0 && m.doigt, JSON.stringify(m));
-  if (w === 390 && m.vers) check(`${url} : EN mène à une page qui existe`, m.vers.startsWith('/en/') && !!(await fichier(m.vers)), m.vers);
+  if (w === 390 && m.vers) check(`${url} : l'autre langue mène à une page qui existe`, m.vers.startsWith('/en/') !== url.startsWith('/en/') && !!(await fichier(m.vers)), m.vers);
   if (w === 390) { await p.click('.mm-bouton'); check(`${url} : la langue n'est pas répétée dans le menu`, !(await p.locator('.mm a:text-is("English"), .mm a:text-is("Français")').count())); }
   await p.context().close();
 }
@@ -118,7 +129,7 @@ for (const url of ['/', ...PAGES]) for (const w of [320, 360, 375, 390]) {
   check('CDG : Réserver garde l\'aéroport et l\'origine', /aeroport=cdg/.test(h) && /src=fr-cdg/.test(h), h);
   await p.context().close(); }
 
-for (const [n, u, w] of [['accueil ordinateur', '/', 1366], ...PAGES.map(x => [x + ' ordinateur', x, 1366]),
+for (const [n, u, w] of [['accueil ordinateur', '/', 1366], ...TOUTES.map(x => [x + ' ordinateur', x, 1366]),
   ['hôtel', '/easyhotel-client/', 390], ['réception', '/easyhotel-reception/', 390], ['démo', '/demo/hotel/', 390], ['admin', '/ela-admin/', 390]]) {
   const p = await ouvrir(u, w); check(`${n} : pas de ☰`, !(await p.locator('.mm-bouton').isVisible())); await p.context().close(); }
 

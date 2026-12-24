@@ -14,7 +14,7 @@
 (function(){
   "use strict";
   var accueil = document.querySelector(".page > .entete");
-  var hote = accueil ? accueil.querySelector(".entete-actions") : document.querySelector(".topbar");
+  var hote = accueil ? accueil.querySelector(".entete-actions") : document.querySelector(".topbar, .tete");
   if(!hote || typeof HTMLDialogElement === "undefined") return;
   /* Le site public seul : ni l'admin, ni la réception, ni un hôtel, ni la démo. */
   if(accueil && document.documentElement.getAttribute("data-ela-space") !== "public") return;
@@ -51,16 +51,21 @@
   bouton.setAttribute("aria-expanded", "false");
   bouton.appendChild(el("span", "mm-traits"));
   /* LA LANGUE RESTE DANS L'EN-TÊTE, À GAUCHE DU ☰ (24/12/2026), jamais dans
-     le menu. L'accueil a déjà son FR / EN ; une page de service mène à la
-     page anglaise équivalente si elle existe, sinon à l'accueil anglais. */
+     le menu. L'accueil a déjà son FR / EN ; une page de service mène à son
+     équivalente dans l'autre langue, sinon à l'accueil de cette langue. */
   if(!accueil){
-    var langues = el("div", "mm-langues"), ici = el("span", "", "FR"), en = el("a", "", "EN");
-    var autre = trouver('link[rel="alternate"][hreflang="en"]');
-    langues.setAttribute("role", "group"); langues.setAttribute("aria-label", MOTS.fr.langue);
-    ici.setAttribute("aria-current", "true");
-    en.href = autre ? new URL(autre.href).pathname : "/en/";
-    en.lang = "en"; en.hreflang = "en"; en.setAttribute("aria-label", "English");
-    langues.appendChild(ici); langues.appendChild(en);
+    var langues = el("div", "mm-langues");
+    langues.setAttribute("role", "group"); langues.setAttribute("aria-label", MOTS[lg()].langue);
+    [["fr","Français","/"],["en","English","/en/"]].forEach(function(x){
+      var ici = x[0] === lg(), e = el(ici ? "span" : "a", "", x[0].toUpperCase());
+      if(ici) e.setAttribute("aria-current", "true");
+      else {
+        var autre = trouver('link[rel="alternate"][hreflang="' + x[0] + '"]');
+        e.href = autre ? new URL(autre.href).pathname : x[2];
+        e.lang = e.hreflang = x[0]; e.setAttribute("aria-label", x[1]);
+      }
+      langues.appendChild(e);
+    });
     hote.appendChild(langues);
   }
   hote.appendChild(bouton);
@@ -104,7 +109,7 @@
     var corps = el("nav", "mm-corps");
     corps.setAttribute("aria-label", M.menu);
 
-    var cta = trouver(".topbar .nav-cta");
+    var cta = trouver(".topbar .nav-cta, .tete .tete-cta");
     corps.appendChild(accueil
       ? lien("mm-reserver", M.reserver, "/", comme('.barre [data-ecran="ecran-accueil"]'))
       : lien("mm-reserver", M.reserver, cta ? cta.getAttribute("href") : "/"));
@@ -117,7 +122,8 @@
 
     if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));
     if(l === "fr") corps.appendChild(lien("mm-lien", "Groupes et événements", "/transport-groupes-evenements-paris"));
-    corps.appendChild(lien("mm-lien", M.pros, "/professionnels/"));
+    /* Depuis une page anglaise, /professionnels/ s'ouvrirait en français. */
+    if(accueil || l === "fr") corps.appendChild(lien("mm-lien", M.pros, "/professionnels/"));
     corps.appendChild(accueil
       ? lien("mm-lien", M.questions, "#questions", comme('.entete-nav [data-defiler="questions"]'))
       : lien("mm-lien", M.questions, trouver("#t-faq") ? "#t-faq" : "/#questions"));
@@ -136,7 +142,7 @@
     var bas = el("div", "mm-bas");
     bas.appendChild(accueil
       ? lien("mm-legal", M.legal, "/?doc=mentions", comme('.pied-lien[data-ecran="ecran-contact"]'))
-      : lien("mm-legal", M.legal, "/?doc=mentions"));
+      : lien("mm-legal", M.legal, l === "en" ? "/?lang=en&doc=mentions" : "/?doc=mentions"));
     corps.appendChild(bas);
     menu.appendChild(corps);
   }

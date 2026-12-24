@@ -317,4 +317,8 @@ elles (`nav.links`, même ordre partout). `test-public-menu` lit la liste dans l
 plan du site : une page ajoutée sans menu, ou que les autres oublient, le fait
 tomber. **FR / EN est dans l'en-tête, à gauche du ☰**, sur l'accueil comme sur
 ces pages (demande du même jour), jamais répété dans le menu ; sous 360 px,
-« Réserver » quitte l'en-tête, la barre du bas le porte. Pages anglaises et Professionnels : pas de ☰ pour l'instant.
+« Réserver » quitte l'en-tête, la barre du bas le porte.
+
+Les cinq pages `/en/` ont suivi : même menu, en anglais, ses quatre transferts ;
+FR / EN y remplace « Français ». « For business » n'y est pas : `/professionnels/`
+s'ouvre en français sans choix de langue gardé. Pas de ☰ sur Professionnels.
