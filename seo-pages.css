@@ -160,3 +160,7 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
   .frise li { display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; }
   .frise li::before { grid-row: span 2; margin: 0; }
 }
+/* À 320 px, l'image se réduit : le prix reste visible dès le premier écran. */
+@media (max-width: 359px) {
+  .hero-longue { padding-top: 78px; background: linear-gradient(180deg, rgba(0, 31, 59, .1) 0, rgba(0, 31, 59, .35) 45px, rgba(0, 31, 59, .84) 80px, #001f3b 170px), var(--photo) var(--cadre-tel)/auto 215px no-repeat #001f3b; }
+}
