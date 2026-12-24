@@ -40,6 +40,15 @@ const SITE = 'http://127.0.0.1:8097/';
 const ok = [], ko = []; const check = (n, c, d = '') => (c ? ok : ko).push(n + (d ? ' — ' + d : ''));
 const b = await chromium.launch();
 
+/* La langue par le chemin du client : FR/EN dans l'en-tête sur ordinateur,
+   dans le menu ☰ sur téléphone (24/12/2026). */
+async function changerLangue(p, l) {
+  const direct = p.locator(`.langues [data-langue="${l}"]`);
+  if (await direct.isVisible()) return direct.click();
+  await p.click('.mm-bouton');
+  await p.click(`.mm-langues a[lang="${l}"]`);
+}
+
 async function ouvrir(w, h, langue) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'fr-FR' });
   const p = await ctx.newPage();
@@ -53,7 +62,7 @@ async function ouvrir(w, h, langue) {
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
   await p.clock.setFixedTime(new Date('2026-10-06T10:00:00+02:00'));
   await p.goto(SITE, { waitUntil: 'load' });
-  if (langue === 'en') await p.click('.langues [data-langue="en"]');
+  if (langue === 'en') await changerLangue(p, 'en');
   await p.waitForTimeout(300);
   return p;
 }
