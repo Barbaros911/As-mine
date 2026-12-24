@@ -103,16 +103,21 @@ check('chaque carte déclare un écran qui existe',
    anglais, où la page n'existe pas (24 décembre 2026, la carte « Gare »). */
 const avecPage = cibles.filter(c => c.page);
 check('au moins une carte ouvre sa propre page', avecPage.length >= 1);
+/* LE MINIMUM DU CHAUFFEUR À L'HEURE se lit pareil sur la carte et sur sa page. */
+{ const { readFile } = await import('node:fs/promises');
+  const carte = (await p.locator('[data-t="plus1s"]').innerText()).match(/(\d+)\sh minimum/);
+  const page = [...(await readFile('chauffeur-a-l-heure-paris.html', 'utf8')).matchAll(/(\d+)\s(?:h|heures)(?: au)? minimum/g)].map(m => m[1]);
+  check('minimum à l\'heure : la carte et la page disent la même durée', !!carte && page.length > 0 && page.every(x => x === carte[1]), `${carte && carte[1]} / ${page}`); }
 for(const c of avecPage){
   for(const langue of ['fr', 'en']){
     const ctx = await b.newContext({ viewport:{width:390,height:844}, locale:'fr-FR' });
     const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.message));
     await q.route('**' + c.page, r => r.fulfill({ contentType:'text/html', body:'page' }));
     await q.goto('http://127.0.0.1:8099/index.html?lang=' + langue, { waitUntil:'networkidle' });
-    await q.locator(`.service[href="${c.page}"]`).click();
+    await q.locator(`:is(.service, .plus-carte)[href="${c.page}"]`).click();
     await q.waitForTimeout(500);
     const partie = new URL(q.url()).pathname === c.page;
-    check(`« ${c.nom} » (${langue}) : ${langue === 'fr' ? 'ouvre sa page' : 'garde le formulaire'}`,
+    check(`« ${c.nom} » (${langue}) : ${langue === 'fr' ? 'ouvre sa page' : 'garde son écran'}`,
       langue === 'fr' ? partie : !partie && await q.locator('#' + c.vers).isVisible(), q.url());
     await ctx.close();
   }

@@ -387,18 +387,20 @@ for (const [w, h] of [[900, 700], [1024, 768], [1366, 657], [1920, 1080]]) {
   }
   const p = await ouvrir(1366, 768);
   const cartes = await p.evaluate(() => [...document.querySelectorAll('.plus-carte')].map(e => ({
-    nom: e.querySelector('b').textContent.trim(), vers: e.getAttribute('data-ecran') })));
+    nom: e.querySelector('b').textContent.trim(), vers: e.getAttribute('data-ecran'),
+    page: e.hasAttribute('data-page-fr') ? e.getAttribute('href') : '' })));
   check('« Au-delà du trajet » porte ses trois cartes', cartes.length === 3, cartes.map(c => c.nom).join(', '));
   for (const [i, c] of cartes.entries()) {
     if (!c.vers) { check(`« ${c.nom} » déclare un écran`, false); continue; }
     await p.evaluate(() => scrollTo(0, 0));
     await p.locator('.plus-carte').nth(i).click(); await p.waitForTimeout(300);
-    check(`« ${c.nom} » ouvre l'écran qu'elle annonce (${c.vers})`,
+    if (c.page) check(`« ${c.nom} » ouvre sa page (${c.page})`, new URL(p.url()).pathname === c.page, p.url());
+    else check(`« ${c.nom} » ouvre l'écran qu'elle annonce (${c.vers})`,
       await p.evaluate(id => document.getElementById(id).classList.contains('actif'), c.vers));
     await p.click('.entete .logo').catch(() => {}); await p.goto(SITE); await p.waitForTimeout(300);
   }
-  check('les deux devis mènent à « Nous joindre », l’accueil au formulaire',
-    cartes.filter(c => c.vers === 'ecran-contact').length === 2 && cartes.filter(c => c.vers === 'ecran-accueil').length === 1,
+  check('les deux devis ont leur page (« Nous joindre » en anglais), l’accueil le formulaire',
+    cartes.filter(c => c.vers === 'ecran-contact' && c.page).length === 2 && cartes.filter(c => c.vers === 'ecran-accueil').length === 1,
     JSON.stringify(cartes));
   const trois = await p.evaluate(() => { const r = [...document.querySelectorAll('.plus-carte')].map(e => e.getBoundingClientRect());
     return r.every(x => Math.abs(x.top - r[0].top) < 2); });

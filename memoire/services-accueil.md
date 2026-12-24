@@ -107,3 +107,12 @@ formulaire ; en anglais, où la page n'existe pas, elle garde le formulaire
 gare et salons (`photos/service-*.webp`, #479) : générées par IA, dit le même
 jour ; ce ne sont ni de vrais chauffeurs ni de vrais lieux, ne jamais les
 présenter comme tels.
+
+## 24 décembre 2026 — toutes les cartes qui ont une page l'ouvrent
+
+Réponse reçue le même jour (« Minimum 3h, relier toute les cartes ») : « Salons »,
+« Chauffeur à l'heure » et « Groupes » ouvrent leur page en français, comme
+« Gare » ; en anglais elles gardent leur écran. Aéroport, Hôtel, Affaires et
+Accueil personnalisé n'ont pas de page propre et gardent le formulaire.
+**Chauffeur à l'heure : 3 heures minimum**, écrit sur la carte (FR et EN) et sur
+la page ; toujours aucun montant.
