@@ -245,7 +245,7 @@ if (jAuj.ok || lienSeul) {
   p = await ouvrir('professionnels/');
   n = await lue(p);
   check(`Professionnels FR : « ${A.proFr} »`, n && n.vue && n.texte === A.proFr && n.href === LIEN && n.cible === '_blank', JSON.stringify(n));
-  const bascule = await p.$('#langue');
+  const bascule = await p.$(':is(#langue, .mm-langues a):visible');
   if (bascule) {
     await bascule.click(); await p.waitForTimeout(300);
     n = await lue(p);
