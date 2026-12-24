@@ -309,3 +309,12 @@ page dans `seo-pages.css`) :
   ni nombre de véhicules : le client ne les a pas donnés. « Demander un devis »
   ouvre WhatsApp avec un message à compléter ; téléphone et e-mail à côté.
 Les cartes de l'accueil ne changent pas : seule « Gare » ouvre sa page.
+
+## 24 décembre 2026 — le menu ☰ et les liens sur toutes les pages françaises
+
+Les dix pages françaises chargent `menu-mobile.js` et se lient toutes entre
+elles (`nav.links`, même ordre partout). `test-public-menu` lit la liste dans le
+plan du site : une page ajoutée sans menu, ou que les autres oublient, le fait
+tomber. **FR / EN est dans l'en-tête, à gauche du ☰**, sur l'accueil comme sur
+ces pages (demande du même jour), jamais répété dans le menu ; sous 360 px,
+« Réserver » quitte l'en-tête, la barre du bas le porte. Pages anglaises et Professionnels : pas de ☰ pour l'instant.

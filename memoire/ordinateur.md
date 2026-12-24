@@ -159,7 +159,7 @@ Pourquoi, et ce qui a été mesuré (1366×768 = 657 px utiles) : `memoire/ordin
 
 Un ☰ avait été retiré en septembre parce qu'il répétait la barre du bas. Il
 revient pour ce qu'elle ne porte pas : pages de transfert, Professionnels,
-questions, langue, informations légales. Un seul fichier, `menu-mobile.js`,
+questions, informations légales (FR / EN reste dans l'en-tête, à gauche du ☰). Un seul fichier, `menu-mobile.js`,
 posé par `construire.sh` sur l'accueil public seul (ni admin, ni hôtel, ni
 démo) et chargé par `transfert-cdg-paris.html`. Sur téléphone, FR/EN vit dans
 le menu. `test-public-menu.mjs`.

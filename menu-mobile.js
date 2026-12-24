@@ -50,6 +50,19 @@
   bouton.setAttribute("aria-haspopup", "dialog");
   bouton.setAttribute("aria-expanded", "false");
   bouton.appendChild(el("span", "mm-traits"));
+  /* LA LANGUE RESTE DANS L'EN-TÊTE, À GAUCHE DU ☰ (24/12/2026), jamais dans
+     le menu. L'accueil a déjà son FR / EN ; une page de service mène à la
+     page anglaise équivalente si elle existe, sinon à l'accueil anglais. */
+  if(!accueil){
+    var langues = el("div", "mm-langues"), ici = el("span", "", "FR"), en = el("a", "", "EN");
+    var autre = trouver('link[rel="alternate"][hreflang="en"]');
+    langues.setAttribute("role", "group"); langues.setAttribute("aria-label", MOTS.fr.langue);
+    ici.setAttribute("aria-current", "true");
+    en.href = autre ? new URL(autre.href).pathname : "/en/";
+    en.lang = "en"; en.hreflang = "en"; en.setAttribute("aria-label", "English");
+    langues.appendChild(ici); langues.appendChild(en);
+    hote.appendChild(langues);
+  }
   hote.appendChild(bouton);
 
   var menu = el("dialog", "mm");
@@ -58,6 +71,7 @@
   function lien(classe, texte, href, action){
     var a = el("a", classe, texte);
     a.href = href;
+    if(!accueil && location.pathname.replace(/\.html$/, "") === href) a.setAttribute("aria-current", "page");
     a.addEventListener("click", function(e){
       if(action) e.preventDefault();
       menu.close();
@@ -98,11 +112,7 @@
 
     corps.appendChild(el("p", "mm-titre", M.transferts));
     var grille = el("div", "mm-pages");
-    PAGES[l].forEach(function(p){
-      var a = lien("mm-page", p[1], p[0]);
-      if(location.pathname.replace(/\.html$/, "") === p[0]) a.setAttribute("aria-current", "page");
-      grille.appendChild(a);
-    });
+    PAGES[l].forEach(function(p){ grille.appendChild(lien("mm-page", p[1], p[0])); });
     corps.appendChild(grille);
 
     if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));
@@ -123,18 +133,7 @@
     if(mail) contact.appendChild(lien("mm-moyen", M.mail, mail.getAttribute("href")));
     corps.appendChild(contact);
 
-    var bas = el("div", "mm-bas"), langues = el("div", "mm-langues");
-    langues.setAttribute("role", "group"); langues.setAttribute("aria-label", M.langue);
-    [["fr","Français"],["en","English"]].forEach(function(x){
-      var autre = trouver('link[rel="alternate"][hreflang="' + x[0] + '"]');
-      var a = accueil
-        ? lien("", x[1], x[0] === "en" ? "/en/" : "/", comme('.langues [data-langue="' + x[0] + '"]'))
-        : lien("", x[1], autre ? new URL(autre.href).pathname : (x[0] === "en" ? "/en/" : "/"));
-      a.lang = x[0];
-      if(x[0] === l) a.setAttribute("aria-current", "true");
-      langues.appendChild(a);
-    });
-    bas.appendChild(langues);
+    var bas = el("div", "mm-bas");
     bas.appendChild(accueil
       ? lien("mm-legal", M.legal, "/?doc=mentions", comme('.pied-lien[data-ecran="ecran-contact"]'))
       : lien("mm-legal", M.legal, "/?doc=mentions"));

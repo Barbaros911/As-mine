@@ -8,11 +8,19 @@
 .mm-fermer{position:relative}
 .mm-fermer::before,.mm-fermer::after{content:"";position:absolute;left:12px;top:21px;width:20px;height:2px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
 .mm-fermer::after{transform:rotate(-45deg)}
-@media(max-width:760px){.topbar .mm-bouton{display:block}.topbar .nav{margin-left:auto}}
+/* FR / EN des pages de service : le même dessin que l'accueil. */
+.mm-langues{display:none;flex:none;padding:2px;border:1px solid rgba(255,255,255,.16);border-radius:24px;background:rgba(255,255,255,.06)}
+.mm-langues>*{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:38px;border-radius:19px;color:rgba(255,255,255,.76);font-size:13px;font-weight:700;text-decoration:none}
+.mm-langues [aria-current]{background:#fff;color:#041a31}
+@media(max-width:760px){
+  .topbar{gap:8px}
+  .topbar .mm-bouton{display:block}.topbar .mm-langues{display:flex}
+  .topbar .nav{margin-left:auto}.topbar .nav .nav-cta{padding:0 12px}
+}
+/* Sous 360 px il n'y a plus la place : la barre du bas porte déjà le bouton. */
+@media(max-width:359px){.topbar .nav{display:none}.topbar .mm-langues{margin-left:auto}}
 @media(max-width:899px){
   html[data-ela-space="public"] .entete .mm-bouton{display:block}
-  /* FR/EN vit dans le menu : une seule fois à l'écran, jamais deux. */
-  html[data-ela-space="public"] .entete:has(.mm-bouton) .langues{display:none}
 }
 .mm-ouvert{overflow:hidden}
 .mm{box-sizing:border-box;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#041a31;color:#fff;font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow-y:auto;overscroll-behavior:contain}
@@ -31,13 +39,10 @@
 .mm-pages{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .mm-page{display:flex;align-items:center;min-height:48px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05);font-size:16px;font-weight:700}
 .mm-page:last-child:nth-child(odd){grid-column:1/-1}
-.mm-page[aria-current]{border-color:#12C4EE;color:#6ee5ff}
+.mm-page[aria-current]{border-color:#12C4EE}.mm a[aria-current]{color:#6ee5ff}
 .mm-lien{display:flex;align-items:center;justify-content:space-between;min-height:54px;border-bottom:1px solid rgba(255,255,255,.1);font-size:18px;font-weight:700}
 .mm-lien::after{content:"";width:8px;height:8px;margin-right:4px;border-right:2px solid #6ee5ff;border-top:2px solid #6ee5ff;transform:rotate(45deg)}
 .mm-contact{display:flex;gap:8px;margin-top:20px}
 .mm-moyen{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid rgba(255,255,255,.28);border-radius:12px;font-size:15px;font-weight:700}
 .mm-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
-.mm-langues{display:flex;gap:4px}
-.mm-langues a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;color:rgba(255,255,255,.76);font-size:15px;font-weight:700}
-.mm-langues a[aria-current]{background:rgba(255,255,255,.12);color:#fff}
 .mm-legal{display:flex;align-items:center;min-height:44px;font-size:14px;color:rgba(255,255,255,.76)!important}
