@@ -625,6 +625,13 @@ body.reception #blocPaiement{display:none;}
 /* LE TRACÉ BRILLE : une ombre cyan (la couleur de la marque) posée sur le
    calque SVG entier — un filtre sur l'élément <svg> lui-même fonctionne
    partout, sur un <path> seul il n'est pas garanti. */
+/* L'ANIMATION DU TRAJET (24/12/2026) : voir « animerTrajet ». Tout est visible
+   par défaut ; seule la classe posée par le script cache l'arrivée, donc une
+   animation qui échoue laisse la carte entière. */
+.carte-point{position:relative;display:block;width:13px;height:13px;border-radius:50%;border:2.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.3,1.6,.6,1),opacity .2s;}
+.carte-point.attend{opacity:0;transform:scale(.2);}
+.carte-point.onde::after{content:"";position:absolute;inset:-2.5px;border-radius:50%;border:2px solid #12C4EE;animation:carte-onde .9s ease-out both;}
+@keyframes carte-onde{from{opacity:.9;transform:scale(1);}to{opacity:0;transform:scale(3.4);}}
 .carte-trajet .leaflet-overlay-pane svg{filter:drop-shadow(0 0 3px rgba(18,196,238,.95)) drop-shadow(0 0 9px rgba(18,196,238,.6));}
 /* Leaflet pose ses propres polices et couleurs de lien dans l'attribution ;
    on la rend discrète sans la retirer — les données OpenStreetMap sont sous
@@ -9511,6 +9518,80 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     chargerLeaflet().catch(function(){ /* pas de carte : le prix, lui, arrive */ });
   }
 
+  /* ═══ LE TRAJET SE DESSINE (24 décembre 2026) ═══
+     Le départ, le trait, l'arrivée, puis un point qui parcourt la route. Une
+     seule fois par trajet, quand la carte est à l'écran, et jamais si le
+     téléphone demande moins d'animations. Le prix n'attend rien d'ici.
+     Un rond, jamais une voiture : refusée cinq fois. */
+  var DUREE_TRACE_MS = 1500, DUREE_POINT_MS = 2200, TOURS_POINT = 2;
+  var trajetAnime = "", arreterTrajet = null;
+  function animerTrajet(cadre, trace, halo, coeur, depart, arrivee){
+    if(arreterTrajet){ arreterTrajet(); arreterTrajet = null; }
+    var cle = JSON.stringify([trace[0], trace[trace.length >> 1], trace[trace.length - 1], trace.length]);
+    if(cle === trajetAnime || !window.IntersectionObserver || !window.requestAnimationFrame
+       || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var traits = [halo.getElement(), coeur.getElement()];
+    var p1 = depart.getElement().querySelector(".carte-point");
+    var p2 = arrivee.getElement().querySelector(".carte-point");
+    var image = 0, point = null, fini = false;
+    function entier(){
+      traits.forEach(function(t){ t.removeAttribute("pathLength"); t.style.strokeDasharray = t.style.strokeDashoffset = ""; });
+      p2.classList.remove("attend");
+    }
+    /* « pathLength » vaut 1 quelle que soit l'échelle : la carte peut se
+       recadrer pendant l'animation sans que le trait se casse. */
+    traits.forEach(function(t){
+      t.setAttribute("pathLength", "1");
+      t.style.strokeDasharray = "1 1.1"; t.style.strokeDashoffset = "1.05";
+    });
+    p2.classList.add("attend");
+    function boucle(duree, pas, apres){
+      var debut = 0;
+      image = requestAnimationFrame(function suite(t){
+        if(fini) return;
+        debut = debut || t;
+        var x = Math.min(1, (t - debut) / duree);
+        pas(x);
+        if(x < 1) image = requestAnimationFrame(suite); else apres();
+      });
+    }
+    function doux(x){ return x < .5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 2) / 2; }
+    function parcourir(tour){
+      if(tour >= TOURS_POINT){ if(point) point.remove(); point = null; return; }
+      if(!point){
+        point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        point.setAttribute("r", "5"); point.setAttribute("fill", "#fff");
+        point.setAttribute("stroke", "#12C4EE"); point.setAttribute("stroke-width", "3");
+        traits[1].parentNode.appendChild(point);
+      }
+      boucle(DUREE_POINT_MS, function(x){
+        var q = traits[1].getPointAtLength(doux(x) * traits[1].getTotalLength());
+        point.setAttribute("cx", q.x); point.setAttribute("cy", q.y);
+        point.style.opacity = Math.min(1, x * 10, (1 - x) * 10);
+      }, function(){ parcourir(tour + 1); });
+    }
+    var guet = new IntersectionObserver(function(vus){
+      if(!vus.some(function(v){ return v.isIntersecting; })) return;
+      guet.disconnect();
+      trajetAnime = cle;
+      p1.classList.add("onde");
+      boucle(DUREE_TRACE_MS, function(x){
+        var reste = 1 - doux(x);
+        traits.forEach(function(t){ t.style.strokeDashoffset = reste * 1.05; });
+      }, function(){
+        entier();
+        p2.classList.add("onde");
+        parcourir(0);
+      });
+    }, { threshold:.5 });
+    guet.observe(cadre);
+    arreterTrajet = function(){
+      fini = true; guet.disconnect(); cancelAnimationFrame(image);
+      if(point) point.remove();
+      entier();
+    };
+  }
+
   var carteTrajet = null;
   function tracerCarte(trace, a, b){
     var cadre = document.getElementById("carteTrajet");
@@ -9564,19 +9645,17 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       /* DEUX TRAITS SUPERPOSÉS, sur la carte sombre : un halo cyan large et
          transparent dessous, un cœur clair dessus. L'éclat vient du filtre
          posé sur le calque (voir .carte-trajet .leaflet-overlay-pane). */
-      L.polyline(trace, { color:"#12C4EE", weight:10, opacity:.35, lineCap:"round", lineJoin:"round" }).addTo(groupe);
-      L.polyline(trace, { color:"#E6FAFF", weight:3.5, opacity:1, lineCap:"round", lineJoin:"round" }).addTo(groupe);
+      var halo = L.polyline(trace, { color:"#12C4EE", weight:10, opacity:.35, lineCap:"round", lineJoin:"round" }).addTo(groupe);
+      var coeur = L.polyline(trace, { color:"#E6FAFF", weight:3.5, opacity:1, lineCap:"round", lineJoin:"round" }).addTo(groupe);
       var pastille = function(couleur){
         return L.divIcon({ className:"",
-          html:'<span style="display:block;width:13px;height:13px;border-radius:50%;'
-             + 'background:' + couleur + ';border:2.5px solid #fff;'
-             + 'box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>',
+          html:'<span class="carte-point" style="background:' + couleur + '"></span>',
           iconSize:[13,13], iconAnchor:[6.5,6.5] });
       };
       /* Sur fond sombre, le départ noir disparaissait : il passe en bleu nuit
          cerclé de blanc, l'arrivée prend le cyan du tracé. */
-      L.marker([a.lat, a.lon], { icon:pastille("#16232B"), interactive:false }).addTo(groupe);
-      L.marker([b.lat, b.lon], { icon:pastille("#12C4EE"), interactive:false }).addTo(groupe);
+      var depart = L.marker([a.lat, a.lon], { icon:pastille("#16232B"), interactive:false }).addTo(groupe);
+      var arrivee = L.marker([b.lat, b.lon], { icon:pastille("#12C4EE"), interactive:false }).addTo(groupe);
       carteTrajet.fitBounds(L.latLngBounds(trace), { padding:[22,22] });
       /* La carte est dessinée pendant que son cadre vient d'apparaître :
          Leaflet a mesuré une hauteur qui pouvait encore valoir zéro, et la
@@ -9586,6 +9665,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         carteTrajet.invalidateSize();
         carteTrajet.fitBounds(L.latLngBounds(trace), { padding:[22,22] });
       }, 60);
+      /* Une animation qui échoue ne coûte ni la carte ni la réservation. */
+      try{ animerTrajet(cadre, trace, halo, coeur, depart, arrivee); }catch(e){}
     }).catch(function(){
       cadre.hidden = true;   // pas de carte, et rien d'autre ne change
     });
