@@ -28,6 +28,7 @@ import { readFile, stat } from 'node:fs/promises';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { extname, join, normalize } from 'node:path';
+import { ecartsRepli } from './.github/scripts/repli-grille.mjs';
 
 const ok = [], ko = []; const check = (n, c, d = '') => (c ? ok : ko).push(n + (d ? ' — ' + d : ''));
 const errs = [];
@@ -87,6 +88,39 @@ const PAGE_DISNEY = 'transfert-disneyland-paris.html';
     .map(s => html.indexOf(`<script src="${s}" defer></script>`));
   check(`${PAGE_DISNEY} : charge config.js, itineraire-partage.js et prix.js (defer) avant prix-forfaits.js`,
     ordre.every(i => i > 0) && ordre.every((v, i) => i === 0 || v > ordre[i - 1]), ordre.join(','));
+}
+
+// ─── 1 bis. Le monitoring compare le repli à la grille du serveur ──────
+/* 15 décembre 2026 : le serveur portait CDG 80 € et Orly 70 € en berline,
+   le repli (et donc les pages) 70 € et 55 €. La page CDG annonçait 80 €, le
+   formulaire 90 €, et rien ne le voyait. « ecartsRepli » (repli-grille.mjs)
+   est le juge du monitoring : la grille du serveur bâtie ici à la main
+   depuis config.js doit donner zéro écart, et chaque valeur changée côté
+   serveur doit être nommée — le forfait, la gamme et les deux montants. */
+{
+  const c = x => Math.round(x * 100);
+  const g0 = Object.keys(CONFIG.GRILLE_PUBLIQUE || {})[0];
+  const serveurDe = () => {
+    const v = { tranches_km: CONFIG.GRILLE_PUBLIQUE[g0].tranches.map(t => t.km), forfaits: {}, accueil_centimes: c(ACCUEIL) };
+    for (const g of GAMMES) v[g] = { tranches_centimes: CONFIG.GRILLE_PUBLIQUE[g].tranches.map(t => c(t.prix)), au_dela_km_centimes: c(CONFIG.GRILLE_PUBLIQUE[g].auDela) };
+    for (const f of FORFAITS) { v.forfaits[f.cle] = {}; for (const g of GAMMES) v.forfaits[f.cle][g] = c(f.prix[g]); }
+    return v;
+  };
+  check('repli = serveur : aucun écart', ecartsRepli(CONFIG, serveurDe()).length === 0, ecartsRepli(CONFIG, serveurDe()).join(' | '));
+  const cdg = FORFAITS.find(f => f.cle === 'cdg');
+  const v1 = serveurDe(); v1.forfaits.cdg.berline += 1000;
+  const e1 = ecartsRepli(CONFIG, v1);
+  check('forfait CDG berline changé sur le serveur : un écart, nommé, avec les deux montants',
+    e1.length === 1 && e1[0].includes(cdg.nom) && e1[0].includes('berline')
+      && e1[0].includes(String(cdg.prix.berline + 10)) && e1[0].includes(String(cdg.prix.berline)), e1.join(' | '));
+  const v2 = serveurDe(); v2.accueil_centimes += 500; v2.van.tranches_centimes[0] += 100; delete v2.forfaits.orly;
+  const e2 = ecartsRepli(CONFIG, v2);
+  check('accueil, tranche et forfait absent : chacun nommé', e2.length === 2 + GAMMES.length
+    && e2.some(x => x.startsWith('accueil')) && e2.some(x => x.startsWith('van, jusqu')) && e2.filter(x => x.includes('Orly')).length === GAMMES.length, e2.join(' | '));
+  check('grille du serveur illisible : un écart, jamais un accord', ecartsRepli(CONFIG, null).length === 1);
+  const verif = fs.readFileSync('.github/scripts/verifier-production.mjs', 'utf8');
+  check('verifier-production.mjs appelle ecartsRepli sur le config.js SERVI et la grille du serveur',
+    /ecartsRepli\(bac\.window\.ELA_CONFIG/.test(verif) && /fetch\(BASE \+ "config\.js/.test(verif) && /grille_publique\?select=valeur/.test(verif));
 }
 
 // ─── 2. Le script parle au même serveur, avec les mêmes clés ───────────
