@@ -101,7 +101,7 @@ await p.waitForTimeout(500);
 await p.locator('.langues button[data-langue="en"]').click();
 await p.waitForTimeout(250);
 check('un appui sur EN passe le site public en anglais',
-  (await p.locator('[data-t="btn_prix"]').textContent())==='See my price',
+  (await p.locator('[data-t="btn_prix"]').textContent())==='Estimate the price',
   await p.locator('[data-t="btn_prix"]').textContent());
 
 /* LE BANDEAU D'ACCUEIL BASCULE EN ENTIER — ses CINQ lignes.
