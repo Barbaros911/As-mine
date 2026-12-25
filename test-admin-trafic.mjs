@@ -616,7 +616,7 @@ try {
 
   /* ── 13. CE QUE LES CHIFFRES VEULENT DIRE (9 décembre 2026) ──
      La période et son fuseau, la date du changement de mesure, les petits
-     volumes, ce qui arrive après « Voir mon prix », la qualité du trafic, et
+     volumes, ce qui arrive après « Estimez le prix », la qualité du trafic, et
      les demandes que le SERVEUR a reçues — puis l'écran d'un serveur pas
      encore mis à jour (« hier »), qui ne doit afficher aucun faux zéro. */
   await partie('13', async () => {
@@ -632,7 +632,7 @@ try {
       const li = b && [...b.querySelectorAll('.trf-ligne')].find(x => x.querySelector('.trf-ligne-lib').textContent === l);
       return li ? li.querySelector('.trf-ligne-n').textContent : null;
     }, [titre, lib]);
-    const AP = 'Après « Voir mon prix »';
+    const AP = 'Après « Estimez le prix »';
     check('13 après l\'appui : 39 appuis, 7 arrêtés, 1 échec, 35 écrans, 31 avec montant, 4 à confirmer',
       [await ligne(AP, 'Visites qui ont appuyé'), await ligne(AP, 'Arrêtées par le formulaire'), await ligne(AP, 'Calcul en échec'),
        await ligne(AP, 'Écran des prix ouvert'), await ligne(AP, 'dont avec un montant')].join() === '39,7,1,35,31'

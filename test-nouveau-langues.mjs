@@ -59,11 +59,11 @@ await p.waitForTimeout(500);
 /* LE TÉMOIN DE LANGUE EST LE BOUTON PRINCIPAL, plus le titre du
    formulaire : « Réserver un trajet / Simple, rapide et sécurisé » a été
    retiré avec la vraie accroche — le bandeau au-dessus dit déjà tout ça, et
-   ses 68 px remettaient « Voir mon prix » derrière la barre du bas.
+   ses 68 px remettaient « Estimez le prix » derrière la barre du bas.
    Un témoin doit viser ce qui ne peut pas disparaître : ici, le bouton
    sans lequel il n'y a pas de réservation. */
 check('un navigateur français ouvre en français',
-  (await p.locator('[data-t="btn_prix"]').textContent())==='Voir mon prix');
+  (await p.locator('[data-t="btn_prix"]').textContent())==='Estimez le prix');
 
 /* LE SITE PUBLIC S'OUVRE EN FRANÇAIS POUR TOUT LE MONDE (5 octobre 2026,
    décision de Barbaros). Il suivait la langue du navigateur, et le robot de
@@ -77,7 +77,7 @@ for (const loc of ['en-US', 'de-DE']) {
   await p.waitForTimeout(500);
   const lu = await p.evaluate(()=>[document.documentElement.lang,
     document.querySelector('[data-t="btn_prix"]').textContent].join(' / '));
-  check('le site public ouvre en français, même pour un navigateur ' + loc, lu === 'fr / Voir mon prix', lu);
+  check('le site public ouvre en français, même pour un navigateur ' + loc, lu === 'fr / Estimez le prix', lu);
   await ctx.close();
 }
 /* MAIS LA PAGE DU FLYER easyHotel GARDE LA DÉTECTION : elle n'est pas
@@ -101,7 +101,7 @@ await p.waitForTimeout(500);
 await p.locator('.langues button[data-langue="en"]').click();
 await p.waitForTimeout(250);
 check('un appui sur EN passe le site public en anglais',
-  (await p.locator('[data-t="btn_prix"]').textContent())==='See my price',
+  (await p.locator('[data-t="btn_prix"]').textContent())==='Estimate the price',
   await p.locator('[data-t="btn_prix"]').textContent());
 
 /* LE BANDEAU D'ACCUEIL BASCULE EN ENTIER — ses CINQ lignes.
@@ -148,11 +148,11 @@ check('deux langues et deux seulement', boutons.join('/')==='FR/EN', boutons.joi
 await p.locator('.langues button[data-langue="fr"]').click();
 await p.waitForTimeout(200);
 check('le choix explicite bascule la page',
-  (await p.locator('[data-t="btn_prix"]').textContent())==='Voir mon prix');
+  (await p.locator('[data-t="btn_prix"]').textContent())==='Estimez le prix');
 await p.reload({waitUntil:'domcontentloaded'});
 await p.waitForTimeout(500);
 check('et il survit au rechargement, malgré un navigateur allemand',
-  (await p.locator('[data-t="btn_prix"]').textContent())==='Voir mon prix');
+  (await p.locator('[data-t="btn_prix"]').textContent())==='Estimez le prix');
 
 // --- Aucune clé ne manque : rien ne doit rester en français en anglais ---
 await p.locator('.langues button[data-langue="en"]').click();

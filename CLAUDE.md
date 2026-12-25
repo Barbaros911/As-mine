@@ -221,7 +221,7 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
   `HOTELS` ne sont que le **repli**, qui suit la production. Réglages →
   « Tarifs ». Une grille serveur refusée par `grilleValide` n'est pas
   appliquée, en entier.
-  « Voir mon prix » attend la lecture (`tarifsLus`, 4 s). `test-doc.mjs`
+  « Estimez le prix » attend la lecture (`tarifsLus`, 4 s). `test-doc.mjs`
   compare ces tableaux au code.
 - **La tranche se juge sur la distance affichée** (au dixième : 12,04 km =
   35 €) ; au-delà de 42 km, on repart de la dernière tranche, jamais du km plein.
@@ -313,7 +313,7 @@ Histoire : `memoire/prix-toutes-distances.md`.
   `test-public-retour.mjs`.
 - **« Qui sommes-nous », « Inclus » et les questions** n'annoncent que des
   faits tenus par les CGV : en changer un, c'est relire le contrat. Jamais
-  « VTC » ; pas de second « Voir mon prix ».
+  « VTC » ; pas de second « Estimez le prix ».
 
 Histoire : `memoire/tunnel-client.md`, `memoire/formulaire-public.md`.
 
@@ -367,7 +367,7 @@ Histoire : `memoire/recherche-adresse.md`.
   empêcher de réserver (cadre masqué si elle manque, minuterie de 15 s).
   **lat,lon chez Leaflet** ; tracée **après** `ecran()` ; non manipulable ;
   `detectRetina` ; le drapeau du préfixe est retiré, « © OpenStreetMap »
-  reste (ODbL) ; préchargée au clic sur « Voir mon prix »
+  reste (ODbL) ; préchargée au clic sur « Estimez le prix »
   (`prechargerCarte()`), jamais à l'accueil. Les tuiles OSM sont le point
   faible connu. Pas de carte de trafic au tableau de bord (écartée).
 - Toute suite qui simule OSRM coupe ORS, sinon elle interroge le vrai service.
@@ -815,9 +815,9 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   bas ; au-delà de 1100 px, le formulaire à gauche sous la promesse ; un seul
   bouton principal ; jamais un service qu'il ne fait pas. `test-public-ordinateur.mjs`,
   `memoire/ordinateur.md`.
-- **Le formulaire public** : carte bleu nuit, « Voir mon prix » cyan texte
+- **Le formulaire public** : carte bleu nuit, « Estimez le prix » cyan texte
   bleu nuit, aucun bouton dans le bandeau, en-tête bleu nuit avec la version
-  négative du logo. « Voir mon prix » reste entier au-dessus de la barre à
+  négative du logo. « Estimez le prix » reste entier au-dessus de la barre à
   390×844. **Toujours capturer à 844 px de haut.** `test-public-formulaire.mjs`.
 - **La finition** : une échelle de titres, une recette de carte, un seul bouton
   plein par encart ; pas d'exception « pour ce bloc-là ».

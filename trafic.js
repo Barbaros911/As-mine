@@ -367,7 +367,7 @@
   };
   function apresPrix(t, q){
     var bloc = el("section", "trf-bloc");
-    bloc.appendChild(el("h2", "trf-h2", "Après « Voir mon prix »"));
+    bloc.appendChild(el("h2", "trf-h2", "Après « Estimez le prix »"));
     if(!q){
       bloc.appendChild(el("p", "trf-vide", "Blocages, erreurs et tarifs à confirmer : mesurés dès l'installation de la mise à jour "
         + "du serveur (migration du 9 décembre 2026)."));

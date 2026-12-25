@@ -34,7 +34,7 @@
       parfaitement et ne fait plus rien au clic.
 
    4. CE QUI PERMET DE RÉSERVER EST BIEN LÀ. Deux adresses et le bouton
-      « Voir mon prix ». Sans eux la page est en ligne et ne sert à rien
+      « Estimez le prix ». Sans eux la page est en ligne et ne sert à rien
       — et c'est exactement ce qu'un contrôle de code HTTP ne voit pas.
 
    5. LA DÉMO DES PROFESSIONNELS RESTE FERMÉE. Sans session, elle renvoie
@@ -169,7 +169,7 @@ function indexable(html, entete) {
 const INDISPENSABLES = [
   { sel: "#depart", quoi: "le champ de départ" },
   { sel: "#arrivee", quoi: "le champ d'arrivée" },
-  { sel: '[data-t="btn_prix"]', quoi: "le bouton « Voir mon prix »" },
+  { sel: '[data-t="btn_prix"]', quoi: "le bouton « Estimez le prix »" },
 ];
 
 const origine = new URL(BASE).origin;
