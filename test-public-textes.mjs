@@ -22,6 +22,7 @@
 import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import fs from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
@@ -160,7 +161,16 @@ for (const langue of ['fr', 'en']) {
 }
 
 // 8. Les pages CDG, Orly et « Chauffeur à Paris » suivent la même règle du prix.
-for (const page of ['transfert-cdg-paris.html', 'transfert-orly-paris.html', 'transfert-disneyland-paris.html', 'transfert-cdg-orly.html', 'transfert-beauvais-paris.html', 'transfert-gare-paris.html', 'transfert-salons-paris.html', 'chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html', 'chauffeur-prive-paris.html', 'professionnels/']) {
+/* UNE IMAGE DANS LE BANDEAU DE CHAQUE PAGE (24 décembre 2026) : la classe
+   nomme l'image, la feuille la porte, le fichier existe. */
+for (const [page, css] of [...['transfert-cdg-paris', 'transfert-orly-paris', 'transfert-beauvais-paris', 'transfert-disneyland-paris', 'transfert-cdg-orly', 'transfert-gare-paris', 'transfert-hotel-paris', 'transfert-salons-paris', 'chauffeur-a-l-heure-paris', 'transport-groupes-evenements-paris', 'chauffeur-prive-paris'].map(p => [p + '.html', 'seo-pages.css']),
+  ...['', 'cdg-airport-transfer-paris/', 'orly-airport-transfer-paris/', 'disneyland-paris-airport-transfer/', 'cdg-orly-transfer/'].map(p => ['en/' + p + 'index.html', 'landing.css'])]) {
+  const cle = (fs.readFileSync(page, 'utf8').match(/<section class="hero hero-photo(?: hero-longue)? (hero-[a-z-]+)">/) || [])[1];
+  const photo = cle && (fs.readFileSync(css, 'utf8').match(new RegExp(`\\.${cle}(?:,[^{]*)? \\{ --photo: url\\('/(photos/[^']+)'`)) || [])[1];
+  check(`${page} : son bandeau porte une image qui existe`, !!photo && fs.existsSync(photo), `${cle} → ${photo}`);
+}
+
+for (const page of ['transfert-cdg-paris.html', 'transfert-orly-paris.html', 'transfert-disneyland-paris.html', 'transfert-cdg-orly.html', 'transfert-beauvais-paris.html', 'transfert-gare-paris.html', 'transfert-hotel-paris.html', 'transfert-salons-paris.html', 'chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html', 'chauffeur-prive-paris.html', 'professionnels/']) {
   const p = await ouvrir('fr', 1280, 900, page);
   const corps = await p.evaluate(() => document.body.innerText);
   check(`${page} : la page s'ouvre`, corps.length > 500, corps.length + ' caractères');

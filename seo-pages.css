@@ -113,11 +113,19 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
 /* LA PAGE COURTE (24 décembre 2026) : modèle de la page Gare. Le bouton dans
    le premier écran, des lignes au lieu de cartes, les « + » de l'accueil. */
 .hero-gare { --photo: url('/photos/service-gare.webp'); --cadre: 60% 30%; --cadre-tel: 62% 0; }
+/* Une image par page. Orly, Beauvais et CDG ↔ Orly partagent celle de
+   l'aéroport, et Disneyland celle de Paris, en attendant la leur : une ligne
+   à changer ici ET dans l'autre feuille (seo-pages.css / landing.css). */
+.hero-cdg, .hero-orly, .hero-beauvais, .hero-cdg-orly { --photo: url('/photos/service-aeroport-terminal.webp'); --cadre: 62% 40%; --cadre-tel: 66% 0; }
+.hero-disney, .hero-chauffeur { --photo: url('/photos/accueil-bandeau.jpg'); --cadre: 50% 40%; --cadre-tel: 60% 0; }
+.hero-hotel { --photo: url('/photos/page-hotel.webp'); --cadre: 60% 40%; --cadre-tel: 62% 0; }
 .hero-salons { --photo: url('/photos/service-deplacement-pro.jpg'); --cadre: 50% 40%; --cadre-tel: 82% 0; }
 .hero-heure { --photo: url('/photos/champs-depuis-arc.jpg'); --cadre: 50% 50%; --cadre-tel: 50% -20px; }
 .hero-groupes { --photo: url('/photos/service-salons.webp'); --cadre: 16% 50%; --cadre-tel: 14% -75px; }
 .hero-photo { background: var(--navy-deep); }
 .hero-photo::before { content: ""; position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 1.42; max-width: 100%; background: linear-gradient(90deg, var(--navy-deep) 0, rgba(0, 31, 59, .55) 26%, rgba(0, 31, 59, .08) 60%), var(--photo) var(--cadre)/cover; }
+/* Les textes longs passent sur la photo : le bleu nuit va plus loin. */
+.hero-longue::before { background: linear-gradient(90deg, var(--navy-deep) 0, rgba(0, 31, 59, .9) 34%, rgba(0, 31, 59, .62) 58%, rgba(0, 31, 59, .1) 82%), var(--photo) var(--cadre)/cover; }
 .courte .hero .actions { margin-top: 24px; }
 .courte .content > .bloc:first-child { margin-top: 0; }
 .courte h2 { font-size: 24px; letter-spacing: -.3px; }
@@ -138,7 +146,8 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
 .courte .faq details[open] summary::after { content: "–"; }
 @media (max-width: 760px) {
   .hero-photo { padding: 200px 22px 34px; background: linear-gradient(180deg, rgba(0, 31, 59, .05) 0, rgba(0, 31, 59, .25) 130px, #001f3b 270px), var(--photo) var(--cadre-tel)/auto 330px no-repeat #001f3b; }
-  .hero-photo::before { content: none; }
+  .hero-photo.hero-photo::before { content: none; }
+  .hero-longue { padding-top: 158px; background: linear-gradient(180deg, rgba(0, 31, 59, .05) 0, rgba(0, 31, 59, .25) 90px, rgba(0, 31, 59, .82) 158px, #001f3b 225px), var(--photo) var(--cadre-tel)/auto 270px no-repeat #001f3b; }
   .hero-photo h1 { font-size: 34px; line-height: 1.08; letter-spacing: -1px; margin-bottom: 14px; }
   .hero-photo .eyebrow { letter-spacing: 1.2px; }
   .courte .content { padding: 40px 0 46px; }
@@ -150,4 +159,8 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
   .frise { grid-template-columns: 1fr; gap: 18px; }
   .frise li { display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; }
   .frise li::before { grid-row: span 2; margin: 0; }
+}
+/* À 320 px, l'image se réduit : le prix reste visible dès le premier écran. */
+@media (max-width: 359px) {
+  .hero-longue { padding-top: 78px; background: linear-gradient(180deg, rgba(0, 31, 59, .1) 0, rgba(0, 31, 59, .35) 45px, rgba(0, 31, 59, .84) 80px, #001f3b 170px), var(--photo) var(--cadre-tel)/auto 215px no-repeat #001f3b; }
 }

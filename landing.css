@@ -163,6 +163,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;co
   .hero-carte ul{margin:18px 0 0;padding:16px 0 0 18px;border-top:1px solid rgba(110,229,255,.2);color:#e3f2fb;font-size:15px;}
   .hero-carte li{margin:0 0 6px;}
 }
+/* Une image par page. Orly, Beauvais et CDG ↔ Orly partagent celle de
+   l'aéroport, et Disneyland celle de Paris, en attendant la leur : une ligne
+   à changer ici ET dans l'autre feuille (seo-pages.css / landing.css). */
+.hero-cdg, .hero-orly, .hero-beauvais, .hero-cdg-orly { --photo: url('/photos/service-aeroport-terminal.webp'); --cadre: 62% 40%; --cadre-tel: 66% 0; }
+.hero-disney, .hero-chauffeur { --photo: url('/photos/accueil-bandeau.jpg'); --cadre: 50% 40%; --cadre-tel: 60% 0; }
+.hero-accueil { --photo: url('/photos/accueil-paris-nuit-tab.webp'); --cadre: 60% 50%; --cadre-tel: 88% 0; }
+.hero-photo{background:linear-gradient(90deg,var(--navy-deep) 28%,rgba(0,31,59,.3) 100%),var(--photo) var(--cadre)/cover var(--navy-deep);}
+.hero-photo .hero-carte{background:rgba(0,31,59,.84);}
+@media (max-width:760px){
+  .hero-photo{padding-top:158px;background:linear-gradient(180deg,rgba(0,31,59,.05) 0,rgba(0,31,59,.25) 90px,rgba(0,31,59,.82) 158px,#001f3b 225px),var(--photo) var(--cadre-tel)/auto 270px no-repeat #001f3b;}
+}
 /* Trois boutons (la page d'accueil anglaise) : « Get my price » sur toute la
    largeur, les deux aéroports côte à côte dessous — jamais un orphelin. */
 .sens.trois{grid-template-columns:1fr 1fr;}
