@@ -338,3 +338,10 @@ sans ☰, exprès : pages des hôtels, réception, démo, admin.
   française et son équivalent anglais ont la même. **Provisoire** : Orly,
   Beauvais et CDG ↔ Orly partagent l'image de l'aéroport, Disneyland celle de
   « Chauffeur privé ». Changer une image : `seo-pages.css` et `landing.css`.
+
+## « Estimez le prix », plus « Voir mon prix » (25 décembre 2026)
+
+Demande du client : tous les boutons et titres qui disaient « Voir mon prix »
+ou « Voyez votre prix » disent « Estimez le prix » (« Estimate the price » en
+anglais), pages des hôtels comprises. Les notes et les tests plus anciens qui
+citent « Voir mon prix » parlent du même bouton (`btn_prix`).

@@ -92,7 +92,7 @@
     vol_aide_depart:"Le chauffeur suit votre vol et ajuste l'heure en cas de retard.",
     vol_aide_arrivee:"Pour vous déposer au bon terminal — ils sont à plusieurs kilomètres les uns des autres.",
     date:"Date", heure:"Heure", passagers:"Passagers", bagages:"Bagages",
-    btn_prix:"Voir mon prix", calcul:"Calcul du prix…",
+    btn_prix:"Estimez le prix", calcul:"Calcul du prix…",
     /* LA LIGNE SOUS LE BOUTON NE PARLE PLUS D'ANNULATION (septembre 2026, à
        sa demande) : « le client ne paie que le chauffeur », il n'y a donc
        rien à annuler côté site, et promettre la gratuité d'un geste qui ne
@@ -346,7 +346,7 @@
     vol_aide_depart:"Your chauffeur tracks your flight and adjusts the time if it is delayed.",
     vol_aide_arrivee:"So we drop you at the right terminal — they are several kilometres apart.",
     date:"Date", heure:"Time", passagers:"Passengers", bagages:"Luggage",
-    btn_prix:"See my price", calcul:"Calculating the price…",
+    btn_prix:"Estimate the price", calcul:"Calculating the price…",
     engagements:"Included in every ride", inclus_sur:"NO EXTRA CHARGE",
     eng1:"60 min waiting included", eng1s:"at the airport with your flight no. · 30 min elsewhere",
     eng2:"Price agreed in advance", eng2s:"never recalculated on arrival",

@@ -1001,8 +1001,8 @@ for (const [url, quoi] of [['', 'le site public'], ['?h=easyhotel-aeroville', 'l
   check('sur ' + quoi + ', rien n\'a été déplacé',
     !(await dansFormulaire('listeVehicules')) && !(await dansFormulaire('blocCoordonnees'))
     && !(await dansFormulaire('blocPaiement')));
-  check('sur ' + quoi + ', le bouton dit toujours « Voir mon prix »',
-    (await p.locator('#btnVoirPrix').textContent()).trim() === 'Voir mon prix');
+  check('sur ' + quoi + ', le bouton dit toujours « Estimez le prix »',
+    (await p.locator('#btnVoirPrix').textContent()).trim() === 'Estimez le prix');
   check('sur ' + quoi + ', le nom reste exigé : personne ne retrouvera le client sans lui',
     (await p.locator('#blocCoordonnees .bloc-titre').textContent()).trim() === 'Vos coordonnées');
 }
