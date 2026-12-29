@@ -45,8 +45,9 @@ l'outil de mots-clés de Google Ads.
 - **Sièges bébé et rehausseurs : possibles.** Le formulaire public n'a PAS de
   case pour le demander (`blocNote` est réservé aux hôtels, sa décision) : les
   pages disent « par WhatsApp ou par téléphone ». Les pages Disneyland
-  écrivaient « précisez dans votre demande » sans champ où le faire. Ni prix
-  ni gratuité annoncés : pas tranché.
+  écrivaient « précisez dans votre demande » sans champ où le faire. **« Gratuit »**
+  (sa réponse) : dit sur chaque page qui en parle, dans les trois langues, sans
+  jamais garantir qu'un chauffeur équipé soit libre.
 - **On répond aux clients espagnols** : cinq pages `/es/`. Le moteur, les CGV et
   le bon restent FR et EN ; chaque page le dit et propose WhatsApp en
   espagnol. Le chauffeur, lui, n'est pas promis hispanophone.

@@ -66,6 +66,16 @@ for (const page of plan) {
   }
 }
 check('les faits communs sont identiques sur toutes les pages espagnoles', communs.every(c => c === communs[0]));
+/* LE SIÈGE ENFANT EST GRATUIT (Barbaros, 29/12/2026) : toute page qui le
+   propose le dit, sinon le client demande ou croit à un supplément. */
+{
+  let n = 0;
+  for (const [u] of (await readFile('site/sitemap.xml', 'utf8')).matchAll(/(?<=elatransfer\.com)\/[^<]*/g)) {
+    const phrase = (await readFile(await fichier(u), 'utf8')).match(/(Siège bébé|A baby seat|Silla de bebé)[^:]*:/); if (!phrase) continue;
+    n++; check(`${u} : le siège enfant est dit gratuit`, /gratuit|free of charge|gratis/.test(phrase[0]), phrase[0]);
+  }
+  check('des pages proposent le siège enfant, dans les trois langues', n >= 3, n);
+}
 await b.close(); s.close();
 console.log(`${ok.length} contrôles au vert`); ko.forEach(x => console.log('ÉCHEC : ' + x));
 process.exit(ko.length ? 1 : 0);
