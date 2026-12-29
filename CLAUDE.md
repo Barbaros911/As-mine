@@ -312,8 +312,8 @@ Histoire : `memoire/prix-toutes-distances.md`.
   « Confirmer ». Changer de champ ferme la liste d'adresses.
   `test-public-retour.mjs`.
 - **« Qui sommes-nous », « Inclus » et les questions** n'annoncent que des
-  faits tenus par les CGV : en changer un, c'est relire le contrat. Jamais
-  « VTC » ; pas de second « Estimez le prix ».
+  faits tenus par les CGV : en changer un, c'est relire le contrat ;
+  pas de second « Estimez le prix ».
 
 Histoire : `memoire/tunnel-client.md`, `memoire/formulaire-public.md`.
 
@@ -797,7 +797,7 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   `/professionnels/`. Le titre dit le métier ; jamais « solution »,
   « mobilité », « plateforme », « conciergerie », « canal » ; « Prix annoncé à
   l'avance » pour vendre ; le chauffeur, « professionnel indépendant, sous sa
-  propre carte professionnelle et son assurance », jamais « taxi » ni « VTC »,
+  propre carte professionnelle et son assurance », jamais « taxi »,
   **sans contrôle de papiers promis** ; aucun client cité ; « Mise en place
   gratuite » tant qu'aucun hôtel ne paie ; ni « Elatransfer Pro » ni sélecteur
   sans compte pro. `test-public-textes.mjs`. `memoire/textes-publics.md`,
@@ -832,9 +832,11 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   adresse ; aucun lien public vers `/application.html`.
   `memoire/marque-et-referencement.md`, `memoire/seo-international.md`,
   `memoire/seo-indexation.md`.
-- **Pages FR CDG, Orly, Disneyland, chauffeur** : « Bon à savoir », liens
-  légaux, barre du pouce, sans commentaire HTML ; forfaits serveur
-  (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
+- **Pages FR** : liens légaux, barre du pouce, sans commentaire HTML ;
+  forfaits serveur (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
+- **Mots-clés** : « VTC » permis en français, espagnol ; jamais
+  « taxi » ni « cab » (DGCCRF). Siège enfant : par WhatsApp, téléphone.
+  `/es/` : formulaire anglais. `memoire/mots-cles.md`.
 
 ## Les outils internes : pilotage, démo, trafic
 
@@ -899,8 +901,5 @@ Histoire : `memoire/tests-et-controles.md`.
 2. **Les vraies fiches des chauffeurs** dans le carnet, avec les copies de
    leurs papiers.
 3. **Une sauvegarde par semaine** de l'admin (un double hors serveur).
-4. **Fermer puis rouvrir l'admin** sur chaque appareil après une mise en ligne
-   qui le touche.
-5. La clé Mapbox reste un confort, pas un manque (voir plus haut).
-
-Ce qui restait à faire en septembre : `memoire/chantiers-septembre.md`.
+4. **Rouvrir l'admin** sur chaque appareil après une mise en ligne qui le touche.
+Septembre : `memoire/chantiers-septembre.md`.
