@@ -37,7 +37,11 @@
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"],
         ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"]]
   };
-  function lg(){ return document.documentElement.lang === "en" ? "en" : "fr"; }
+  /* Les pages en neuf langues (29/12/2026) portent leurs mots et leurs liens
+     dans la page ; hors du français, tout le reste du site parle anglais. */
+  var ICI = document.getElementById("mm-langue");
+  if(ICI){ ICI = JSON.parse(ICI.textContent); MOTS[ICI.code] = ICI.mots; PAGES[ICI.code] = ICI.pages; }
+  function lg(){ return ICI ? ICI.code : document.documentElement.lang === "en" ? "en" : "fr"; }
   function trouver(s){ return document.querySelector(s); }
   function el(balise, classe, texte){
     var e = document.createElement(balise);
@@ -62,7 +66,7 @@
     var ecrireLangues = function(){
       langues.textContent = "";
       langues.setAttribute("aria-label", MOTS[lg()].langue);
-      [["fr","Français","/"],["en","English","/en/"]].forEach(function(x){
+      (ICI ? [[ICI.code, ICI.nom, ICI.accueil], ["en","English","/en/"]] : [["fr","Français","/"],["en","English","/en/"]]).forEach(function(x){
         var ici = x[0] === lg(), e = el(ici ? "span" : "a", "", x[0].toUpperCase());
         if(ici) e.setAttribute("aria-current", "true");
         else {
@@ -135,7 +139,7 @@
 
     if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));
     if(demo) corps.appendChild(lien("mm-lien", M.reserver, l === "en" ? "/?lang=en" : "/"));
-    corps.appendChild(lien("mm-lien", M.pros, l === "en" ? "/professionnels/?lang=en" : "/professionnels/"));
+    if(M.pros) corps.appendChild(lien("mm-lien", M.pros, l === "en" ? "/professionnels/?lang=en" : "/professionnels/"));
     corps.appendChild(accueil
       ? lien("mm-lien", M.questions, "#questions", comme('.entete-nav [data-defiler="questions"]'))
       : lien("mm-lien", M.questions, trouver("#t-faq") ? "#t-faq" : trouver("#questions") ? "#questions" : l === "en" ? "/en/#faq" : "/#questions"));
@@ -154,7 +158,7 @@
     var bas = el("div", "mm-bas");
     bas.appendChild(accueil
       ? lien("mm-legal", M.legal, "/?doc=mentions", comme('.pied-lien[data-ecran="ecran-contact"]'))
-      : lien("mm-legal", M.legal, l === "en" ? "/?lang=en&doc=mentions" : "/?doc=mentions"));
+      : lien("mm-legal", M.legal, l === "fr" ? "/?doc=mentions" : "/?lang=en&doc=mentions"));
     corps.appendChild(bas);
     menu.appendChild(corps);
   }

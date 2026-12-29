@@ -1138,8 +1138,11 @@ for (const large of [1024, 1280, 1440]) {
   const liensEn = await ps.$$eval('a[href]', l => l.map(a => a.getAttribute('href').split('#')[0]));
   await ps.goto(SITE + '/', { waitUntil: 'domcontentloaded' });
   for (const chemin of pagesSeo.filter(c => c !== '')) {
-    const sousEn = chemin.startsWith('en/') && chemin !== 'en/';
-    check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
+    /* Les neuf langues (29/12/2026) : l'accueil de chacune est lié depuis /en/ ;
+       ses pages, depuis cet accueil (test-langues). */
+    const autreLangue = /^[a-z]{2}\//.test(chemin) && !chemin.startsWith('en/');
+    const sousEn = (chemin.startsWith('en/') && chemin !== 'en/') || /^[a-z]{2}\/$/.test(chemin) && chemin !== 'en/';
+    if (!autreLangue || sousEn) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
       (sousEn ? liensEn : liensAccueil).includes('/' + chemin));
     await ps.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const lu = await ps.evaluate(() => ({
@@ -1151,8 +1154,10 @@ for (const large of [1024, 1280, 1440]) {
     check(`${chemin} : jamais « VTC » dans le titre, la description ou les données`, !/VTC/.test(lu.tete + lu.ld.join(' ')));
     let prov = ''; try { prov = (JSON.parse(lu.ld[0]).provider || {})['@id']; } catch (e) {}
     check(`${chemin} : désigne l'entreprise #organisation`, prov === 'https://elatransfer.com/#organisation', prov);
-    const mots = lu.texte.split(/\s+/).filter(Boolean).length;
+    /* Le chinois n'a pas d'espaces : deux caractères y valent un mot. */
+    const mots = lu.langue.startsWith('zh') ? Math.floor((lu.texte.match(/\p{Script=Han}/gu) || []).length / 2) : lu.texte.split(/\s+/).filter(Boolean).length;
     check(`${chemin} : plus qu'une coquille (au moins 250 mots)`, mots >= 250, mots + ' mots');
+    if (autreLangue) continue; // ses réponses : test-langues
     // LA PAGE DES PROFESSIONNELS (8 octobre 2026) répond à des questions
     // que l'accueil ne pose pas (coût pour l'hôtel, engagement, données) :
     // celles-là sont éprouvées par test-pro-page. Celle qu'elle partage

@@ -20,6 +20,12 @@
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%;}
 body{margin:0;color:var(--ink);background:#fff;
   font:16px/1.6 'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;}
+/* Figtree n'a ni cyrillique ni chinois : la police de l'appareil, entière. */
+:lang(ru) body,:lang(ru){font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+:lang(zh) body,:lang(zh){font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;}
+/* Le turc met un point sur le I majuscule : « DİSNEYLAND » serait faux. */
+:lang(tr) .surtitre{text-transform:none;letter-spacing:.04em;}
+.liens.langues{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);}
 a{color:inherit;}
 img{max-width:100%;}
 /* Le lien d'évitement est rogné, pas repoussé hors de l'écran : un élément
