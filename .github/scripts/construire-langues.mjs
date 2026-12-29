@@ -245,7 +245,7 @@ ${p.x.map(([h, t], i) => `    <section class="bloc" aria-labelledby="t-plus${i}"
       <nav class="liens" aria-label="${e(c.autres)}">
         ${PAGES.filter((x) => x !== page).map((x) => `<a href="${chemin(L, x)}">${e(L.p[x].c || L.p[x].h)}</a>`).join('\n        ')}
       </nav>
-      <nav class="liens langues" aria-label="${e(c.langues)}">
+      <nav class="liens autres-langues" aria-label="${e(c.langues)}">
         ${autresLangues(langues, page, L.hreflang)}
       </nav>
     </section>
@@ -307,7 +307,7 @@ async function construire(site) {
     if (l === 'en') {
       const pied = /(<nav class="liens" aria-label="Other transfers">[\s\S]*?<\/nav>)/;
       if (!pied.test(h)) throw new Error(`${f} : liens « Other transfers » introuvables`);
-      h = h.replace(pied, (t) => `${t}\n      <nav class="liens langues" aria-label="Other languages">\n        ${autresLangues(langues, page, 'en')}\n      </nav>`);
+      h = h.replace(pied, (t) => `${t}\n      <nav class="liens autres-langues" aria-label="Other languages">\n        ${autresLangues(langues, page, 'en')}\n      </nav>`);
     }
     fs.writeFileSync(f, h);
   }

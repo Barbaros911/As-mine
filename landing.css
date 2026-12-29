@@ -25,7 +25,7 @@ body{margin:0;color:var(--ink);background:#fff;
 :lang(zh) body,:lang(zh){font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;}
 /* Le turc met un point sur le I majuscule : « DİSNEYLAND » serait faux. */
 :lang(tr) .surtitre{text-transform:none;letter-spacing:.04em;}
-.liens.langues{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);}
+.liens.autres-langues{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);}
 a{color:inherit;}
 img{max-width:100%;}
 /* Le lien d'évitement est rogné, pas repoussé hors de l'écran : un élément
