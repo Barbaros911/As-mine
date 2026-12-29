@@ -98,3 +98,29 @@ des terminaux tienne au-dessus de la barre du bas, sans monter le haut du
 formulaire hors de l'écran. Pièges : un élément `position:fixed` n'a pas
 d'`offsetParent` ; `scroll-behavior:smooth` interrompt un `scrollBy` lancé
 pendant l'ouverture de la liste. `test-parcours-en` verrouille les deux.
+
+## 29 décembre 2026 — trois pages anglaises de plus
+
+Audit SEO demandé par Barbaros. Trois pages françaises n'avaient aucun
+équivalent anglais, et « /en/ » n'en parlait qu'en une phrase :
+- `/en/beauvais-airport-transfer-paris/` (`en-beauvais`) ↔ `/transfert-beauvais-paris` ;
+- `/en/paris-train-station-transfer/` (`en-gare`) ↔ `/transfert-gare-paris` ;
+- `/en/paris-private-driver/` (`en-chauffeur`) ↔ `/chauffeur-prive-paris`,
+  avec le chauffeur à l'heure (3 heures minimum, sur devis).
+
+Même modèle que CDG et Orly, blocs communs mot pour mot, aucun prix chiffré
+(décision du 2 novembre). Pas de page anglaise « hôtel » : même intention que
+CDG et Orly. La page Disneyland anglaise dit aussi « depuis Paris ». Les onze
+pages françaises déclarent leur fil d'Ariane (`BreadcrumbList`), comme les
+anglaises. Professionnels a ses balises de partage.
+
+Mesuré avant (Lighthouse mobile, site construit servi en local) : accueil 98,
+pages 99, SEO 100 : rien à gagner côté vitesse. Le frein est l'autorité
+(`SEO-AUTORITE.md`) et l'absence de données Search Console.
+
+**Le robots.txt en ligne n'est pas celui du dépôt** (lu en production le
+29/12) : Cloudflare ajoute en tête son bloc « Managed content », qui refuse
+GPTBot, ClaudeBot, Google-Extended, CCBot… Googlebot et Bingbot ne sont pas
+visés, et nos règles restent dessous. C'est un réglage du tableau de bord
+Cloudflare, invisible dans le dépôt : à Barbaros de le garder ou non. Les 18
+pages du plan, elles, étaient identiques au site construit, octet pour octet.

@@ -100,7 +100,9 @@ for (const page of TOUTES) { const en = page.startsWith('/en/'); const p = await
   check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === (page === '/en/' ? '' : page));
   if (en) {
     const t = await p.locator('.mm').innerText(); check(`${page} : menu en anglais`, /Book a ride/.test(t) && /Legal information/.test(t) && !/Réserver|Nos transferts|légales/.test(t));
-    await p.click('.mm a:text-is("FAQ")'); await p.waitForTimeout(700);
+    await p.click('.mm a:text-is("FAQ")');
+    /* La page défile en douceur : on mesure à l'arrêt, jamais en route. */
+    await p.waitForFunction(() => { const y = scrollY, a = window.__y; window.__y = y; return y > 0 && y === a; }, null, { polling: 150, timeout: 5000 }).catch(() => {});
     const y = await p.evaluate(() => [document.querySelector('#t-faq').getBoundingClientRect().top, document.querySelector('.tete').getBoundingClientRect().bottom]);
     check(`${page} : FAQ y descend, titre visible sous l'en-tête`, y[0] >= y[1] && y[0] < 700, y.join(' / '));
   }
