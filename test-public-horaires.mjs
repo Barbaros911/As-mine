@@ -70,7 +70,7 @@ const PAGES = [
   ['/transfert-disneyland-paris', 'fr'], ['/transfert-cdg-orly', 'fr'], ['/transfert-beauvais-paris', 'fr'], ['/transfert-gare-paris', 'fr'], ['/transfert-hotel-paris', 'fr'], ['/transfert-salons-paris', 'fr'], ['/chauffeur-a-l-heure-paris', 'fr'], ['/transport-groupes-evenements-paris', 'fr'],
   ['/chauffeur-prive-paris', 'fr'], ['/professionnels/', 'fr'], ['/404.html', 'fr'], ['/en/404.html', 'en'],
   ['/en/', 'en'], ['/en/cdg-airport-transfer-paris/', 'en'], ['/en/orly-airport-transfer-paris/', 'en'],
-  ['/en/cdg-orly-transfer/', 'en'], ['/en/disneyland-paris-airport-transfer/', 'en'], ['/easyhotel-client/', 'fr'],
+  ['/en/cdg-orly-transfer/', 'en'], ['/en/disneyland-paris-airport-transfer/', 'en'], ['/en/beauvais-airport-transfer-paris/', 'en'], ['/en/paris-train-station-transfer/', 'en'], ['/en/paris-private-driver/', 'en'], ['/easyhotel-client/', 'fr'],
 ];
 for (const [chemin, langue] of PAGES) {
   const p = await ouvrir(390, chemin);

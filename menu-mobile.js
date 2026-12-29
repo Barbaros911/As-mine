@@ -33,8 +33,9 @@
         ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"],
         ["/transfert-gare-paris","Gares"],["/transfert-hotel-paris","Hôtels"],
         ["/transfert-salons-paris","Salons"],["/chauffeur-a-l-heure-paris","À l'heure"],["/transport-groupes-evenements-paris","Groupes"]],
-    en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],
-        ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"]]
+    en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],["/en/beauvais-airport-transfer-paris/","Beauvais"],
+        ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"],
+        ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"]]
   };
   function lg(){ return document.documentElement.lang === "en" ? "en" : "fr"; }
   function trouver(s){ return document.querySelector(s); }

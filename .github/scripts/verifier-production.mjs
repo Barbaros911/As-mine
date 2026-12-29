@@ -144,7 +144,7 @@ const PAGES = [
      l'accueil (le repli « adresse inconnue » de Cloudflare jusqu'au 18/10) répondrait 200
      avec la marque dans le titre. Les pages françaises sont visées à
      l'adresse que Cloudflare sert, sans « .html ». */
-  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-orly-transfer/"]
+  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-orly-transfer/", "beauvais-airport-transfer-paris/", "paris-train-station-transfer/", "paris-private-driver/"]
     .map((c) => ({ chemin: "en/" + c, quoi: `la page anglaise /en/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/en/${c}">`, robots: "index" })),
   ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris"]

@@ -55,6 +55,7 @@
     "fr-cdg": "CDG → Paris", "fr-orly": "Orly → Paris", "fr-chauffeur": "Chauffeur privé Paris", "fr-disneyland": "Disneyland (page FR)",
     "en-accueil": "Anglais · Accueil", "en-cdg": "Anglais · CDG → Paris", "en-orly": "Anglais · Orly → Paris",
     "en-disneyland": "Anglais · Disneyland", "en-cdg-orly": "Anglais · CDG ↔ Orly",
+    "en-beauvais": "Anglais · Beauvais → Paris", "en-gare": "Anglais · Gares de Paris", "en-chauffeur": "Anglais · Chauffeur privé",
     "pro": "Professionnels"
   };
   var SOURCES = {

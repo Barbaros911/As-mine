@@ -93,7 +93,7 @@ const texte = async (p, sel) => (await p.locator(sel).first().textContent().catc
 const visible = async (p, sel) => p.locator(sel).first().isVisible().catch(() => false);
 
 /* ═══ A. Les cinq pages à 390 et 1280 : premier écran, CTA, débordement ═══ */
-const PAGES = ['/en/', '/en/cdg-airport-transfer-paris/', '/en/orly-airport-transfer-paris/', '/en/disneyland-paris-airport-transfer/', '/en/cdg-orly-transfer/'];
+const PAGES = ['/en/', '/en/cdg-airport-transfer-paris/', '/en/orly-airport-transfer-paris/', '/en/disneyland-paris-airport-transfer/', '/en/cdg-orly-transfer/', '/en/beauvais-airport-transfer-paris/', '/en/paris-train-station-transfer/', '/en/paris-private-driver/'];
 for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
   for (const page of PAGES) {
     const v = await visiteur({ viewport: vp });
