@@ -175,8 +175,13 @@ try {
     const de = mesures.find(m => m.corps?.evenement === 'demande_envoyee')?.corps;
     check('1 la demande déposée envoie « demande envoyée », avec la référence du bon et rien d\'autre',
       depots.length === 1 && de && de.detail?.ref === depots[0].ref && Object.keys(de.detail).join() === 'ref', JSON.stringify(de?.detail));
+    const vc = mesures.find(m => m.corps?.evenement === 'vehicule_choisi')?.corps;
+    check('1 la carte de gamme envoie « véhicule choisi », avec la gamme et rien d\'autre',
+      vc && Object.keys(vc.detail || {}).join() === 'gamme' && ['berline', 'van'].includes(vc.detail.gamme), JSON.stringify(vc?.detail));
+    check('1 « Continuer » envoie « récapitulatif vu »', mesures.some(m => m.corps?.evenement === 'recap_vu'));
+    check('1 un dépôt réussi n\'envoie pas « demande échouée »', !mesures.some(m => m.corps?.evenement === 'demande_echouee'));
     const ordre = gestes(mesures).map(g => g.split(':')[1]);
-    const attendu = ['page_vue', 'clic_reserver', 'moteur_ouvert', 'formulaire_commence', 'prix_demande', 'prix_affiche', 'demande_envoyee'];
+    const attendu = ['page_vue', 'clic_reserver', 'moteur_ouvert', 'formulaire_commence', 'prix_demande', 'prix_affiche', 'vehicule_choisi', 'recap_vu', 'demande_envoyee'];
     check('1 l\'ordre des gestes est celui du parcours', attendu.every((e, i) => ordre.indexOf(e) >= 0 && (i === 0 || ordre.indexOf(e) > ordre.indexOf(attendu[i - 1]))), ordre.join(' '));
     /* 2. Rien qui identifie. */
     const tout = mesures.map(m => m.brut).join('\n');
