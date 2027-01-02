@@ -117,6 +117,47 @@ for (const [page, cles] of [['transfert-gare-paris.html', FORFAITS.map(f => f.cl
   check(`${page} : aucun hôtel nommé, aucun partenaire annoncé`, !/easyhotel|partenaire/i.test(html));
 }
 
+/* LES PAGES ANGLAISES (2 janvier 2027) : le même forfait que leur page
+   française, écrit « €80 », relu au serveur par le même script. */
+const PAGES_EN = [['cdg-airport-transfer-paris', ['cdg', 'cdg']], ['orly-airport-transfer-paris', ['orly', 'orly']],
+  ['disneyland-paris-airport-transfer', ['disney']], ['paris-train-station-transfer', FORFAITS.map(f => f.cle).sort()]];
+const eurosEn = n => '€' + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(n));
+for (const [dossier, cles] of PAGES_EN) {
+  const page = `en/${dossier}/index.html`, html = fs.readFileSync(page, 'utf8');
+  const lignes = [...html.matchAll(/<tr data-forfaits="([a-z]+)">([\s\S]*?)<\/tr>/g)];
+  check(`${page} : une ligne par trajet au forfait`, JSON.stringify(lignes.map(l => l[1]).sort()) === JSON.stringify([...cles].sort()), lignes.map(l => l[1]).join(','));
+  for (const [, cle, l] of lignes) for (const g of GAMMES) {
+    const m = l.match(new RegExp(`data-gamme="${g}"( data-accueil)?>([^<]*)<`)) || [];
+    check(`${page} : ${cle} ${g} = config.js`, m[2] === eurosEn(attendu(cle, g, !!m[1])), m[2]);
+  }
+  check(`${page} : charge prix-forfaits.js après prix.js`, html.indexOf('"/prix-forfaits.js"') > html.indexOf('"/prix.js"') && html.indexOf('"/prix.js"') > html.indexOf('"/config.js"'));
+}
+/* LES TRAJETS HORS FORFAIT (2 janvier 2027) : la ligne porte la distance
+   mesurée ([data-km], une ou deux bornes) et le montant écrit est celui que
+   le formulaire calcule pour elle — le VRAI prixTranches, sur config.js. */
+const bacR = { window: bac.window }; bacR.self = bac.window; bacR.globalThis = bac.window;
+vm.runInNewContext(fs.readFileSync('itineraire-partage.js', 'utf8'), bacR);
+const prixTranches = (bac.window.ELA_ROUTE || {}).prixTranches;
+const PAGES_KM = [], LIGNES_KM = h => [...h.matchAll(/<tr data-km="([\d. ]+)">([\s\S]*?)<\/tr>/g)];
+for (const page of [...fs.readdirSync('.').filter(f => f.endsWith('.html')), ...fs.readdirSync('en').filter(d => !/\./.test(d)).map(d => `en/${d}/index.html`)]) {
+  const html = fs.readFileSync(page, 'utf8'), en = page.startsWith('en/');
+  const lignes = LIGNES_KM(html); if (!lignes.length) continue;
+  PAGES_KM.push(page);
+  for (const [, kms, l] of lignes) for (const g of GAMMES) {
+    const m = l.match(new RegExp(`data-gamme="${g}"( data-accueil)?>([^<]*)<`)) || [];
+    const [a, b2] = [kms.split(' ')[0], kms.split(' ').pop()].map(k => prixTranches(CONFIG.GRILLE_PUBLIQUE[g], Number(k)) + (m[1] ? ACCUEIL : 0));
+    const voulu = a === b2 ? (en ? eurosEn(a) : euros(a)) : en ? eurosEn(a) + '–' + eurosEn(b2) : a + ' à ' + euros(b2);
+    check(`${page} : ${kms} km, ${g} = le calcul du formulaire`, (m[2] || '').replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') === voulu.replace(/\s/g, ' '), `${m[2]} ; attendu ${voulu}`);
+  }
+  check(`${page} : charge prix-forfaits.js après prix.js`, html.indexOf('"/prix-forfaits.js"') > html.indexOf('"/prix.js"') && html.indexOf('"/prix.js"') > html.indexOf('"/itineraire-partage.js"'));
+}
+check('des pages portent un prix à la distance', PAGES_KM.length >= 2, PAGES_KM.join(', '));
+/* L'ACCUEIL À 0 € N'EST JAMAIS UN SUPPLÉMENT (2 janvier 2027) : la page
+   Disneyland disait encore « s'ajoute au forfait » après le 16 décembre,
+   quand la page Gare et le formulaire le comptaient compris. */
+if (ACCUEIL === 0) for (const page of fs.readdirSync('.').filter(f => /^(transfert|chauffeur|transport)-.*\.html$/.test(f)))
+  check(`${page} : l'accueil n'est pas annoncé en supplément`, !/accueil[^.<]*s[’']ajoute/i.test(fs.readFileSync(page, 'utf8')));
+
 /* LES PAGES SUR DEVIS (24 décembre 2026) n'écrivent aucun montant : le prix
    se communique (CGV art. 1), un chiffre ici serait inventé. */
 for (const page of ['chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html'])
@@ -293,6 +334,20 @@ const f2 = await prixFormulaire(GRILLE, 'paris-orly');
 check('même grille : le formulaire Paris → Orly donne le montant de la page (berline, van)',
   f2.berline === SERVEUR.orly.berline[1] && f2.van === SERVEUR.orly.van[1], JSON.stringify(f2.cartes));
 
+// 4 ter. Les lignes à la distance : le serveur remplace, le muet laisse.
+for (const page of PAGES_KM) for (const grille of ['muet', GRILLE]) {
+  const p = await ouvrir(page.replace('index.html', ''), grille);
+  const lus = await p.evaluate(() => [...document.querySelectorAll('[data-km] td[data-gamme]')].map(td => ({
+    g: td.dataset.gamme, acc: td.hasAttribute('data-accueil'), km: td.parentNode.dataset.km.split(' ').map(Number), t: td.textContent.replace(/\s/g, ' ') })));
+  const nombres = t => (t.match(/\d+/g) || []).map(Number);
+  check(`${page}, ${grille === 'muet' ? 'serveur muet : le repli' : 'serveur qui répond : sa grille et son accueil'}`, lus.length > 0 && lus.every(x => {
+    const gr = grille === 'muet' ? CONFIG.GRILLE_PUBLIQUE[x.g] : { tranches: GRILLE.tranches_km.map((km, i) => ({ km, prix: GRILLE[x.g].tranches_centimes[i] / 100 })), auDela: GRILLE[x.g].au_dela_km_centimes / 100 };
+    const v = [...new Set([x.km[0], x.km[x.km.length - 1]].map(k => prixTranches(gr, k) + (x.acc ? (grille === 'muet' ? ACCUEIL : GRILLE.accueil_centimes / 100) : 0)))];
+    return JSON.stringify(nombres(x.t)) === JSON.stringify(v);
+  }), lus.map(x => x.t).join(' | '));
+  await p.context().close();
+}
+
 // 4 bis. La page Disneyland : repli sans serveur, montants du serveur sinon.
 {
   let p = await ouvrir(PAGE_DISNEY, 'muet');
@@ -311,6 +366,19 @@ check('même grille : le formulaire Paris → Orly donne le montant de la page (
     check(`${PAGE_DISNEY} à ${w} px : rien ne déborde`, d <= 0, String(d));
     await p.context().close();
   }
+}
+
+// 4 ter. Une page anglaise : repli, puis serveur, au format anglais.
+{
+  const lireEn = p => p.evaluate(() => [...document.querySelectorAll('.tarifs td[data-gamme]')].map(td => td.textContent));
+  const page = 'en/cdg-airport-transfer-paris/';
+  let p = await ouvrir(page, 'muet');
+  check(`${page}, serveur muet : le repli`, JSON.stringify(await lireEn(p)) === JSON.stringify([true, false].flatMap(a => GAMMES.map(g => eurosEn(attendu('cdg', g, a))))));
+  await p.context().close();
+  p = await ouvrir(page, GRILLE);
+  const lu = await lireEn(p);
+  check(`${page}, serveur qui répond : ses montants`, JSON.stringify(lu) === JSON.stringify([0, 1].flatMap(i => GAMMES.map(g => '€' + SERVEUR.cdg[g][i]))), lu.join(' | '));
+  await p.context().close();
 }
 
 // 5. Grille qui cloche : refusée des deux côtés.

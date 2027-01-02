@@ -80,6 +80,18 @@
       </aside>
       </div>
     </section>
+    <section class="bloc" aria-labelledby="t-tarifs">
+      <h2 id="t-tarifs">Beauvais – Paris: an example price</h2>
+      <p class="intro">To the centre of Paris (Châtelet), about 81 km.</p>
+      <table class="tarifs" aria-labelledby="t-tarifs">
+        <thead><tr><th scope="col">Journey</th><th scope="col">Berline</th><th scope="col">Van</th></tr></thead>
+        <tbody>
+          <tr data-km="81.4"><th scope="row">Beauvais → Paris</th><td data-gamme="berline" data-accueil>€190</td><td data-gamme="van" data-accueil>€280</td></tr>
+          <tr data-km="81.5"><th scope="row">Paris → Beauvais</th><td data-gamme="berline">€190</td><td data-gamme="van">€280</td></tr>
+        </tbody>
+      </table>
+      <p class="tarifs-notes">Price per vehicle, not per person, by day and by night. Berline (saloon car) up to 4 passengers, van up to 7. The meet-and-greet with a name sign is included from the airport. Allow 85 to 90 minutes to central Paris without traffic jams, and more at rush hour.</p>
+    </section>
     <section class="bloc" aria-labelledby="t-inclus">
       <div class="inclus">
         <div class="inclus-tete"><h2 id="t-inclus">Included in every ride</h2><span>NO EXTRA CHARGE</span></div>
@@ -186,5 +198,9 @@
   </nav>
   <script src="/menu-mobile.js" defer></script>
   <script src="/mesure.js" defer></script>
+  <script src="/config.js" defer></script>
+  <script src="/itineraire-partage.js" defer></script>
+  <script src="/prix.js" defer></script>
+  <script src="/prix-forfaits.js" defer></script>
 </body>
 </html>

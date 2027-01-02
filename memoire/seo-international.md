@@ -124,3 +124,26 @@ GPTBot, ClaudeBot, Google-Extended, CCBot… Googlebot et Bingbot ne sont pas
 visés, et nos règles restent dessous. C'est un réglage du tableau de bord
 Cloudflare, invisible dans le dépôt : à Barbaros de le garder ou non. Les 18
 pages du plan, elles, étaient identiques au site construit, octet pour octet.
+
+## 2 janvier 2027 — les pages anglaises affichent le prix
+
+Barbaros demande « les vrais tarifs du moteur » sur les pages de trajet, en
+français et en anglais : cela remplace « aucun prix chiffré » (2 novembre) pour
+CDG, Orly, Disneyland, gares et Beauvais. Les pages disaient « you see your
+price before you book » sans le montrer. Aucun prix dans les titres, ni dans
+les données structurées (refusé le 2/11, inchangé).
+
+- Au forfait : `data-forfaits`, comme en français. **Hors forfait :
+  `data-km`**, la distance mesurée avec le calcul du moteur (deux bornes quand
+  elle dépend du terminal) ; `prix-forfaits.js` appelle le même `prixTranches`.
+  Beauvais → Châtelet : 81,4 km, 79 min mesurées.
+- La page Disneyland française disait encore l'accueil en gare « s'ajoute au
+  forfait », quinze jours après son passage à 0 € : un contrôle le refuse.
+- Titres français : « VTC aéroport Orly… » ; le mot « aéroport » manquait,
+  quand presque toutes les suggestions de Google le portent.
+- Les durées écrites sont les mesures plus 5 à 10 min, comme le formulaire.
+
+**À savoir : l'adresse d'openrouteservice du moteur ne répond plus** (410,
+« not available anymore » depuis le 24/11/2026, remplacée par
+`api.heigit.org/openrouteservice`). Le moteur se rabat sur OSRM : le prix sort,
+mais les péages ne sont plus détectés. Moteur non touché : accord demandé.

@@ -78,6 +78,19 @@
       </aside>
       </div>
     </section>
+    <section class="bloc" aria-labelledby="t-tarifs">
+      <h2 id="t-tarifs">From a Paris station: the price, in full</h2>
+      <p class="intro">The same price from every main station inside Paris, day and night, tolls included.</p>
+      <table class="tarifs" aria-labelledby="t-tarifs">
+        <thead><tr><th scope="col">Journey</th><th scope="col">Berline</th><th scope="col">Van</th></tr></thead>
+        <tbody>
+          <tr data-forfaits="cdg"><th scope="row">Station → CDG</th><td data-gamme="berline" data-accueil>€80</td><td data-gamme="van" data-accueil>€110</td></tr>
+          <tr data-forfaits="orly"><th scope="row">Station → Orly</th><td data-gamme="berline" data-accueil>€70</td><td data-gamme="van" data-accueil>€80</td></tr>
+          <tr data-forfaits="disney"><th scope="row">Station → Disneyland</th><td data-gamme="berline" data-accueil>€90</td><td data-gamme="van" data-accueil>€130</td></tr>
+        </tbody>
+      </table>
+      <p class="tarifs-notes">Price per vehicle, not per person. Berline (saloon car) up to 4 passengers, van up to 7. The meet-and-greet with a name sign is included. For any other address, and from Massy or Marne-la-Vallée, the price follows the distance and appears before you send your request.</p>
+    </section>
     <section class="bloc" aria-labelledby="t-inclus">
       <div class="inclus">
         <div class="inclus-tete"><h2 id="t-inclus">Included in every ride</h2><span>NO EXTRA CHARGE</span></div>
@@ -188,5 +201,9 @@
   </nav>
   <script src="/menu-mobile.js" defer></script>
   <script src="/mesure.js" defer></script>
+  <script src="/config.js" defer></script>
+  <script src="/itineraire-partage.js" defer></script>
+  <script src="/prix.js" defer></script>
+  <script src="/prix-forfaits.js" defer></script>
 </body>
 </html>
