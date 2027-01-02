@@ -74,6 +74,9 @@ check('les faits communs sont identiques sur toutes les pages espagnoles', commu
     const phrase = (await readFile(await fichier(u), 'utf8')).match(/(Siège bébé|A baby seat|Silla de bebé)[^:]*:/); if (!phrase) continue;
     n++; check(`${u} : le siège enfant est dit gratuit`, /gratuit|free of charge|gratis/.test(phrase[0]), phrase[0]);
   }
+  /* Toute page de service française le propose : cinq l'avaient oublié. */
+  for (const u of ['transfert-cdg-paris', 'transfert-orly-paris', 'transfert-beauvais-paris', 'transfert-disneyland-paris', 'transfert-cdg-orly', 'transfert-gare-paris', 'transfert-hotel-paris', 'transfert-salons-paris', 'chauffeur-a-l-heure-paris', 'transport-groupes-evenements-paris', 'chauffeur-prive-paris', 'vtc-autour-de-moi'])
+    check(`/${u} : propose le siège enfant`, /Siège bébé ou rehausseur gratuit/.test(await readFile(`site/${u}.html`, 'utf8')));
   check('des pages proposent le siège enfant, dans les trois langues', n >= 3, n);
 }
 await b.close(); s.close();
