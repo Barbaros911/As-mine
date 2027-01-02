@@ -58,6 +58,7 @@ await p.waitForTimeout(600);
    ne se regarde plus : sa place n'était pas sur le tableau de bord, qui est
    ce qu'on ouvre pour voir les demandes qui attendent. */
 await p.locator('#btnReglages').click(); await p.waitForTimeout(350);
+await p.locator('#blocHotel .rg-titre').click();
 check('les réglages portent l\'affiche pour un hôtel',
   await p.locator('#hotelNom').isVisible());
 check('rien n\'est dessiné tant qu\'aucun hôtel n\'est nommé',

@@ -253,7 +253,7 @@ async function choisir(p, zone, code, confirme = code) {
   await attendre(p, () => document.body.classList.contains('espace'));
   check('3f. le code choisi est enregistré sur le serveur, et l\'espace s\'ouvre', await espace(p) && etat.comptes['u-barbaros'].code === CODE);
   check('3g. la session qui l\'a choisi reste ouverte (pas besoin de le retaper)', !etat.vus.some(v => v.startsWith('ela_code_admin_verifier')));
-  await p.evaluate(() => { const b = document.getElementById('btnReglages') || document.querySelector('[data-admin-vers="ecran-reglages"]'); b && b.click(); });
+  await p.evaluate(() => { const b = document.getElementById('btnReglages') || document.querySelector('[data-admin-vers="ecran-reglages"]'); b && b.click(); document.querySelector('#blocNuage .rg-titre').click(); });
   await attendre(p, () => document.getElementById('ecran-reglages').classList.contains('actif'));
   await attendre(p, () => /^Actif/.test((document.getElementById('dvEtat') || {}).textContent || ''));
   check('3h. Réglages : « Actif », et le bouton « Changer mon code »', /^Actif/.test(await p.textContent('#dvEtat')) && (await p.textContent('#btnDvAjouter')) === 'Changer mon code', await p.textContent('#dvEtat'));
@@ -274,7 +274,7 @@ async function choisir(p, zone, code, confirme = code) {
   await p.click('#etapeActiver .mfa-plus-tard');
   await attendre(p, () => document.body.classList.contains('espace'));
   check('3j. « Plus tard » ouvre l\'espace (le serveur ne l\'exige pas encore)', await espace(p));
-  await p.evaluate(() => { const b = document.getElementById('btnReglages') || document.querySelector('[data-admin-vers="ecran-reglages"]'); b && b.click(); });
+  await p.evaluate(() => { const b = document.getElementById('btnReglages') || document.querySelector('[data-admin-vers="ecran-reglages"]'); b && b.click(); document.querySelector('#blocNuage .rg-titre').click(); });
   await attendre(p, () => /Pas encore de code/.test((document.getElementById('dvEtat') || {}).textContent || ''));
   check('3k. Réglages : « Pas encore de code », et « Choisir mon code »', /Pas encore de code/.test(await p.textContent('#dvEtat')) && (await p.textContent('#btnDvAjouter')) === 'Choisir mon code');
   await ctx.close();
@@ -352,7 +352,7 @@ async function choisir(p, zone, code, confirme = code) {
   await seConnecter(p);
   await attendre(p, () => document.body.classList.contains('espace'));
   check('8a. l\'admin s\'ouvre comme avant, sans rien proposer', await espace(p) && !(await visible(p, '#etapeActiver .mfa-saisie')));
-  await p.evaluate(() => { const b = document.getElementById('btnReglages') || document.querySelector('[data-admin-vers="ecran-reglages"]'); b && b.click(); });
+  await p.evaluate(() => { const b = document.getElementById('btnReglages') || document.querySelector('[data-admin-vers="ecran-reglages"]'); b && b.click(); document.querySelector('#blocNuage .rg-titre').click(); });
   await attendre(p, () => /État inconnu/.test((document.getElementById('dvEtat') || {}).textContent || ''));
   check('8b. Réglages le dit, sans bouton', /État inconnu/.test(await p.textContent('#dvEtat')) && !(await visible(p, '#btnDvAjouter')));
   await ctx.close();

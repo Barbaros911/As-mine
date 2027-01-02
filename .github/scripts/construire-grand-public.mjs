@@ -34,7 +34,7 @@ function ligneTarif(lg, url) {
   const html = readFileSync(join(site, TARIFS[lg]), "utf8");
   const tr = (html.match(/<tr data-(?:km|forfaits)=[\s\S]*?<\/tr>/g) || []).find((l) => l.includes(`<a href="${url}">`));
   if (!tr) return null;
-  const [, source] = tr.match(/^<tr (data-(?:km|forfaits)="[^"]+")/), duree = (tr.match(/<small>([^<]+)<\/small>/) || [])[1];
+  const [, source] = tr.match(/^<tr (data-(?:km|forfaits)="[^"]+"(?: data-trajet="[^"]+")?)/), duree = (tr.match(/<small>([^<]+)<\/small>/) || [])[1];
   const cases = Object.fromEntries([...tr.matchAll(/<td data-gamme="(\w+)">([^<]+)<\/td>/g)].map((m) => [m[1], m[2]]));
   if (!duree || !cases.berline || !cases.van) stop(`ligne de tarif incomplète pour ${url}`);
   return { source, duree, cases };
@@ -77,7 +77,7 @@ function page(lg, L, p) {
     <section class="bloc" aria-label="${attr(M.vehicules)}">
       <div class="vehicules" data-vehicules>${C.GAMMES.map((g) => { const f = p.fiches[g.cle]; if (!f) stop(`${p.chemin} : pas de fiche pour ${g.cle}`);
         return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places).replace("{b}", f[4])}</p><p>${p.fiches.des} ${prixDe('data-km="1"', g.cle, euros(R.prixTranches(C.GRILLE_PUBLIQUE[g.cle], 1), lg))}</p></div></article>`; }).join("")}${C.GAMMES_ECO.map((g) => { const f = p.fiches[g.cle + "_eco"]; if (!f) stop(`${p.chemin} : pas de fiche pour ${g.nom}`);
-        return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places).replace("{b}", f[4])}</p><p>${p.fiches.des} <b>${euros(Math.min(...C.TRAJETS_ECO.map((t) => t[g.cle] || Infinity)), lg)}</b></p></div></article>`; }).join("")}</div>
+        return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places).replace("{b}", f[4])}</p><p>${p.fiches.des} <b data-eco-min="${g.cle}">${euros(Math.min(...C.TRAJETS_ECO.map((t) => t[g.cle] || Infinity)), lg)}</b></p></div></article>`; }).join("")}</div>
       <p class="petit" id="credits">${p.fiches.credits}</p>
       <p class="petit">${p.fiches.note}</p>
     </section>`;

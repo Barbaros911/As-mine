@@ -203,7 +203,7 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 |---|---|---|
 | Jusqu'à 12 / 22 / 27 / 32 / 42 km | 35 / 50 / 60 / 70 / 90 € | 50 / 80 / 95 / 110 / 130 € |
 | Au-delà, par km | +2,50 € | +3,80 € |
-| Paris ↔ Orly / Roissy-CDG / Disneyland | 70 / 80 / 90 € | 80 / 110 / 130 € |
+| Paris ↔ Orly / Roissy-CDG / Disneyland | 70 / 80 / 90 € | 90 / 110 / 130 € |
 | Accueil (départ aéroport, grande gare), compris | +0 € | +0 € |
 
 | Pages des hôtels | Au kilomètre | Minimum |
@@ -213,8 +213,7 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 
 - **Le serveur est la vérité** : `chargerTarifsServeur()` lit `grille_publique`,
   `tarif_public` (hôtels) et `forfaits_partenaires_publics` ; `config.js` et
-  `HOTELS` ne sont que le **repli**, qui suit la production. Réglages →
-  « Tarifs ». Une grille serveur refusée par `grilleValide` n'est pas
+  `HOTELS` ne sont que le **repli**, qui suit la production. Une grille serveur refusée par `grilleValide` n'est pas
   appliquée, en entier.
   « Estimez le prix » attend la lecture (`tarifsLus`, 4 s). `test-doc.mjs`
   compare ces tableaux au code.
@@ -233,9 +232,9 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 - **TOUCHER AU PRIX VEUT DIRE TOUCHER AUX CGV**, dans les deux langues, **sans
   y écrire un chiffre**, et leur date change avec elles.
 - **Plus de prix par page** : une page ne change pas le prix.
-- **Berline Éco, Van Éco** (2/1/2027) : prix fixes par trajet, ceux d'Odyssée
-  (`TRAJETS_ECO`), péages compris, proposées si moins chères, jamais aux
-  hôtels ; même clé, plus `eco`. `test-eco.mjs`, `memoire/gammes-eco.md`.
+- **Prix fixes par trajet** (`trajets`, 2/1/2027) : Éco (si moins chère) et
+  Beauvais, péages compris, jamais aux hôtels ; même clé, plus `eco`. Tout se
+  règle dans Réglages → « Prix », là seulement. `memoire/gammes-eco.md`.
 - **Les règles du prix vivent dans `prix.js`**, sans état : le moteur lui
   passe les tarifs en vigueur ; `test-prix.mjs` les éprouve sans navigateur.
   `prixSitePublic()` sert le client ET « Saisir par téléphone » ; l'étiquette
@@ -569,11 +568,11 @@ Histoire : `memoire/affiche-qr.md`.
   plate, carte grise).
 - **Son propre manifeste** (`manifest-exploitant.webmanifest`,
   `start_url: "/ela-admin/"`), déclaré aussi sur les pages de redirection.
-- **Le tableau de bord sert à traiter et à créer** : état du serveur, « Coller
+- **La carte d'une course dit tout, rien n'est coupé** : heure, nom, numéro,
+  deux adresses. **Le tableau de bord sert à traiter et à créer** : état du serveur, « Coller
   une demande » / « Saisir par téléphone », trois filtres, la liste groupée
   par jour (« en retard » est un avertissement rouge, sauf sur les
   réalisées). Les chiffres, courbes et provenances sont au **Registre**.
-  **Les infos des chauffeurs ont quitté le tableau de bord** :
   « Papiers à surveiller » vit en tête de l'écran Chauffeurs, et n'apparaît que
   si quelque chose cloche.
 - **Coller une demande** : la course entre `attente`. **Saisir par

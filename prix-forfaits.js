@@ -38,12 +38,16 @@
 (function(){
   /* Un bloc par page (CDG, Orly, Disneyland), une ligne par trajet sur la
      page Gare : chaque [data-forfaits] porte sa propre clé.
+     [data-trajet="paris beauvais"] : le prix fixe du trajet s'il y en a un,
+     sinon celui de [data-km]. [data-eco="départ arrivée gamme"] : le prix
+     Éco, et [data-eco-min] le moins cher de tous (2 janvier 2027).
      HORS FORFAIT (2 janvier 2027), une ligne porte [data-km] : la distance
      mesurée par le calcul du moteur, ou deux (« 42.6 43.6 ») quand elle
      dépend du terminal. Le montant vient du même prixTranches que le
      formulaire, jamais d'une règle recopiée ici. */
   var blocs = document.querySelectorAll("[data-forfaits],[data-km]");
-  if(!blocs.length || !window.fetch || !window.ELA_PRIX || !window.ELA_CONFIG) return;
+  var ecos = document.querySelectorAll("[data-eco],[data-eco-min]");
+  if((!blocs.length && !ecos.length) || !window.fetch || !window.ELA_PRIX || !window.ELA_CONFIG) return;
   var C = window.ELA_CONFIG;
 
   /* Les mêmes que dans le moteur (index.html) ; test-prix-pages.mjs les
@@ -81,6 +85,8 @@
         var cle = blocs[b].getAttribute("data-forfaits");
         var kms = (blocs[b].getAttribute("data-km") || "").split(" ").map(Number);
         if(cle && !s.forfaits[cle]) continue;
+        var tr = (blocs[b].getAttribute("data-trajet") || "").split(" ");
+        var fixe = window.ELA_PRIX.trajetDe(s.fixes, tr[0], tr[1]) || {};
         var cases = blocs[b].querySelectorAll("[data-gamme]");
         for(var i = 0; i < cases.length; i++){
           var td = cases[i], g = td.getAttribute("data-gamme");
@@ -88,6 +94,8 @@
           if(cle){
             if(typeof s.forfaits[cle][g] !== "number") continue;
             texte = euros(s.forfaits[cle][g] + acc);
+          }else if(typeof fixe[g] === "number"){
+            texte = euros(fixe[g] + acc);
           }else{
             if(!s.grille[g] || !(kms[0] > 0)) continue;
             texte = fourchette(window.ELA_ROUTE.prixTranches(s.grille[g], kms[0]) + acc,
@@ -95,6 +103,13 @@
           }
           if(td.textContent !== texte) td.textContent = texte;
         }
+      }
+      for(var e = 0; e < ecos.length; e++){
+        var mini = ecos[e].getAttribute("data-eco-min"), q = (ecos[e].getAttribute("data-eco") || "").split(" "), p;
+        if(mini) p = Math.min.apply(null, s.eco.map(function(x){ return x[mini] || Infinity; }));
+        else p = (window.ELA_PRIX.trajetDe(s.eco, q[0], q[1]) || {})[q[2]];
+        var dit = typeof p === "number" && isFinite(p) ? euros(p) : "—";
+        if(ecos[e].textContent !== dit) ecos[e].textContent = dit;
       }
     })
     .catch(function(){ clearTimeout(minuterie); });

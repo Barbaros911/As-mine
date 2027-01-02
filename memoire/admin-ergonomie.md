@@ -149,3 +149,16 @@ dans `memoire/admin-ergonomie.md`. Ce qui vaut :
   `comptable()`). Registre : recherche en tête ; Réglages : notifications en
   tête ; Chauffeurs : la liste d'abord. Les trois boutons négatifs de la fiche
   restent (`test-admin-arrivee` les fige).
+
+## Les cartes et les réglages (2 janvier 2027)
+
+Barbaros : « Il me faut toutes les informations au premier regard. Nom du client,
+l'adresse, le numéro ». Le nom finissait une ligne grise qui tronque, le numéro
+n'y était pas, les adresses se coupaient. La carte dit maintenant : N° et prix ;
+heure, véhicule, passagers ; client et numéro ; départ et arrivée EN ENTIER ; vol,
+chambre, note. La hauteur suit l'adresse : c'est voulu, et cela remplace la règle
+« la carte ne grandit pas ». L'attente n'est plus un aplat rouge mais un bandeau
+rouge plein sur une carte blanche, pour que le reste se lise.
+
+Réglages est une liste de six titres, un seul ouvert à la fois (`deplierReglage`) ;
+un raccourci (`ouvrirReglages("blocX")`) ouvre le sien.

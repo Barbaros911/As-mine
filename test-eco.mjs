@@ -24,7 +24,7 @@ const L = { paris: com('Paris', '75001', 48.8583, 2.3470), paris16: com('Paris',
 const [B, V] = C.GAMMES_ECO;
 /* de, vers, distance, Berline Éco, Van Éco ; null = la catégorie ne se montre pas. */
 for (const [de, vers, km, b, v] of [
-  ['cdg', 'paris', 33.4, 69, 90], ['paris', 'cdg', 32, 69, 90], ['orly', 'paris', 16.6, 55, null], ['paris', 'orly', 18.8, 55, null],
+  ['cdg', 'paris', 33.4, 69, 90], ['paris', 'cdg', 32, 69, 90], ['orly', 'paris', 16.6, 55, 80], ['paris', 'orly', 18.8, 55, 80],
   ['disney', 'paris', 42, 75, 110], ['paris', 'disney', 42, 75, 110], ['cdg', 'disney', 37.9, 69, 95], ['disney', 'cdg', 33, 69, 95],
   ['orly', 'disney', 49.6, 79, 119], ['disney', 'orly', 48, 79, 119], ['cdg', 'orly', 41, 75, 110], ['orly', 'cdg', 41, 75, 110],
   ['beauvais', 'paris', 87.6, 139, 190], ['paris', 'beauvais', 86, 139, 190], ['beauvais', 'disney', 125, 169, 209], ['cdg', 'beauvais', 88, 139, 190],
@@ -44,6 +44,16 @@ check('chaque trajet nomme des lieux connus, une seule fois', C.TRAJETS_ECO.ever
   for (const [a, b] of [['cdg', 'paris'], ['paris', 'cdg'], ['orly', 'disney'], ['cdg', 'disney'], ['orly', 'beauvais'], ['beauvais', 'paris'], ['orly', 'villeparisis'], ['paris', 'cergy'], ['orly', 'asnieres']]) {
     const d = w.ELA_ROUTE.volDoiseauKm(L[a], L[b]), x = C.TRAJETS_ECO.find(x => (x.de === a && x.vers === b) || (x.deuxSens && x.de === b && x.vers === a));
     check(`serveur : ${a} → ${b} à ${x.berline} € ne se signale pas`, x.berline >= Math.round(pl(d)), pl(d).toFixed(1)); } }
+
+/* Un prix réglé dans l'admin ne se signale jamais, même sous la grille. */
+{ const src = fs.readFileSync('supabase/functions/deposer-course/index.ts', 'utf8'), nu = s => s.replace(/:(Record<[^=]*>|number(\|null)?|any|string|boolean)(?=[,)={])/g, '');
+  const prend = n => nu((src.match(new RegExp('^(?:function|const) ' + n + '\\b.*$', 'm')) || [''])[0]);
+  const f = new Function(['ligneDroiteKm', 'ZONES_FIXES', 'zoneFixe', 'prixFixeTrajet', 'plancherGrille'].map(prend).join('\n') + '\nreturn { ligneDroiteKm, prixFixeTrajet, plancherGrille };')();
+  const v = P.grilleEnCentimes(T, C.GAMMES), lieu = l => ({ latitude: l.lat, longitude: l.lon });
+  for (const [a, b, g, prix] of [['beauvais', 'disney', 'van', 260], ['beauvais', 'paris', 'van', 230], ['cdg', 'beauvais', 'van', 230], ['paris', 'orly', 'van', 90]]) for (const [x, y] of [[a, b], [b, a]])
+    check(`serveur : ${x} → ${y}, ${g} ${prix} € reconnu comme prix réglé`, f.prixFixeTrajet(v, lieu(L[x]), lieu(L[y]), g, false) === prix, String(f.prixFixeTrajet(v, lieu(L[x]), lieu(L[y]), g, false)));
+  check('serveur : sans ce prix, Beauvais – Disneyland en van serait signalé à tort', f.plancherGrille(v, 'van', f.ligneDroiteKm(lieu(L.beauvais), lieu(L.disney))) > 260);
+  check('serveur : un trajet quelconque n\'a pas de prix réglé', f.prixFixeTrajet(v, lieu(L.lyon), lieu(L.paris), 'van', false) === Infinity); }
 
 // ─── Dans la page ────────────────────────────────────────────────────
 const J = c => ({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: JSON.stringify(c) });
@@ -73,15 +83,15 @@ async function prixDe(p, pax) {
 { const p = await ouvrir('/index.html?aeroport=beauvais&sens=depart&vers=disneyland');
   const l = await prixDe(p);
   check('Beauvais → Disneyland : quatre catégories, Éco aux prix demandés', l.length === 4 && l.includes('berline-eco 169') && l.includes('van-eco 209') && l.some(x => /^berline \d/.test(x)), l.join(', '));
-  check('les péages sont annoncés non compris avant le choix', await p.locator('#resumePeages').isVisible());
   await p.click('.veh-carte[data-cle="berline-eco"]');
   check('Éco choisie : plus de phrase « péages non compris »', !(await p.locator('#resumePeages').isVisible()));
   check('la carte dit ce qu\'est une Éco, sans surclassement', /péages compris/.test(await p.textContent('.veh-carte[data-cle="berline-eco"]')) && !/Surclassement/.test(await p.textContent('.veh-carte[data-cle="berline-eco"]')));
   check('chaque gamme a sa photo, chargée ; les auteurs des photos éco sont cités', await p.evaluate(async () => { const l = [...document.querySelectorAll('.veh-carte .veh-photo img, .veh-carte img.veh-photo')]; await Promise.all(l.map(i => i.decode().catch(() => {})));
     return l.length === document.querySelectorAll('.veh-carte').length && new Set(l.map(i => i.src)).size === l.length && l.every(i => i.naturalWidth > 0) && /CC BY-SA/.test(document.getElementById('listeVehicules').textContent); }));
   check('le prix Éco est fixe : jamais « ≈ »', !/≈/.test(await p.textContent('.veh-carte[data-cle="berline-eco"] .veh-prix')));
+  check('Berline et Van Beauvais – Disneyland : prix fixes', l.includes('berline 200') && l.includes('van 260'), l.join(', '));
   await p.click('.veh-carte[data-cle="berline"]');
-  check('retour à Berline : la phrase des péages revient', await p.locator('#resumePeages').isVisible());
+  check('Berline à prix fixe : pas de péages en plus, et c\'est dit', !(await p.locator('#resumePeages').isVisible()) && /péages compris/.test(await p.textContent('#resumeForfait')));
   await p.click('.veh-carte[data-cle="berline-eco"]'); await p.click('#btnContinuer'); await p.waitForSelector('#ecran-recap.actif');
   check('le récapitulatif : Berline Éco, 169 €', /Berline Éco/.test(await p.textContent('#recapVehicule')) && /^169,00/.test((await p.textContent('#recapTotal')).trim()), await p.textContent('#recapTotal'));
   check('aucune erreur dans la page', !p.erreurs.length, p.erreurs.join(' | ')); await p.context().close(); }

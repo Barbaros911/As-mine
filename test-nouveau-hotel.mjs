@@ -640,10 +640,12 @@ const filet = await p.locator('.demande.partenaire').first()
   .evaluate(el => getComputedStyle(el).borderLeftColor);
 check('le filet porte l\'orange rangé sur la fiche de l\'hôtel',
   filet.replace(/\s/g,'') === 'rgb(255,102,0)', filet);
-const hauteurs = await p.locator('.demande').evaluateAll(
+/* Depuis le 2/1/2027 les adresses s'écrivent en entier : la hauteur suit leur
+   longueur. Ce qui reste interdit : que la pastille ajoute une ligne. */
+const bas = await p.locator('.demande .d-bas').evaluateAll(
   els => els.map(e => Math.round(e.getBoundingClientRect().height)));
-check('LA CARTE NE GRANDIT PAS : marquée ou non, même hauteur',
-  hauteurs[0] === hauteurs[2] && hauteurs[1] === hauteurs[2], hauteurs.join('/'));
+check('LA PASTILLE N\'AJOUTE PAS DE LIGNE : marquée ou non, même bas de carte',
+  bas[0] === bas[2] && bas[1] === bas[2], bas.join('/'));
 /* ═══ L'ARRIVÉE EST LISIBLE, ET C'EST TOUT LE POINT ═══
    À sa demande. Les deux adresses tenaient sur UNE ligne qui tronque : sur
    une course d'hôtel le départ est toujours le même et toujours long, donc

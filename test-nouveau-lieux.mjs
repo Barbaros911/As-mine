@@ -273,12 +273,11 @@ check('un lieu choisi ne porte pas l\'avertissement « pris d\'office »', !/pri
    forfait Paris ↔ Orly (70 € en berline) — un hôtel, donc sans accueil. */
 check('le prix est calculé (forfait Paris ↔ Orly, 70 € en berline)', (await p.inputValue('#crPrix')) === '70', await p.inputValue('#crPrix'));
 
-/* BERLINE ÉCO AU TÉLÉPHONE (2 janvier 2027) : Orly ↔ Paris à 50 €, le prix
-   du site. Van Éco (80 €, autant que le Van) : l'admin dit qu'il n'y en a pas
-   et n'écrit aucun prix à sa place. */
+/* BERLINE ÉCO AU TÉLÉPHONE (2 janvier 2027) : Orly ↔ Paris à 55 €, le prix
+   du site, et Van Éco à 80 €. */
 await p.selectOption('#crVehicule', 'berline-eco');
 await p.locator('#btnCalculerPrix').click(); await p.waitForTimeout(1500);
-check('Berline Éco à l\'admin : le prix du site, 50 €', (await p.inputValue('#crPrix')) === '50' && /Berline Éco/.test(await p.textContent('#crCalcul')), await p.inputValue('#crPrix'));
+check('Berline Éco à l\'admin : le prix du site, 55 €', (await p.inputValue('#crPrix')) === '55' && /Berline Éco/.test(await p.textContent('#crCalcul')), await p.inputValue('#crPrix'));
 await p.fill('#crPrix', ''); await p.selectOption('#crVehicule', 'van-eco');
 await p.locator('#btnCalculerPrix').click(); await p.waitForTimeout(1500);
 check('Van Éco sans prix sur ce trajet : dit, et aucun montant écrit', (await p.inputValue('#crPrix')) === '' && /Pas de prix/.test(await p.textContent('#crCalcul')), await p.textContent('#crCalcul'));

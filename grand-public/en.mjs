@@ -43,7 +43,7 @@ export const pages = [
       ["/en/cdg-to-disneyland-paris-transfer/", "CDG → Disneyland", "Without going into Paris"],
       ["/en/orly-to-disneyland-paris-transfer/", "Orly → Disneyland", "Orly 1, 2, 3 and 4"],
       ["/en/beauvais-to-disneyland-paris-transfer/", "Beauvais → Disneyland", "The longest of the five"]] },
-    { h: "Airports ↔ Paris", intro: "CDG and Orly have a flat fare to Paris. Beauvais is priced by distance.", liens: [
+    { h: "Airports ↔ Paris", intro: "A set price between Paris and each airport, tolls included.", liens: [
       ["/en/cdg-airport-transfer-paris/", "CDG ↔ Paris", "Every Charles de Gaulle terminal"],
       ["/en/orly-airport-transfer-paris/", "Orly ↔ Paris", "Orly 1 to 4"],
       ["/en/beauvais-airport-transfer-paris/", "Beauvais ↔ Paris", "The airport in the Oise"],

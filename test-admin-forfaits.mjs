@@ -60,7 +60,7 @@ await p.route('**/*', async route => {
 try {
   await p.goto(BASE + '/ela-admin/');
   await p.waitForFunction(() => document.body.classList.contains('espace'), null, {timeout:10000});
-  await p.click('#btnReglages');
+  await p.click('#btnReglages'); await p.click('#blocTarifs .rg-titre'); await p.click('#prixHotels > summary');
   await p.waitForSelector('#tarifForfaits .forfait-ligne input', {timeout:5000});
 
   const hotels = await p.$$eval('#forfaitHotel option', o => o.map(x => x.value));

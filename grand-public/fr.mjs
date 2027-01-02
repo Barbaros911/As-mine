@@ -45,7 +45,7 @@ export const pages = [
       ["/transfert-cdg-disneyland", "CDG → Disneyland", "Sans passer par Paris"],
       ["/transfert-orly-disneyland", "Orly → Disneyland", "Orly 1, 2, 3 et 4"],
       ["/transfert-beauvais-disneyland", "Beauvais → Disneyland", "Le plus long des cinq"]] },
-    { h: "Aéroports ↔ Paris", intro: "Roissy et Orly ont un forfait Paris. Beauvais se calcule à la distance.", liens: [
+    { h: "Aéroports ↔ Paris", intro: "Un prix fixe entre Paris et chaque aéroport, péages compris.", liens: [
       ["/transfert-cdg-paris", "CDG ↔ Paris", "Tous les terminaux de Roissy"],
       ["/transfert-orly-paris", "Orly ↔ Paris", "Orly 1 à 4"],
       ["/transfert-beauvais-paris", "Beauvais ↔ Paris", "L’aéroport de l’Oise"],

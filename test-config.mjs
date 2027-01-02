@@ -32,7 +32,7 @@ const ok = [], ko = [];
 const check = (nom, cond, detail = "") => (cond ? ok : ko).push(nom + (detail ? " — " + detail : ""));
 const lire = (f) => existsSync(f) ? readFileSync(f, "utf8") : "";
 const sansCommentaires = (s) => s.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
-const NOMS = ["AEROPORTS", "TERMINAL_EN", "RAYON_AEROPORT_KM", "PRECISION_GEO_M", "GAMMES", "GAMMES_ECO", "LIEUX_ECO", "TRAJETS_ECO",
+const NOMS = ["AEROPORTS", "TERMINAL_EN", "RAYON_AEROPORT_KM", "PRECISION_GEO_M", "GAMMES", "GAMMES_ECO", "LIEUX_ECO", "TRAJETS_ECO", "TRAJETS_FIXES",
   "GRILLE_PUBLIQUE", "FORFAITS_PUBLICS", "ACCUEIL_EUR", "LE_BOURGET", "RAYON_AEROPORT_ACCUEIL_KM",
   "RAYON_GARE_KM", "GRANDES_GARES", "OPTION_PANCARTE_EUR", "MARGE_DUREE_MIN", "MARGE_DUREE_MAX",
   "PAS_MINUTES", "JOURS_ALERTE"];

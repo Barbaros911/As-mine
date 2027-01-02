@@ -230,7 +230,7 @@ try {
   {
     const etat = { courses: [], journalEssai: [] };
     const { ctx, p } = await ouvrir(etat);
-    await p.click('#btnReglages'); await p.waitForTimeout(500);
+    await p.click('#btnReglages'); await p.waitForTimeout(500); await p.click('#blocPushAdmin .rg-titre');
     await p.locator('#btnEssaiServeur').click();
     await p.waitForTimeout(600);
     const t1 = await p.textContent('#essaiServeurEtat');
@@ -247,7 +247,7 @@ try {
   {
     const etat = { courses: [], essai: 404 };
     const { ctx, p } = await ouvrir(etat);
-    await p.click('#btnReglages'); await p.waitForTimeout(500);
+    await p.click('#btnReglages'); await p.waitForTimeout(500); await p.click('#blocPushAdmin .rg-titre');
     await p.locator('#btnEssaiServeur').click(); await p.waitForTimeout(800);
     const t = await p.textContent('#essaiServeurEtat');
     check('E. serveur pas encore à jour (fonction absente) : il le dit, sans faire semblant', /Essai impossible pour l'instant/.test(t), t);
@@ -267,7 +267,7 @@ try {
     const { ctx, p } = await ouvrir(etat);
     await p.waitForFunction(() => /Alertes/.test((document.getElementById('adminAlertesTexte') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(800);
-    await p.click('#btnReglages'); await p.waitForTimeout(600);
+    await p.click('#btnReglages'); await p.waitForTimeout(600); await p.click('#blocEtatSysteme .rg-titre');
     const lignes = await p.$$eval('#etatSysteme .reg-ligne', l => l.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
     const ligne = n => lignes.find(x => x.startsWith(n)) || '';
     check(`F. ${nom} : « Rappels automatiques »`, attendu.rappels.test(ligne('Rappels automatiques')), ligne('Rappels automatiques'));

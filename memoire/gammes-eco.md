@@ -20,8 +20,7 @@ doivent pas changer. »
   d'Odyssée. Un Van Éco à 269 € sur Beauvais–Disneyland, calculé au kilomètre,
   avait été refusé : **un prix Éco se juge sur les concurrents, et se montre avant.**
 - **Une Éco n'est proposée que si elle est moins chère** que la même catégorie au
-  prix normal. Cas concrets : Van Éco Paris–Orly (80 €, comme notre Van) et
-  Paris–Versailles en berline (60 € contre 50 €) ne se montrent pas.
+  prix normal. Cas concret : Paris–Versailles en berline (60 € contre 50 €) ne se montre pas.
 - La clé de la course reste `berline` ou `van` : l'historique, la commission, les
   statistiques et le serveur ne connaissent qu'elles. Le nom (« Berline Éco ») et
   `course.eco` distinguent ; `courseEco()` lit les deux.
@@ -33,12 +32,38 @@ doivent pas changer. »
 - Écarté : Roissy–Roissy, Roissy–Le Bourget, Disney–Disney (plus chers que notre
   grille), la gamme « Luxe » et « Premium » (pas demandées).
 - L'admin les propose dans « Saisir par téléphone » et « Modifier la course », et
-  les liste au centre de contrôle. **Ils ne se règlent pas dans Réglages** : un
-  changement se demande, et touche `config.js` et les pages (`data-eco`).
+  les règle dans **Réglages → Prix** (plus bas).
 - `deposer-course` garde `eco` et juge ces prix contre un plancher bas au lieu de
   la grille. Avant son déploiement, la course arrive quand même, seulement avec
   l'avertissement « prix sous la ligne droite ».
 - CGV article 4, FR et EN, sans chiffre, datées du même jour.
+
+## Les prix fixes par trajet, et leur réglage dans l'admin (2 janvier 2027)
+
+Barbaros, après le tableau des prix normaux : « D'accord, fais cela et ajoute
+dans mon admin le réglage, un réglage assez facile […] il y a trop de choses dans
+l'admin », puis « Ne crée pas de doublons dans mon admin ».
+
+- Van Orly–Paris 90 € (au lieu de 80). Berline et Van à prix fixe, péages
+  compris, dans les deux sens : Beauvais–Paris et Beauvais–CDG 170 / 230,
+  Beauvais–Disneyland 200 / 260 (`TRAJETS_FIXES`). Au kilomètre, Beauvais sortait
+  bien plus cher que chez Odyssée et Blue Van.
+- **Tout vit dans `grille_publique`, sous `trajets`** (`"cdg-paris":{"berline_eco":6900}`),
+  facultatif : sans lui, `config.js`. Un montant faux refuse la grille entière.
+  Ordre du prix : forfait Paris, prix fixe du trajet, tranche.
+- Écran « Prix » : neuf trajets × quatre catégories, le reste replié ; un seul
+  bouton, qui écrit l'ancien prix et le nouveau ; refus d'une Éco plus chère que
+  la normale ; **rien ne part si le serveur n'a pas pu être lu** (la fiche part en
+  entier : un seul prix changé aurait remis tous les autres à ceux de la page).
+- Les pages suivent le serveur (`data-trajet`, `data-eco`, `prix-forfaits.js`) ;
+  le texte écrit en dur, celui que Google lit d'abord, reste celui de
+  `config.js` : le monitoring signale l'écart (`ecartsRepli`).
+- Les prix recopiés au centre de contrôle sont retirés : un bouton y mène.
+- Migration `20270102120000_prix_par_trajet.sql`, **après la fusion** : avant elle
+  le formulaire garde le van Orly à 80 €. `deposer-course` à redéployer aussi
+  (`prixFixeTrajet` : le plancher descend jusqu'au prix réglé).
+- `test-admin-prix-trajets.mjs` change des prix au doigt et les relit sur le
+  formulaire et les pages.
 
 ## Le préremplissage
 

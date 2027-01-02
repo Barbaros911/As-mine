@@ -55,7 +55,7 @@
      le formulaire calculait 90 €. Le monitoring compare désormais les deux
      (verifier-production.mjs, repli-grille.mjs). */
   var FORFAITS_PUBLICS = [
-    { cle:"orly",   nom:"Orly",             aeroport:"orly", prix:{ berline:70, van:80 } },
+    { cle:"orly",   nom:"Orly",             aeroport:"orly", prix:{ berline:70, van:90 } },
     { cle:"cdg",    nom:"Roissy-CDG",       aeroport:"cdg",  prix:{ berline:80, van:110 } },
     { cle:"disney", nom:"Disneyland Paris", lat:48.8722, lon:2.7758, rayonKm:3,
       prix:{ berline:90, van:130 } }
@@ -114,6 +114,17 @@
     { de:"orly", vers:"neuillymarne", deuxSens:true, berline:60, van:80 },
     { de:"orly", vers:"villeparisis", deuxSens:true, berline:85, van:135 }
   ];
+  /* ═══ BERLINE ET VAN À PRIX FIXE HORS PARIS (2 janvier 2027) ═══
+     Au kilomètre, Beauvais sortait bien plus cher que chez Odyssée et Blue
+     Van. Mêmes règles que les Éco : un prix par trajet, péages compris.
+     Comme tout ce fichier, c'est le REPLI : Réglages → Prix les change
+     (« trajets » de grille_publique), et peut donner un prix fixe à tout
+     trajet de TRAJETS_ECO. Une gamme absente suit la distance. */
+  var TRAJETS_FIXES = [
+    { de:"paris", vers:"beauvais", deuxSens:true, berline:170, van:230 },
+    { de:"cdg", vers:"beauvais", deuxSens:true, berline:170, van:230 },
+    { de:"beauvais", vers:"disney", deuxSens:true, berline:200, van:260 }
+  ];
   /* L'ACCUEIL EST COMPRIS, SANS SUPPLÉMENT (16 décembre 2026, Barbaros :
      « supprime les 10 € de la pancarte, c'est inclus dans le prix »),
      aéroports et grandes gares, berline et van. La pancarte reste. */
@@ -146,6 +157,7 @@
     GAMMES_ECO: GAMMES_ECO,
     LIEUX_ECO: LIEUX_ECO,
     TRAJETS_ECO: TRAJETS_ECO,
+    TRAJETS_FIXES: TRAJETS_FIXES,
     ACCUEIL_EUR: ACCUEIL_EUR,
     LE_BOURGET: LE_BOURGET,
     RAYON_AEROPORT_ACCUEIL_KM: RAYON_AEROPORT_ACCUEIL_KM,
