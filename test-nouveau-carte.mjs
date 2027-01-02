@@ -60,7 +60,8 @@ async function reserver(reglages = {}){
       properties:{label:"Aéroport Charles-de-Gaulle, 95700 Roissy"}}]})}));
   /* ORS est coupé explicitement, comme dans toutes les autres suites : sinon
      elles dépendraient du fait qu'il soit injoignable depuis cette machine. */
-  await p.route('**://api.openrouteservice.org/**', r => r.abort());
+  await p.route('**://api.heigit.org/**', r => r.abort());
+  await p.route('**://data.geopf.fr/**', r => r.abort());
   await p.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:29400,duration:2280,
       geometry:{type:"LineString",coordinates:TRACE}}]})}));
@@ -133,7 +134,7 @@ async function reserver(reglages = {}){
   check('l\'écran des prix s\'affiche même sans la bibliothèque de carte',
     await p.locator('#ecran-vehicules').isVisible());
   check('les prix sont là — la carte ne conditionne rien',
-    (await p.locator('.veh-prix').count()) === 2,
+    (await p.locator('.veh-prix').count()) >= 2,
     String(await p.locator('.veh-prix').count()));
   check('le cadre de la carte reste CACHÉ plutôt que vide',
     !(await p.locator('#carteTrajet').isVisible()));
@@ -297,7 +298,8 @@ async function reserver(reglages = {}){
   await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'application/json',
     body:JSON.stringify({features:[{geometry:{coordinates:[2.5479,49.0097]},
       properties:{label:"Aéroport Charles-de-Gaulle, 95700 Roissy"}}]})}));
-  await p.route('**://api.openrouteservice.org/**', r => r.abort());
+  await p.route('**://api.heigit.org/**', r => r.abort());
+  await p.route('**://data.geopf.fr/**', r => r.abort());
   await p.route('**://tile.openstreetmap.org/**', r => r.fulfill({
     contentType:'image/svg+xml',
     body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">'

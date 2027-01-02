@@ -65,6 +65,9 @@ export const pages = [
   resa: "", wa: "Hello Elatransfer, I am not sure whether I need a berline or a van.",
   fiches: { berline: ["Berline (saloon car)", "For one traveller, a couple or a small family.", "/photos/vehicule-berline.webp", "Dark saloon car, illustrative photo", 3],
     van: ["Van", "For a family, a group, or a lot of luggage.", "/photos/vehicule-van.webp", "Dark van, illustrative photo", 8],
+    berline_eco: ["Berline Éco (saloon car)", "An everyday car, cheaper, on the journeys where Éco is offered.", "/photos/vehicule-berline-eco.webp", "Dark estate car, illustrative photo", 3],
+    van_eco: ["Van Éco", "An everyday van, cheaper, on the journeys where Éco is offered.", "/photos/vehicule-van-eco.webp", "Dark van, illustrative photo", 8],
+    credits: `Eco photos, background removed: <a href="https://commons.wikimedia.org/wiki/File:Peugeot_508_B_SW_IMG_4195.jpg" rel="noopener">car, Alexander Migl</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>) · <a href="https://commons.wikimedia.org/wiki/File:Ford_Toureno_Custom_I_FL_Agate_Black_(1).jpg" rel="noopener">van, Damian B Oh</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>)`,
     jusqua: "Up to {n} passengers · {b} bags", note: "Photos are illustrative: neither the make nor the model is guaranteed.", des: "From" },
   blocs: [
     { h: "Three questions to decide", intro: "", cartes: [

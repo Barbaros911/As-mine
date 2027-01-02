@@ -2648,10 +2648,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
 /* La limite d'une tranche se règle dans la première colonne (« Jusqu'à [12] km ») :
    sans cette largeur, la case prenait toute la colonne et repoussait « km ». */
 #tarifGrille .forfait-ligne{grid-template-columns:1fr 72px 72px}
-#tarifEco .forfait-ligne{grid-template-columns:1fr 84px}
-#tarifEco[hidden]{display:none}
-.eco-case{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:8px;font-weight:700}
-.eco-case input{width:22px;height:22px;flex:none}
 .grille-limite{display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}
 .forfait-ligne .grille-limite input{width:46px;flex:0 0 46px;min-height:40px;font-size:15px;padding:0}
 .page-bloc{padding:10px 12px;border-top:1px solid var(--filet)}
@@ -4891,12 +4887,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <h3 class="bloc-titre">Site public</h3>
       <p class="bloc-note">Le prix que voit un client sur le site : un forfait entre Paris (20 arrondissements) et Orly, Roissy-CDG ou Disneyland ; sinon la tranche de sa distance, puis le prix par km au-delà de la dernière. L'accueil s'ajoute quand on prend le client à un aéroport ou à une grande gare. Les pages des hôtels ne changent pas.</p>
       <div id="tarifGrille" class="forfaits-grille"></div>
-      <h3 class="bloc-titre" style="margin-top:18px">Catégories économiques — « Berline Éco » et « Van Éco »</h3>
-      <p class="bloc-note">Site public seulement, jamais sur les pages des hôtels. Tant que la case est décochée, aucun client ne la voit. Chaque prix doit être plus bas que celui de la berline, ou du van pour le Van Éco. Une distance ou un forfait laissé vide : l'éco n'y est pas proposée (jamais la dernière distance).</p>
-      <label class="eco-case"><input type="checkbox" id="ecoActif"> Vendre la Berline Éco sur le site</label>
-      <div id="tarifEco" class="forfaits-grille" hidden></div>
-      <label class="eco-case"><input type="checkbox" id="vanEcoActif"> Vendre le Van Éco sur le site</label>
-      <div id="tarifVanEco" class="forfaits-grille" hidden></div>
       <button class="bouton" type="button" id="btnGrilleEnregistrer">
         <span>Enregistrer la grille du site</span>
       </button>
@@ -5136,6 +5126,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <select id="crVehicule">
             <option value="berline">Berline · 4 places</option>
             <option value="van">Van · 7 places</option>
+            <option value="berline-eco">Berline Éco · 4 places</option>
+            <option value="van-eco">Van Éco · 7 places</option>
           </select>
         </span>
       </label>
@@ -6066,6 +6058,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <select id="mdVehicule">
             <option value="berline">Berline</option>
             <option value="van">Van</option>
+            <option value="berline-eco">Berline Éco</option>
+            <option value="van-eco">Van Éco</option>
           </select></span></label>
       </div>
       <label class="champ" for="mdPrix"><span class="champ-corps">
@@ -9023,6 +9017,29 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function prixSitePublic(g, km, depart, arrivee){
     return window.ELA_PRIX.prixSitePublic(tarifsEnVigueur(), g, km, depart, arrivee);
   }
+  /* « Berline Éco » et « Van Éco » : voir TRAJETS_ECO (config.js). « null »
+     quand la catégorie ne se propose pas sur ce trajet. */
+  var GAMMES_ECO = window.ELA_CONFIG.GAMMES_ECO;
+  function prixEco(g, km, depart, arrivee){
+    return window.ELA_PRIX.prixEco(tarifsEnVigueur(), g, km, depart, arrivee);
+  }
+  /* L'identité d'une carte et d'une ligne de menu : « berline-eco ». La clé
+     de la course, elle, reste « berline ». */
+  function codeGamme(g){ return g.cle + (g.eco ? "-eco" : ""); }
+  function gammeDuCode(code){
+    return GAMMES.concat(GAMMES_ECO).filter(function(g){ return codeGamme(g) === code; })[0] || GAMMES[0];
+  }
+  function gammesVendues(){
+    if(modeHotel() || tarifAConfirmer()) return GAMMES;
+    var l = [];
+    GAMMES.forEach(function(g){
+      GAMMES_ECO.forEach(function(e){
+        if(e.cle === g.cle && prixEco(e, course.km, choix.depart, choix.arrivee) !== null) l.push(e);
+      });
+      l.push(g);
+    });
+    return l;
+  }
   function forfaitPublic(){
     return modeHotel() ? null : forfaitEntre(choix.depart, choix.arrivee);
   }
@@ -9151,36 +9168,6 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      cloche : le moteur garde alors le repli, EN ENTIER. La même porte sert
      à l'admin AVANT d'envoyer. Le format de la ligne est décrit là-bas. */
   var grilleLue = "attente";
-  /* ═══ LA CATÉGORIE ÉCONOMIQUE (2 janvier 2027) ═══
-     Nulle tant que le serveur ne la donne pas (« options.eco » et « options.van_eco »,
-     jugées par
-     prix.js) : le site public a alors exactement ses deux gammes. Jamais
-     sur une page d'hôtel, dont les prix sont un accord à part. « GAMMES »
-     ne la contient JAMAIS : c'est la liste des hôtels et du serveur.
-     memoire/categorie-eco.md */
-  var ECOS = window.ELA_PRIX.ECOS, GAMMES_ECO = [];
-  /* Chaque éco juste avant sa gamme : Berline Éco, Berline, Van Éco, Van. */
-  function gammesVendues(){
-    if(!GAMMES_ECO.length || modeHotel()) return GAMMES;
-    return GAMMES.reduce(function(l, g){
-      return l.concat(GAMMES_ECO.filter(function(e){ return e.ref === g.cle; }), [g]); }, []);
-  }
-  function ecoVendue(cle){ return GAMMES_ECO.filter(function(e){ return e.cle === cle; })[0]; }
-  /* L'admin garde le nom d'une course éco même si elle n'est plus vendue. */
-  function gammeParCle(cle){
-    var x = ECOS.filter(function(e){ return e.cle === cle; })[0];
-    return GAMMES.filter(function(g){ return g.cle === cle; })[0] || ecoVendue(cle)
-      || (x ? { cle:x.cle, ref:x.ref, nom:x.nom, places:x.max } : GAMMES[0]);
-  }
-  function offrirEco(idSelect, cleCourse){
-    var s = document.getElementById(idSelect); if(!s) return;
-    ECOS.forEach(function(x){
-      var o = s.querySelector('option[value="' + x.cle + '"]');
-      if(!ecoVendue(x.cle) && cleCourse !== x.cle){ if(o) s.removeChild(o); return; }
-      if(!o){ o = document.createElement("option"); o.value = x.cle; s.insertBefore(o, s.querySelector('option[value="' + x.ref + '"]')); }
-      o.textContent = x.nom;
-    });
-  }
   function grilleValide(v){ return window.ELA_PRIX.grilleValide(v, GAMMES, FORFAITS_PUBLICS); }
   /* Rend vrai si la grille a été prise, faux sinon (rien n'a bougé). C'est
      ICI, et seulement ici, que les tarifs en vigueur changent. */
@@ -9190,12 +9177,6 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     GRILLE_PUBLIQUE = s.grille;
     FORFAITS_PUBLICS.forEach(function(z){ z.prix = s.forfaits[z.cle]; });
     ACCUEIL_EUR = s.accueil;
-    GAMMES_ECO = ECOS.filter(function(x){ return s.ecos[x.cle]; }).map(function(x){
-      var e = s.ecos[x.cle];
-      GRILLE_PUBLIQUE[x.cle] = e.grille;
-      FORFAITS_PUBLICS.forEach(function(z){ z.prix[x.cle] = e.forfaits[z.cle]; });
-      return { cle:x.cle, ref:x.ref, nom:e.nom, places:e.places };
-    });
     return true;
   }
   /* L'inverse, pour l'admin : la grille en vigueur dans le format du serveur. */
@@ -9221,6 +9202,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(course.forfait && typeof course.forfait[g.cle] === "number")
       return course.forfait[g.cle];
     if(modeHotel()) return prix(g, course.km);
+    var eco = g.eco ? prixEco(g, course.km, choix.depart, choix.arrivee) : null;
+    if(eco !== null) return eco;
     return prixSitePublic(g, course.km, choix.depart, choix.arrivee);
   }
 
@@ -9249,6 +9232,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     /* Les forfaits Paris du site public (23/10/2026) relient Paris à Orly,
        Roissy et Disneyland, sans péage : rien à dire non plus. */
     if(tarifAConfirmer() || course.forfait || forfaitPublic()) return "";
+    /* Un prix Éco est fixe, péages compris ; avant le choix, la phrase vaut
+       pour les autres catégories, et la carte Éco dit la sienne. */
+    if(course.gamme && course.gamme.eco) return "";
     if(course.peage === true) return "oui";
     if(course.peage === false) return "";
     return (horsZone(choix.depart) || horsZone(choix.arrivee)) ? "possible" : "";
@@ -9256,6 +9242,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function texteMentionPeages(){
     var m = mentionPeages();
     return m === "oui" ? T("peages_oui") : m === "possible" ? T("peages_possibles") : "";
+  }
+  /* La phrase sous le trajet suit la catégorie choisie : sur une Éco, le
+     péage est dans le prix. */
+  function ecrirePeagesResume(){
+    var l = document.getElementById("resumePeages"), t = texteMentionPeages();
+    if(l){ l.textContent = t; l.hidden = !t; }
   }
   /* Le montant tel qu'un client doit le lire : jamais « 0,00 € ». */
   function prixAffiche(n, approx){
@@ -9754,7 +9746,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   /* Chemins écrits EN ENTIER : test-routage vérifie que chaque fichier
      nommé par la page existe dans le site construit. */
   var PHOTOS_GAMMES = { berline:"photos/vehicule-berline.webp", van:"photos/vehicule-van.webp",
-    eco:"photos/vehicule-berline-eco.webp", van_eco:"photos/vehicule-van-eco.webp" };
+    "berline-eco":"photos/vehicule-berline-eco.webp", "van-eco":"photos/vehicule-van-eco.webp" };
   function dessinerGammes(){
     var liste = document.getElementById("listeVehicules");
     var pax = Math.max(1, parseInt(champPax.value, 10) || 1);
@@ -9789,11 +9781,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       : gammesVendues().filter(function(g){ return g.places >= pax; });
     offre.forEach(function(g){
       var p = prixGamme(g);
-      if(p === null) return; /* l'éco, sur une distance où elle n'est pas vendue */
       var b = document.createElement("button");
       b.type = "button";
       b.className = "veh-carte";
-      b.dataset.cle = g.cle;
+      b.dataset.cle = codeGamme(g);
       var heureArrivee = (isNaN(arrBas.getTime()) || !(course.km > 0)) ? "" :
         ("\u00a0· " + T("arrivee_h") + " " + hhmmLoc(arrBas) + "–" + hhmmLoc(arrHaut));
       /* LA PHOTO DE LA GAMME (18 décembre 2026, demandée par le développeur
@@ -9807,7 +9798,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         +   '<span class="veh-detail"></span>'
         + '</span>'
         + '<span class="veh-prix"></span>';
-      var photoVeh = modeHotel() ? null : PHOTOS_GAMMES[g.cle];
+      /* Une Éco a SA photo : celle de la gamme montre une voiture plus haut
+         placée que « véhicule courant ». */
+      var photoVeh = modeHotel() ? null : PHOTOS_GAMMES[codeGamme(g)];
       if(photoVeh){
         var cadre = document.createElement("span"); cadre.className = "veh-photo";
         var img = document.createElement("img");
@@ -9844,18 +9837,27 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
          un modèle ni une marque, jamais sur le van, jamais sur une page
          d'hôtel ; la question fréquente dit que rien n'est garanti. S'il
          devient rare, cette ligne se retire. */
-      if(g.cle === "berline" && !g.multi && !modeHotel()){
+      if(g.eco){
+        /* CE QUE L'ÉCO EST, SANS RIEN PROMETTRE : un véhicule courant, sans
+           surclassement annoncé, à un prix fixe qui comprend les péages. */
+        var eco = document.createElement("span");
+        eco.className = "veh-plus"; eco.setAttribute("data-t", "eco_detail");
+        eco.textContent = T("eco_detail");
+        b.querySelector(".veh-corps").appendChild(eco);
+      }
+      if(g.cle === "berline" && !g.eco && !g.multi && !modeHotel()){
         var plus = document.createElement("span");
         plus.className = "veh-plus"; plus.setAttribute("data-t", "surclassement");
         plus.textContent = T("surclassement");
         b.querySelector(".veh-corps").appendChild(plus);
       }
-      b.querySelector(".veh-prix").textContent = prixAffiche(p, course.estime);
+      b.querySelector(".veh-prix").textContent = prixAffiche(p, course.estime && !g.eco);
       b.addEventListener("click", function(){
         course.gamme = g;
         Array.prototype.forEach.call(liste.children, function(c){
           c.classList.toggle("choisi", c === b);
         });
+        ecrirePeagesResume();
         majBoutonContinuer();
       });
       liste.appendChild(b);
@@ -9869,12 +9871,11 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       note.className = "veh-photo-note"; note.setAttribute("data-t", "photo_non_contractuelle");
       note.textContent = texteNote;
       liste.appendChild(note);
-      /* Les deux photos éco sont sous licence CC BY-SA et CC BY : l'auteur est nommé
-         là où elles se voient. memoire/categorie-eco.md */
-      if(liste.querySelector('[data-cle$="eco"]')){
+      /* Les photos éco sont sous licence CC BY-SA : les auteurs sont nommés
+         là où elles se voient. memoire/gammes-eco.md */
+      if(liste.querySelector('[data-cle$="-eco"]') && T("photo_credit_eco") !== "photo_credit_eco"){
         var credit = document.createElement("a");
-        credit.className = "veh-photo-note"; credit.style.display = "block";
-        credit.target = "_blank"; credit.rel = "noopener";
+        credit.className = "veh-photo-note"; credit.style.display = "block"; credit.target = "_blank"; credit.rel = "noopener";
         credit.href = LANGUE === "en" ? "/en/vehicles/#credits" : "/vehicules/#credits";
         credit.setAttribute("data-t", "photo_credit_eco"); credit.textContent = T("photo_credit_eco");
         liste.appendChild(credit);
@@ -10283,11 +10284,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       var gardeComptoir = surPlace ? course.gamme : null;
       dessinerGammes();
       if(gardeComptoir){
-        var carteGardee = document.querySelector('#listeVehicules .veh-carte[data-cle="' + gardeComptoir.cle + '"]');
+        var carteGardee = document.querySelector('#listeVehicules .veh-carte[data-cle="' + codeGamme(gardeComptoir) + '"]');
         if(carteGardee) carteGardee.click();
       }
-      var lignePeages = document.getElementById("resumePeages");
-      if(lignePeages){ var tp = texteMentionPeages(); lignePeages.textContent = tp; lignePeages.hidden = !tp; }
+      ecrirePeagesResume();
       if(surPlace){
         /* Au comptoir on ne change pas d'écran : la réception est au milieu
            de sa saisie, et la déplacer lui ferait perdre ce qu'elle
@@ -10917,7 +10917,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
        à « — », elle ferait chercher au client ce qu'il n'a pas demandé. */
     document.getElementById("ligneOption").hidden = supplementPancarte() === 0;
     document.getElementById("recapOption").textContent = "+" + euros(OPTION_PANCARTE_EUR);
-    document.getElementById("recapTotal").textContent = prixAffiche(total, course.estime)
+    document.getElementById("recapTotal").textContent = prixAffiche(total, course.estime && !course.gamme.eco)
       + (mentionPeages() ? " " + T("peages_total") : "");
     var noteTarif = document.getElementById("recapTarifNote");
     if(noteTarif){ noteTarif.hidden = !tarifAConfirmer(); noteTarif.textContent = T("tarif_note"); }
@@ -11288,33 +11288,29 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "fr-heure":      "Page Chauffeur à l'heure",
     "fr-groupes":    "Page Groupes et événements",
     "fr-vtc":        "Page VTC autour de moi",
-    "es-accueil":    "Site espagnol · Traslados",
-    "es-cdg":        "Site espagnol · CDG ↔ Paris",
-    "es-orly":       "Site espagnol · Orly ↔ Paris",
-    "es-beauvais":   "Site espagnol · Beauvais ↔ Paris",
-    "es-disneyland": "Site espagnol · Disneyland",
-    "fr-trajets": "Page Tous les trajets",
     "fr-cdg-disneyland": "Page CDG → Disneyland",
     "fr-orly-disneyland": "Page Orly → Disneyland",
     "fr-paris-disneyland": "Page Paris → Disneyland",
     "fr-beauvais-disneyland": "Page Beauvais → Disneyland",
     "fr-gare-du-nord-disneyland": "Page Gare du Nord → Disneyland",
-    "fr-tarifs": "Page Tarifs",
-    "fr-vehicules": "Page Véhicules",
-    "fr-guide-transports": "Guide Choisir son transport",
-    "fr-guide-arrivee": "Guide Arriver en avion",
-    "fr-guide-disneyland": "Guide Disneyland en famille",
-    "en-routes": "Site anglais · Tous les trajets",
+    "fr-tarifs":     "Page Tous les prix",
+    "fr-trajets": "Page Tous les trajets", "fr-vehicules": "Page Véhicules",
+    "fr-guide-arrivee": "Guide Arriver en avion", "fr-guide-disneyland": "Guide Disneyland en famille",
+    "en-routes": "Site anglais · Tous les trajets", "en-vehicles": "Site anglais · Véhicules",
+    "en-guide-arrival": "Site anglais · Guide arrivée en avion", "en-guide-disneyland": "Site anglais · Guide Disneyland en famille",
+    "fr-guide":      "Page Guide des transports",
     "en-cdg-disneyland": "Site anglais · CDG → Disneyland",
     "en-orly-disneyland": "Site anglais · Orly → Disneyland",
     "en-paris-disneyland": "Site anglais · Paris → Disneyland",
     "en-beauvais-disneyland": "Site anglais · Beauvais → Disneyland",
     "en-gare-du-nord-disneyland": "Site anglais · Gare du Nord → Disneyland",
-    "en-prices": "Site anglais · Tarifs",
-    "en-vehicles": "Site anglais · Véhicules",
-    "en-guide-transports": "Site anglais · Guide Choisir son transport",
-    "en-guide-arrival": "Site anglais · Guide arrivée en avion",
-    "en-guide-disneyland": "Site anglais · Guide Disneyland en famille"
+    "en-tarifs":     "Site anglais · Prix",
+    "en-guide":      "Site anglais · Guide",
+    "es-accueil":    "Site espagnol · Traslados",
+    "es-cdg":        "Site espagnol · CDG ↔ Paris",
+    "es-orly":       "Site espagnol · Orly ↔ Paris",
+    "es-beauvais":   "Site espagnol · Beauvais ↔ Paris",
+    "es-disneyland": "Site espagnol · Disneyland"
   };
   /* Les pages en huit langues (langues/, 29/12/2026) : la même clé partout,
      « <code>-<page> ». La liste reste fermée. */
@@ -11862,6 +11858,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         forfaitPublic: (forfaitPublic() || {}).cle || "",
         vehicule: course.gamme.nom,
         vehiculeCle: course.gamme.cle,
+        eco: !!course.gamme.eco,
         /* « 1 passager », pas « 1 passagers ». Cette chaîne part telle quelle
            dans le message WhatsApp et sur le tableau de bord : un accord
            raté s'y voit deux fois. */
@@ -11898,7 +11895,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       langue: LANGUE,
       /* Version des documents affichés au moment de l'envoi : elle permet
          de prouver quel texte accompagnait exactement la demande. */
-      conditionsAcceptees: { version: "2026-12-16", langue: LANGUE },
+      conditionsAcceptees: { version: "2027-01-02", langue: LANGUE },
       /* D'OÙ VIENT CE CLIENT : l'hôtel dont il a scanné l'affiche, s'il en a
          scanné une. C'est ce qui dit quelle affiche travaille et laquelle
          dort. Absent pour un client venu directement — et un champ vide se
@@ -14271,7 +14268,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
    pas un encaissement. Les COMPTES de courses, eux, portent sur tout ce
    qui n'est pas refusé : une demande reçue reste du travail arrivé.
    ===================================================================== */
-  var COULEUR_GAMME = { berline:"#0E6FC7", van:"#12C4EE", eco:"#5A6A7B", van_eco:"#A9B7C4" };
+  var COULEUR_GAMME = { berline:"#0E6FC7", van:"#12C4EE" };
 
   function variation(a, b){
     /* SANS RÉFÉRENCE, PAS DE POURCENTAGE. « +100 % » sur une semaine
@@ -14378,12 +14375,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
        UN SEUL CERCLE, dont on décale le trait : deux arcs dessinés séparément
        laissent une couture blanche à chaque jonction. */
     var vivantes = tout.filter(function(c){ return c.statut !== "refusee" && c.statut !== "annulee"; });
-    var parGamme = { eco:0, berline:0, van_eco:0, van:0 };
+    var parGamme = { berline:0, van:0 };
     vivantes.forEach(function(c){
       var k = (c.course && c.course.vehiculeCle) || "";
       if(parGamme[k] !== undefined) parGamme[k]++;
     });
-    var totalG = parGamme.eco + parGamme.berline + parGamme.van_eco + parGamme.van;
+    var totalG = parGamme.berline + parGamme.van;
     var donut = document.getElementById("donutBord");
     var leg   = document.getElementById("legendeBord");
     document.getElementById("donutVide").hidden = totalG > 0;
@@ -14396,16 +14393,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         + '" stroke-width="7"/>'
         + '<circle cx="21" cy="21" r="15.9" fill="none" stroke="' + COULEUR_GAMME.berline
         + '" stroke-width="7" stroke-dasharray="' + partB.toFixed(1) + ' '
-        + (100 - partB).toFixed(1) + '" stroke-dashoffset="25"/>'
-        /* Un arc de plus par éco, seulement s'il y a des courses. */
-        + ["eco","van_eco"].map(function(k, i){
-          var part = parGamme[k] / totalG * 100, avant = partB + (i ? parGamme.eco / totalG * 100 : 0);
-          return part ? '<circle cx="21" cy="21" r="15.9" fill="none" stroke="' + COULEUR_GAMME[k]
-            + '" stroke-width="7" stroke-dasharray="' + part.toFixed(1) + ' ' + (100 - part).toFixed(1)
-            + '" stroke-dashoffset="' + (25 - avant).toFixed(1) + '"/>' : '';
-        }).join('');
-      [["eco","Berline Éco"],["berline","Berline"],["van_eco","Van Éco"],["van","Van"]].filter(function(g){
-        return parGamme[g[0]] || g[0].indexOf("eco") < 0; }).forEach(function(g){
+        + (100 - partB).toFixed(1) + '" stroke-dashoffset="25"/>';
+      [["berline","Berline"],["van","Van"]].forEach(function(g){
         var n = parGamme[g[0]];
         var l = document.createElement("div");
         l.className = "legende-l";
@@ -14560,7 +14549,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function lireDemandeCollee(texte){
     if(!window.ELA_INTAKE || !window.ELA_INTAKE.lireDemande)
       throw new Error("intake-demande.js n'est pas chargé");
-    return window.ELA_INTAKE.lireDemande(texte, GAMMES.concat(ECOS));
+    return window.ELA_INTAKE.lireDemande(texte, GAMMES);
   }
 
   /* Le bon est fabriqué par « intake-demande.js », comme le lecteur : deux
@@ -15858,6 +15847,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     var e = document.getElementById("mdErreur");
     if(e) e.hidden = true;
   }
+  /* Le nom fait foi : il traverse tout (message collé, ancien serveur) ;
+     le drapeau « eco » le double. */
+  function courseEco(co){ return !!co.eco || / Éco$/.test(co.vehicule || ""); }
   function sansChambre(libelle){
     return String(libelle || "").replace(/\s*\(ch\.\s*[^)]{1,12}\)\s*$/, "");
   }
@@ -15870,8 +15862,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     document.getElementById("mdArrivee").value = co.arriveePublic || co.arrivee || "";
     var m = /\(ch\.\s*([^)]{1,12})\)\s*$/.exec(co.depart || "");
     document.getElementById("mdChambre").value = co.chambre || (m ? m[1].trim() : "");
-    offrirEco("mdVehicule", co.vehiculeCle);
-    document.getElementById("mdVehicule").value = gammeParCle(co.vehiculeCle).cle;
+    document.getElementById("mdVehicule").value =
+      codeGamme({ cle: co.vehiculeCle === "van" ? "van" : "berline", eco: courseEco(co) });
     document.getElementById("mdPrix").value    = c.prix && c.prix.total ? String(c.prix.total).replace(".", ",") : "";
     document.getElementById("mdNom").value     = (c.client && c.client.nom) || "";
     document.getElementById("mdTel").value     = (c.client && c.client.telephone) || "";
@@ -15900,7 +15892,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(!(prix > 0)) return dire("Le prix doit être un montant supérieur à 0.");
     if(tel && !telValide(tel)) return dire("Le téléphone du client ne semble pas valable — relisez-le.");
     var c = bonBord, co = JSON.parse(JSON.stringify(c.course || {}));
-    var gamme = gammeParCle(document.getElementById("mdVehicule").value);
+    var gamme = gammeDuCode(document.getElementById("mdVehicule").value);
     var avant = (co.date || "") + " " + (co.heure || "");
     co.date = date; co.heure = heure;
     /* UNE ADRESSE RETAPÉE PERD SES COORDONNÉES (4 octobre 2026). Le lieu
@@ -15916,7 +15908,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     co.arrivee = arr;
     co.chambre = chambre;
     co.note = document.getElementById("mdNote").value.trim();
-    co.vehicule = gamme.nom; co.vehiculeCle = gamme.cle;
+    co.vehicule = gamme.nom; co.vehiculeCle = gamme.cle; co.eco = !!gamme.eco;
     /* UN PRIX FIXÉ ICI LÈVE « TARIF À CONFIRMER », et on s'en souvient :
        « Prévenir le client » doit alors lui annoncer ce prix, qu'il n'a pas
        sur son bon. Une adresse retapée par Barbaros est une adresse vérifiée. */
@@ -17783,14 +17775,14 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     FORFAITS_PUBLICS.forEach(function(z){
       zf.appendChild(ligneCc(["Paris ↔ " + z.nom, eurosRond(z.prix.berline), eurosRond(z.prix.van)]));
     });
-    zf.appendChild(ligneCc(["Accueil (aéroport, grande gare)", "+" + eurosRond(ACCUEIL_EUR), "+" + eurosRond(ACCUEIL_EUR)]));
-    GAMMES_ECO.forEach(function(g){
-      var o = GRILLE_PUBLIQUE[g.cle], dire = function(p){ return p === null ? "pas proposée" : eurosRond(p); };
-      zf.appendChild(ligneCc([g.nom, "Prix", ""], "cc-tete"));
-      o.tranches.forEach(function(tr){ zf.appendChild(ligneCc(["Jusqu'à " + tr.km + " km", dire(tr.prix), ""])); });
-      zf.appendChild(ligneCc(["Au-delà, par km", euros(o.auDela), ""]));
-      FORFAITS_PUBLICS.forEach(function(z){ zf.appendChild(ligneCc(["Paris ↔ " + z.nom, dire(z.prix[g.cle]), ""])); });
+    /* Les prix Éco : fixes, écrits dans config.js ; un changement se demande. */
+    zf.appendChild(ligneCc(["Éco (si moins cher)", "Berline Éco", "Van Éco"], "cc-tete"));
+    var LX = { paris:"Paris", cdg:"Roissy-CDG", orly:"Orly", beauvais:"Beauvais", disney:"Disneyland" };
+    window.ELA_CONFIG.TRAJETS_ECO.forEach(function(x){
+      var n = function(k){ return LX[k] || window.ELA_CONFIG.LIEUX_ECO[k].ville.replace(/(^|-)([a-z])/g, function(m){ return m.toUpperCase(); }); };
+      zf.appendChild(ligneCc([n(x.de) + (x.deuxSens ? " ↔ " : " → ") + n(x.vers), eurosRond(x.berline), x.van ? eurosRond(x.van) : "—"]));
     });
+    zf.appendChild(ligneCc(["Accueil (aéroport, grande gare)", "+" + eurosRond(ACCUEIL_EUR), "+" + eurosRond(ACCUEIL_EUR)]));
     zf.appendChild(ligneCc(["Pages des hôtels, au km", "€/km", "Minimum"], "cc-tete"));
     GAMMES.forEach(function(g){
       zf.appendChild(ligneCc([g.nom, euros(g.parKm), eurosRond(g.mini)]));
@@ -18602,40 +18594,6 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     });
     ligneGrille(zone, "Accueil (aéroport, grande gare)",
       [caseGrille("grille_accueil", ACCUEIL_EUR, "euro", "Accueil au départ d'un aéroport ou d'une grande gare, en euros"), null]);
-    dessinerEco();
-  }
-  /* LES CASES ÉCO SONT VIDES TANT QUE BARBAROS N'A RIEN ÉCRIT : aucun prix
-     n'est proposé. Décochée, la catégorie n'est pas envoyée du tout — la
-     vue « grille_publique » est lisible par tous, un brouillon le serait. */
-  var CASES_ECO = { eco:["ecoActif","tarifEco"], van_eco:["vanEcoActif","tarifVanEco"] };
-  function dessinerEco(){
-    ECOS.forEach(function(x){
-      var coche = document.getElementById(CASES_ECO[x.cle][0]), zone = document.getElementById(CASES_ECO[x.cle][1]);
-      if(!zone || !coche) return;
-      var g = ecoVendue(x.cle), o = g ? GRILLE_PUBLIQUE[x.cle] : null, c = x.cle + "_";
-      var v = function(n){ return typeof n === "number" ? n : ""; };
-      coche.checked = !!g; zone.hidden = !coche.checked;
-      coche.onchange = function(){ zone.hidden = !coche.checked; direGrille("", false); };
-      while(zone.firstChild) zone.removeChild(zone.firstChild);
-      ligneGrille(zone, "Passagers, au plus", [caseGrille(c + "places", v(g && g.places), "euro", x.nom + " — passagers au plus")]);
-      GRILLE_PUBLIQUE.berline.tranches.forEach(function(tr, i){
-        ligneGrille(zone, "Jusqu'à " + tr.km + " km", [caseGrille(c + i, v(o && o.tranches[i].prix), "euro", x.nom + " — jusqu'à " + tr.km + " km, en euros")]);
-      });
-      ligneGrille(zone, "Au-delà, par km", [caseGrille(c + "audela", o ? o.auDela.toFixed(2) : "", "centime", x.nom + " — au-delà, en euros par km")]);
-      FORFAITS_PUBLICS.forEach(function(z){
-        ligneGrille(zone, "Paris ↔ " + z.nom, [caseGrille(c + "forfait_" + z.cle, v(o && z.prix[x.cle]), "euro", x.nom + " — forfait Paris ↔ " + z.nom + ", en euros")]);
-      });
-    });
-  }
-  function ecoDesCases(x){
-    var c = document.getElementById(CASES_ECO[x.cle][0]);
-    if(!c || !c.checked) return null;
-    var f = {}, id = x.cle + "_";
-    /* Une case VIDE : l'éco n'est pas proposée là. */
-    var cent = function(n){ var e = Math.round(lireCaseGrille(id + n) * 100); return isNaN(e) ? null : e; };
-    FORFAITS_PUBLICS.forEach(function(z){ f[z.cle] = cent("forfait_" + z.cle); });
-    return { actif:true, places:lireCaseGrille(id + "places"), forfaits:f, au_dela_km_centimes:cent("audela"),
-             tranches_centimes:GRILLE_PUBLIQUE.berline.tranches.map(function(tr, i){ return cent(i); }) };
   }
   /* « 2,50 » comme « 2.50 » : un clavier français tape une virgule. Une
      case vide ou illisible rend NaN, que « grilleValide » refuse. */
@@ -18659,10 +18617,6 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       GAMMES.forEach(function(g){
         v.forfaits[z.cle][g.cle] = Math.round(lireCaseGrille("grille_forfait_" + z.cle + "_" + g.cle) * 100);
       });
-    });
-    ECOS.forEach(function(x){
-      var e = ecoDesCases(x);
-      if(e){ v.options = v.options || {}; v.options[x.cle] = e; }
     });
     return v;
   }
@@ -18799,16 +18753,11 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       direGrille("Grille à corriger : chaque case remplie, des limites en km qui montent, des prix qui ne baissent pas d'une tranche à la suivante.", true);
       return;
     }
-    var faux = ECOS.filter(function(x){ return valeur.options && valeur.options[x.cle] && !grilleValide(valeur).ecos[x.cle]; })[0];
-    if(faux){
-      direGrille(faux.nom + " à corriger : 1 à " + faux.max + " passagers, chaque prix plus bas que celui " + (faux.ref === "van" ? "du van" : "de la berline") + ", la dernière distance et le prix par km remplis. Rien n'a été enregistré.", true);
-      return;
-    }
     direGrille("Enregistrement…", false);
     nuage.majParametre("grille_publique", valeur).then(function(){
       appliquerGrille(valeur);
       ecrireGrille();
-      Array.prototype.forEach.call(document.querySelectorAll("#tarifGrille input, #tarifEco input, #tarifVanEco input"), function(c){
+      Array.prototype.forEach.call(document.querySelectorAll("#tarifGrille input"), function(c){
         c.dataset.initial = c.value; c.classList.remove("modifie"); });
       direGrille(grilleLue === "absente"
         ? "Enregistrée, mais pas encore appliquée : la migration 20261024120000 doit d'abord être appliquée."
@@ -19029,18 +18978,17 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     /* La grille du SITE PUBLIC, celle que « Calculer le prix » applique —
        fabriquée depuis GRILLE_PUBLIQUE, jamais écrite en dur. */
     var limites = GRILLE_PUBLIQUE.berline.tranches.map(function(tr){ return tr.km; }).join(" / ");
-    e.textContent = gammesVendues().map(function(g){
+    e.textContent = GAMMES.map(function(g){
       var o = GRILLE_PUBLIQUE[g.cle];
-      return g.nom + " " + o.tranches.map(function(tr){ return tr.prix === null ? "—" : tr.prix; }).join(" / ")
+      return g.nom + " " + o.tranches.map(function(tr){ return tr.prix; }).join(" / ")
              + " € jusqu'à " + limites + " km, puis +" + euros(o.auDela) + "/km";
     }).join(" · ") + " · Forfaits Paris ↔ " + FORFAITS_PUBLICS.map(function(z){
-      return z.nom + " " + gammesVendues().map(function(g){ return z.prix[g.cle] === null ? "—" : z.prix[g.cle]; }).join(" / ") + " €";
+      return z.nom + " " + GAMMES.map(function(g){ return z.prix[g.cle]; }).join(" / ") + " €";
     }).join(", ") + " · Accueil aéroport ou grande gare "
       + (ACCUEIL_EUR > 0 ? "+" + euros(ACCUEIL_EUR) : "compris") + ".";
   }
 
   function ouvrirCreer(){
-    offrirEco("crVehicule");
     videCreer();
     ecrireGrille();
     /* La date du jour est proposée : la course saisie au téléphone est
@@ -19124,22 +19072,31 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       return itineraire(a, b, { date:document.getElementById("crDate").value,
                                 heure:document.getElementById("crHeure").value })
         .then(function(it){
-        var gamme = gammeParCle(document.getElementById("crVehicule").value);
+        var gamme = gammeDuCode(document.getElementById("crVehicule").value);
         /* LE MÊME CALCUL QUE CÔTÉ CLIENT, et c'est ce qui garantit qu'on
            annonce au téléphone le prix que le site aurait donné. Deux
            calculs qui divergent ne se voient pas : on le découvre le jour
            où un client compare, sur un prix ferme donc opposable.
            La majoration de nuit et de week-end a été retirée en septembre
            2026 — il n'y a plus d'heure à consulter ici. */
-        var p = prixSitePublic(gamme, it.km, a, b);
-        document.getElementById("crPrix").value = p === null ? "" : p;
+        var pEco = gamme.eco ? prixEco(gamme, it.km, a, b) : null;
+        if(gamme.eco && pEco === null){
+          /* Le site ne proposerait pas l'Éco ici : l'admin le dit, et
+             n'invente pas de prix. */
+          crMesure = { depart:a, arrivee:b, km:it.km, estime:!!it.estime, source:it.source || "" };
+          dire("Pas de prix « " + gamme.nom + " » sur ce trajet : choisissez Berline ou Van, ou écrivez le prix à la main.");
+          bouton.disabled = false;
+          return;
+        }
+        var p = gamme.eco ? pEco : prixSitePublic(gamme, it.km, a, b);
+        document.getElementById("crPrix").value = p;
         crMesure = { depart:a, arrivee:b, km:it.km, estime:!!it.estime, source:it.source || "" };
         dire(a.label + " → " + b.label + " · "
              + (it.estime ? "≈ " : "")
              + it.km.toLocaleString("fr-FR",{maximumFractionDigits:1}) + " km · "
              + gamme.nom
-             + " → " + (p === null ? "pas proposée à cette distance, choisissez la berline" : eurosFR(p)) + (it.estime ? " (distance estimée)" : "")
-             + (forfaitEntre(a, b) ? " — forfait Paris ↔ " + forfaitEntre(a, b).nom : "")
+             + " → " + eurosFR(p) + (it.estime ? " (distance estimée)" : "")
+             + (gamme.eco ? " — prix fixe Éco, péages compris" : forfaitEntre(a, b) ? " — forfait Paris ↔ " + forfaitEntre(a, b).nom : "")
              + (accueilAuDepart(a) ? " — accueil pancarte compris" + (ACCUEIL_EUR > 0 ? " (" + eurosFR(ACCUEIL_EUR) + ")" : "") : "")
              /* Un lieu pris d'office doit se voir : « Ibis » a des dizaines
                 d'homonymes, et le prix est ferme. */
@@ -19197,7 +19154,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       var refusCr = refusAttribution(chNom, chTel);
       if(refusCr){ direCreer(refusCr); return; }
     }
-    var gamme = gammeParCle(document.getElementById("crVehicule").value);
+    var gamme = gammeDuCode(document.getElementById("crVehicule").value);
 
     var c = {
       ref: referenceSuivante(),
@@ -19211,7 +19168,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
                 departLieu: crChoix.depart && crChoix.depart.label === dep ? lieuStructure(crChoix.depart) : null,
                 arriveeLieu: crChoix.arrivee && crChoix.arrivee.label === arr ? lieuStructure(crChoix.arrivee) : null,
                 date:date, heure:heure, terminal:null, vol:"",
-                vehicule:gamme.nom, vehiculeCle:gamme.cle,
+                vehicule:gamme.nom, vehiculeCle:gamme.cle, eco:!!gamme.eco,
                 /* Un départ d'aéroport ou de grande gare : le chauffeur
                    attend avec la pancarte, comme pour une demande du site
                    (23 octobre 2026). Le bon l'affiche. */
@@ -21042,62 +20999,95 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      « undefined » au premier appel, et l'erreur arrêtait tout le reste du
      script (vu sur six suites, 14 octobre 2026). */
   function lirePrefillAeroport(){
-    var VERS_CONNUS = { cdg:"CDG", orly:"Orly", disneyland:"Disneyland Paris" };
+    /* ═══ TOUS LES DÉPARTS, PLUS SEULEMENT LES AÉROPORTS (2 janvier 2027) ═══
+       Barbaros : « il faut qu'il le fasse pour tout, pour les gares, pour
+       tout ». « de= » et « vers= » nomment les deux bouts ; l'ancienne forme
+       (« aeroport= », « sens= ») reste lue, des liens déjà partagés la
+       portent. Trois sortes de lieux, trois gestes :
+       · LISTE (aéroports, Disneyland) : le texte est posé et la liste
+         s'ouvre, parce que le terminal ou l'hôtel change le prix ;
+       · GARE : un seul endroit possible. Elle est CHOISIE d'office, avec les
+         coordonnées de « GRANDES_GARES » : rien à deviner ;
+       · PARIS : le champ reste vide, curseur dedans. « Paris » n'est pas une
+         adresse où aller chercher quelqu'un. */
+    var LISTES = { cdg:"CDG", orly:"Orly", beauvais:"Beauvais", disneyland:"Disneyland Paris" };
+    var GARES = {
+      "gare-du-nord":["Paris Gare du Nord", "Gare du Nord", "75010", "Paris"],
+      "gare-de-l-est":["Paris Gare de l'Est", "Gare de l'Est", "75010", "Paris"],
+      "gare-de-lyon":["Paris Gare de Lyon", "Gare de Lyon", "75012", "Paris"],
+      "gare-d-austerlitz":["Paris Austerlitz", "Gare d'Austerlitz", "75013", "Paris"],
+      "gare-montparnasse":["Paris Montparnasse", "Gare Montparnasse", "75015", "Paris"],
+      "gare-saint-lazare":["Paris Saint-Lazare", "Gare Saint-Lazare", "75008", "Paris"],
+      "gare-de-bercy":["Paris Bercy", "Gare de Bercy", "75012", "Paris"],
+      "marne-la-vallee-chessy":["Marne-la-Vallée–Chessy", "Gare de Marne-la-Vallée – Chessy", "77700", "Chessy"],
+      "massy-tgv":["Massy TGV", "Gare de Massy TGV", "91300", "Massy"]
+    };
     /* Les paramètres d'entrée qu'on efface après lecture : un
        rafraîchissement ne doit pas rejouer le préremplissage par-dessus ce
        que le client a fait. Les autres (« doc », « ok »…) restent :
        d'autres lecteurs suivent. */
-    var PARAMS_ENTREE = ["aeroport", "sens", "vers", "src", "lang", "via"];
+    var PARAMS_ENTREE = ["aeroport", "sens", "de", "vers", "src", "lang", "via"];
     var params = new URLSearchParams(location.search);
     lireOrigine(params);
     /* Un visiteur venu LIRE un document (« ?doc=cgv » depuis le pied d'une
        page d'acquisition) n'a pas ouvert le moteur pour réserver : le
        compter gonflerait l'entonnoir d'une page qui n'a rien produit. */
     if(!params.has("doc")) mesurerVisite("moteur_ouvert");
-    var code = (params.get("aeroport") || "").trim().toLowerCase();
-    var sens = (params.get("sens") || "").trim().toLowerCase();
-    var vers = (params.get("vers") || "").trim().toLowerCase();
-    var aNettoyer = PARAMS_ENTREE.some(function(k){ return params.has(k); });
-    function nettoyer(){
-      if(!aNettoyer) return;
+    var lire = function(k){ return (params.get(k) || "").trim().toLowerCase(); };
+    var a = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); };
+    var connu = function(k){ return k === "paris" || a(LISTES, k) || a(GARES, k); };
+    var code = lire("aeroport"), sens = lire("sens"), de = lire("de"), vers = lire("vers");
+    if(PARAMS_ENTREE.some(function(k){ return params.has(k); })){
       PARAMS_ENTREE.forEach(function(k){ params.delete(k); });
       var reste = params.toString();
       try{ history.replaceState(history.state, "", location.pathname + (reste ? "?" + reste : "") + location.hash); }catch(e){}
     }
-    /* Beauvais (20 décembre 2026, page /transfert-beauvais-paris) : un seul
-       terminal, mais le client choisit toujours le lieu lui-même dans la liste. */
-    /* Deux départs qui ne sont pas des aéroports (2 janvier 2027, pages
-       /trajets/…-disneyland/) : la gare s'écrit et se choisit comme un
-       terminal ; « paris » laisse le champ VIDE — on ne choisit pas une
-       adresse à la place du client — et prépare seulement l'autre bout. */
-    var CODES_AEROPORT = { cdg:"CDG", orly:"Orly", beauvais:"Beauvais", "gare-du-nord":"Gare du Nord", paris:"" };
-    if(!Object.prototype.hasOwnProperty.call(CODES_AEROPORT, code) || ["depart", "arrivee"].indexOf(sens) === -1){
-      nettoyer();
-      return false;
-    }
+    /* « premier » est le bout par lequel le client commence : l'aéroport
+       dans l'ancienne forme, le départ dans la nouvelle. */
+    var bouts = { depart:"", arrivee:"" }, premier = "depart";
+    if(a(LISTES, code) && code !== "disneyland" && (sens === "depart" || sens === "arrivee")){
+      premier = sens; bouts[sens] = code;
+      if(connu(vers) && vers !== code) bouts[sens === "depart" ? "arrivee" : "depart"] = vers;
+    } else if(connu(de)){
+      bouts.depart = de;
+      if(connu(vers) && vers !== de) bouts.arrivee = vers;
+    } else return false;
 
-    var champ = sens === "depart" ? champDepart : champArrivee;
-    champ.value = CODES_AEROPORT[code];
-    if(Object.prototype.hasOwnProperty.call(VERS_CONNUS, vers) && vers !== code){
-      var autre = sens === "depart" ? champArrivee : champDepart;
-      var prise = sens === "depart" ? priseArrivee : priseDepart;
-      var cleAutre = sens === "depart" ? "arrivee" : "depart";
-      var texte = VERS_CONNUS[vers];
-      autre.value = texte;
-      suitePrefill = function(cote){
-        if(cote !== sens) return;
-        suitePrefill = null;
-        if(choix[cleAutre] || autre.value.trim() !== texte) return;
-        /* Après le clic : le même clic referme les listes ouvertes
-           (écouteur sur le document), la liste ne s'ouvre qu'une fois
-           l'événement passé. */
-        setTimeout(function(){ autre.focus(); prise.rouvrir(); }, 60);
-      };
+    var second = premier === "depart" ? "arrivee" : "depart";
+    var champ = { depart:champDepart, arrivee:champArrivee }, prise = { depart:priseDepart, arrivee:priseArrivee };
+    function gare(cote){
+      var g = GARES[bouts[cote]];
+      var p = window.ELA_CONFIG.GRANDES_GARES.filter(function(x){ return x.nom === g[0]; })[0];
+      if(!p) return;
+      prise[cote].poser({ label:g[1] + ", " + g[2] + " " + g[3], lat:p.lat, lon:p.lon, icon:"🚆",
+        categorie:"gare", osm:"station", lieuNomme:true, nom:g[1], pays:"FR", codePostal:g[2], ville:g[3],
+        source:"elatransfer", sourceId:"gare:" + bouts[cote] });
     }
-    if(champ.value) champ.dispatchEvent(new Event("input", { bubbles:true }));
-    champ.focus();
-    amenerListe(sens === "depart" ? "departList" : "arriveeList");
-    nettoyer();
+    function texteDe(cote){ return a(LISTES, bouts[cote]) ? LISTES[bouts[cote]] : ""; }
+    [premier, second].forEach(function(c){
+      if(a(GARES, bouts[c])) gare(c); else if(texteDe(c)) champ[c].value = texteDe(c);
+    });
+    /* « attend » : le client a encore à choisir de ce côté-là. */
+    var attend = function(c){ return !!bouts[c] && !choix[c]; };
+    function amener(c, apresClic){
+      var texte = texteDe(c);
+      if(champ[c].value.trim() !== texte) return;
+      var aller = function(){
+        champ[c].focus();
+        if(!texte) return;
+        if(apresClic) prise[c].rouvrir();
+        else { champ[c].dispatchEvent(new Event("input", { bubbles:true })); amenerListe(c + "List"); }
+      };
+      /* Après le clic : le même clic referme les listes ouvertes (écouteur
+         sur le document), la liste ne s'ouvre qu'une fois l'événement passé. */
+      if(apresClic) setTimeout(aller, 60); else aller();
+    }
+    if(attend(premier) && attend(second)) suitePrefill = function(cote){
+      if(cote !== premier) return;
+      suitePrefill = null;
+      if(!choix[second]) amener(second, true);
+    };
+    if(attend(premier)) amener(premier); else if(attend(second)) amener(second);
     return true;
   }
 
@@ -21144,7 +21134,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(course.gamme && document.getElementById("ecran-vehicules").classList.contains("actif")){
       var garde = course.gamme;
       dessinerGammes();
-      var carte = document.querySelector('.veh-carte[data-cle="' + garde.cle + '"]');
+      var carte = document.querySelector('.veh-carte[data-cle="' + codeGamme(garde) + '"]');
       if(carte) carte.click();
     }
     if(course.gamme && document.getElementById("ecran-recap").classList.contains("actif")) remplirRecap();

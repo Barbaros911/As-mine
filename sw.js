@@ -26,7 +26,7 @@ function siteVoisin(url) {
 }
 
 /* v84 : le lien du manifeste ne porte plus d adresse en dur. */
-const CACHE = "elatransfer-v273";
+const CACHE = "elatransfer-v277";
 const SHELL = ["./", "./index.html", "./application.html",
                "./ela-admin/", "./manifest-exploitant.webmanifest",
                /* Le lecteur des demandes collées : sans lui dans le SHELL,
@@ -88,7 +88,7 @@ function reseauDabord(u){
 }
 const NO_CACHE_HOSTS = [
   "api-adresse.data.gouv.fr","photon.komoot.io","router.project-osrm.org",
-  "api.mapbox.com","api.openrouteservice.org","api.qrserver.com",
+  "api.mapbox.com","api.heigit.org","data.geopf.fr","api.qrserver.com",
   "www.paypal.com","www.paypalobjects.com"
 ];
 /* ═══ LE SERVEUR DE DONNÉES NE SE MET JAMAIS EN CACHE ═══

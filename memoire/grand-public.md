@@ -24,19 +24,17 @@ Restent huit pages, deux langues : `/trajets/` et `/en/routes/` (catalogue),
   arrête la construction.
 - Les liens depuis les pages de service sont posés à la construction.
 
-## Deux manques de l'autre chantier, comblés ici
+## Ce qui a été laissé à l'autre chantier
 
-- **Une étiquette par page** : ses dix pages de trajet partageaient
-  `fr-disneyland` / `en-disneyland`, celles des prix et des guides empruntaient
-  `fr-chauffeur` et `en-accueil`. On n'aurait pas su laquelle amène.
-- **Le formulaire préparé depuis Paris et la gare du Nord**
-  (`CODES_AEROPORT`) : « paris » laisse le départ VIDE, car on ne choisit pas
-  une adresse à la place du client ; l'autre bout se prépare.
+La même nuit, #496 (formulaire prérempli) et #497 (gammes Éco) ont fait ce que
+cette branche faisait aussi. **Barbaros a tranché : les prix de la #497**, ceux
+d'Odyssée trajet par trajet. La version réglable dans l'admin a été retirée ;
+restent d'ici les quatre places de la Berline Éco, les photos, et ces pages.
 
-## Ce qui n'est pas dit, exprès
+## Les bagages
 
-Aucun nombre de valises par véhicule : personne ne l'a validé. Les pages
-disent de déclarer ses bagages. `test-grand-public.mjs` garde le tout.
+Trois en berline, huit en van : les chiffres d'Odyssée, à la demande de
+Barbaros, donnés comme un repère. `test-grand-public.mjs` garde le tout.
 
 ## Rangé de CLAUDE.md ce jour-là
 

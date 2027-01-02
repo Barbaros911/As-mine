@@ -78,7 +78,7 @@ for (const p of PAGES.filter(p => p.genre === 'guide')) check(`le catalogue mèn
 for (const c of ['cdg', 'orly', 'paris', 'beauvais', 'gare-du-nord']) for (const [lg, f] of [['fr', `transfert-${c}-disneyland.html`], ['en', `en/${c}-to-disneyland-paris-transfer/index.html`]]) {
   const h = readFileSync('site/' + f, 'utf8'), id = `${lg}-${c}-disneyland`;
   const liens = [...h.matchAll(/href="(\/\?[^"]*)" data-mesure="reserver"/g)].map(m => m[1]);
-  check(`${f} : tous ses boutons portent « ${id} » et la destination`, h.includes(`data-ela-page="${id}"`) && liens.length >= 2 && liens.every(u => new RegExp(`src=${id}(&|$)`).test(u) && u.includes('vers=disneyland')), liens.find(u => !u.includes('vers=disneyland')) || '');
+  check(`${f} : tous ses boutons portent « ${id} » et la destination`, h.includes(`data-ela-page="${id}"`) && liens.length >= 2 && liens.every(u => new RegExp(`src=${id}(&|$)`).test(u) && /(de|vers)=disneyland/.test(u)), liens.find(u => !/(de|vers)=disneyland/.test(u)) || '');
   check(`${id} : connue du moteur et de Trafic`, moteur.includes(`"${id}":`) && trafic.includes(`"${id}":`));
 }
 
@@ -112,16 +112,16 @@ try {
     check('véhicules : « à partir de » suit le serveur (36 / 51 €)', (await v.p.$$eval('.vehicules [data-gamme]', l => l.map(e => parseInt(e.textContent, 10)))).join() === '36,51');
     await v.ctx.close(); }
 
-  /* 6. LE FORMULAIRE PRÉPARÉ, sans adresse choisie à la place du client. */
-  for (const lang of ['', '&lang=en']) {
-    let f = await ouvrir('/?aeroport=paris&sens=depart&vers=disneyland&src=fr-paris-disneyland' + lang);
-    check(`depuis Paris${lang} : départ vide, sous le curseur ; arrivée « Disneyland »`, await f.p.inputValue('#depart') === '' && /disneyland/i.test(await f.p.inputValue('#arrivee')) && await f.p.evaluate(() => document.activeElement.id) === 'depart', await f.p.inputValue('#depart') + '|' + await f.p.inputValue('#arrivee'));
-    await f.ctx.close();
-    f = await ouvrir('/?aeroport=gare-du-nord&sens=depart&vers=disneyland&src=fr-gare-du-nord-disneyland' + lang);
-    check(`depuis la gare du Nord${lang} : la gare est écrite, à choisir dans la liste`, /gare du nord/i.test(await f.p.inputValue('#depart')) && /disneyland/i.test(await f.p.inputValue('#arrivee')), await f.p.inputValue('#depart'));
-    await f.ctx.close();
-  }
-  { const f = await ouvrir('/?aeroport=%3Cscript%3E&sens=depart&vers=disneyland'); check('un départ inconnu est ignoré', await f.p.inputValue('#depart') === ''); await f.ctx.close(); }
+  /* 6. L'ÉCO, avec ses photos, leurs auteurs et sa place. Le formulaire
+     préparé est éprouvé par test-public-prefill. */
+  for (const c of ['/vehicules/', '/en/vehicles/']) {
+    const v = await ouvrir(c);
+    const r = await v.p.evaluate(async () => { const a = [...document.querySelectorAll('[data-vehicules] .carte')]; const im = a.map(x => x.querySelector('img')); await Promise.all(im.map(i => i.decode().catch(() => {})));
+      return { n: a.length, photos: new Set(im.map(i => i.src)).size, chargees: im.every(i => i.naturalWidth === 288), textes: a.map(x => x.textContent), credit: document.querySelectorAll('#credits a[href*="commons.wikimedia.org"]').length, licence: document.querySelectorAll('#credits a[rel~="license"]').length }; });
+    check(`${c} : quatre gammes, quatre photos différentes et chargées`, r.n === 4 && r.photos === 4 && r.chargees, JSON.stringify(r));
+    check(`${c} : Berline Éco 4 passagers, Van Éco 7`, /Berline Éco/.test(r.textes[2]) && /4 pass/.test(r.textes[2]) && /Van Éco/.test(r.textes[3]) && /7 pass/.test(r.textes[3]), r.textes.join(' | '));
+    check(`${c} : les auteurs des photos éco et leur licence sont cités`, r.credit === 2 && r.licence === 2);
+    await v.ctx.close(); }
 
   /* 7. LA MISE EN PAGE. */
   for (const p of PAGES) for (const w of [320, 390, 768, 1440]) {

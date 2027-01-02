@@ -177,7 +177,5 @@ les données structurées (refusé le 2/11, inchangé).
   quand presque toutes les suggestions de Google le portent.
 - Les durées écrites sont les mesures plus 5 à 10 min, comme le formulaire.
 
-**À savoir : l'adresse d'openrouteservice du moteur ne répond plus** (410,
-« not available anymore » depuis le 24/11/2026, remplacée par
-`api.heigit.org/openrouteservice`). Le moteur se rabat sur OSRM : le prix sort,
-mais les péages ne sont plus détectés. Moteur non touché : accord demandé.
+**L'adresse d'openrouteservice du moteur ne répondait plus** : corrigé le même
+jour, à la demande de Barbaros (`memoire/itineraire.md`).

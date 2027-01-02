@@ -75,9 +75,9 @@ enfant gratuits. Le dire comme une exclusivité serait faux.
 | On ne sait pas quelle page de trajet amène | une étiquette par page | P1 | chaque bouton porte la sienne, connue du moteur et de Trafic | fait |
 | Aucun endroit où voir tous les trajets | catalogue FR et EN | P2 | neuf trajets, au prix de la page tarifs, serveur compris | fait |
 | Choix du véhicule flou | page véhicules FR et EN | P2 | places et prix de départ du serveur, rien de promis sur le modèle | fait |
-| Départs Paris et gare du Nord non préparés | formulaire prérempli | P2 | arrivée posée, aucune adresse choisie à la place du client | fait |
+| Départs Paris et gares non préparés | formulaire prérempli (#496) | P2 | arrivée posée, aucune adresse choisie à la place du client | fait ailleurs |
 | Guides absents | arrivée, famille | P3 | contenu propre, jumeau anglais, liens vers les trajets | fait |
-| Pas d'entrée de gamme (les deux en ont une, à 3 places) | catégorie éco réglable | P2 | éteinte par défaut, moins chère partout où elle est vendue, 49 contrôles | fait, **à allumer par Barbaros** |
+| Pas d'entrée de gamme (les deux en ont une, à 3 places) | Berline Éco et Van Éco (#497), photos | P2 | prix d'Odyssée trajet par trajet, jamais plus chère que la gamme normale | fait |
 | Bagages non chiffrés | nombre de valises par véhicule | P2 | alignés sur Odyssée à sa demande (2/01), à faire tenir par les chauffeurs | fait |
 | Éditeur anonyme | SIRET et identité | **P1** | mentions légales complètes | attend Barbaros |
 | Pas de note affichée | relevé Google vérifié dans `avis-google.json` | P2 | note et date réelles, jamais arrondies | attend Barbaros |

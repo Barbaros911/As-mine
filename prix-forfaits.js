@@ -68,44 +68,6 @@
     return EN ? euros(a) + "–" + euros(b) : euros(a).replace(/\s€$/, "") + " à " + euros(b);
   }
 
-  /* LA CATÉGORIE ÉCONOMIQUE sur la page des véhicules, seulement le jour où
-     le serveur la vend. Rien d'elle n'est écrit dans la page d'ici là.
-     memoire/categorie-eco.md */
-  function ajouterEco(eco){
-    var zone = document.querySelector("[data-vehicules]");
-    if(!zone || zone.querySelector('[data-eco="' + eco.cle + '"]')) return;
-    var a = document.createElement("article"), d = document.createElement("div");
-    a.className = "carte"; a.setAttribute("data-eco", eco.cle);
-    var van = eco.cle === "van_eco";
-    [["h2", "veh-t", eco.nom],
-     ["p", "", EN ? "Cheaper than the " + (van ? "van" : "berline") + ", on the routes where it is offered."
-                  : "Moins cher que " + (van ? "le van" : "la berline") + ", sur les trajets où l’éco est proposé."],
-     ["p", "places", EN ? "Up to " + eco.places + " passengers · " + eco.bagages + " bags" : "Jusqu’à " + eco.places + " passagers · " + eco.bagages + " bagages"],
-     ["p", "", (EN ? "From " : "À partir de ") + euros(Math.min.apply(null, eco.grille.tranches.map(function(t){ return t.prix; }).concat(Object.keys(eco.forfaits).map(function(k){ return eco.forfaits[k]; })).filter(Boolean)))]].forEach(function(x){
-      var e = document.createElement(x[0]); if(x[1]) e.className = x[1]; e.textContent = x[2]; d.appendChild(e);
-    });
-    var img = document.createElement("img");
-    img.src = van ? "/photos/vehicule-van-eco.webp" : "/photos/vehicule-berline-eco.webp";
-    img.alt = EN ? (van ? "Dark van, illustrative photo" : "Dark saloon car, illustrative photo")
-                 : (van ? "Van sombre, photo d’illustration" : "Berline sombre, photo d’illustration");
-    img.width = 480; img.height = 320;
-    a.appendChild(img); a.appendChild(d); zone.appendChild(a);
-    /* LICENCE CC BY : auteur, source, licence et modification, là où la photo se voit. */
-    var c = document.getElementById("credits");
-    if(!c){
-      c = document.createElement("p"); c.id = "credits"; c.className = "petit";
-      zone.parentNode.insertBefore(c, zone.nextSibling ? zone.nextSibling.nextSibling : null);
-    }
-    c.appendChild(document.createTextNode(c.firstChild ? " · " : (EN ? "Eco photos, cropped and recoloured: " : "Photos éco, détourées et recolorées : ")));
-    var l = document.createElement("a");
-    l.href = van ? "https://www.flickr.com/photos/55391407@N03/9653172037"
-                 : "https://commons.wikimedia.org/wiki/File:2019_Peugeot_508_GT-Line_BlueHDi_1.5_(130_PS)_Front.jpg";
-    l.rel = "noopener"; l.textContent = van ? "van, M 93" : (EN ? "saloon, Vauxford" : "berline, Vauxford"); c.appendChild(l);
-    c.appendChild(document.createTextNode(" ("));
-    var q = document.createElement("a"); q.href = "https://creativecommons.org/licenses/" + (van ? "by/2.0/" : "by-sa/4.0/"); q.rel = "license noopener"; q.textContent = van ? "CC BY 2.0" : "CC BY-SA 4.0";
-    c.appendChild(q); c.appendChild(document.createTextNode(")"));
-  }
-
   var ctrl = window.AbortController ? new AbortController() : null;
   var minuterie = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 4000);
   fetch(SUPABASE_URL + "/rest/v1/grille_publique?select=valeur",
@@ -134,7 +96,6 @@
           if(td.textContent !== texte) td.textContent = texte;
         }
       }
-      Object.keys(s.ecos).forEach(function(k){ ajouterEco(s.ecos[k]); });
     })
     .catch(function(){ clearTimeout(minuterie); });
 })();

@@ -37,7 +37,7 @@ export const CSP_DEMO = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org",
-  `connect-src 'self' https://api-adresse.data.gouv.fr https://photon.komoot.io https://api.openrouteservice.org https://router.project-osrm.org ${URL_DEMANDE_DEMO}`,
+  `connect-src 'self' https://api-adresse.data.gouv.fr https://photon.komoot.io https://api.heigit.org https://data.geopf.fr https://router.project-osrm.org ${URL_DEMANDE_DEMO}`,
   "frame-src 'none'",
   "object-src 'none'",
   "worker-src 'none'",

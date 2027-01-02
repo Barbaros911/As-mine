@@ -40,7 +40,8 @@ async function tunnel(options){
     {geometry:{coordinates:[2.3376,48.8606]},properties:{name:"Place Vendôme",osm_key:"tourism",osm_value:"attraction",postcode:"75001",city:"Paris",countrycode:"FR"}}]})}));
   await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'application/json',body:JSON.stringify({features:[
     {geometry:{coordinates:[2.2467,48.9478]},properties:{label:"Argenteuil, 95100 Argenteuil"}}]})}));
-  await p.route('**://api.openrouteservice.org/**', r => r.abort());
+  await p.route('**://api.heigit.org/**', r => r.abort());
+  await p.route('**://data.geopf.fr/**', r => r.abort());
   await p.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
   const depots = [];

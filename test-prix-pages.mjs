@@ -173,8 +173,8 @@ for (const page of ITINERAIRES) {
       check(`${nom} : ${g} = forfait de config.js`, (m[2] || '').replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') === f(attendu('disney', g, !!m[1])).replace(/\s/g, ' '), m[2]);
     }
     const reserver = [...h.matchAll(/href="([^"]+)" data-mesure="reserver"/g)].map(m => new URLSearchParams(m[1].replace(/&amp;/g, '&').slice(2)));
-    check(`${nom} : chaque bouton pré-remplit ce trajet, ou laisse choisir le départ`, reserver.length >= 2 && reserver.every(q =>
-      forfait ? q.get('aeroport') === depart && q.get('vers') === 'disneyland' : q.get('aeroport') === depart && q.get('vers') === 'disneyland' && ['depart', 'arrivee'].includes(q.get('sens'))), reserver.map(String).join(' | '));
+    check(`${nom} : chaque bouton pré-remplit ce trajet`, reserver.length >= 2 && reserver.every(q =>
+      forfait ? [q.get('de'), q.get('vers')].sort().join() === [depart, 'disneyland'].sort().join() : q.get('aeroport') === depart && q.get('vers') === 'disneyland' && ['depart', 'arrivee'].includes(q.get('sens'))), reserver.map(String).join(' | '));
   }
 }
 /* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027) : chaque montant au
@@ -189,6 +189,20 @@ for (const page of ['tarifs-transferts-paris.html', 'en/paris-transfer-rates/ind
   }
   if (/tarifs|rates/.test(page)) check(`${page} : toutes les tranches de la grille`,
     CONFIG.GRILLE_PUBLIQUE[GAMMES[0]].tranches.every(t => html.includes(`<tr data-km="${t.km}">`)));
+}
+/* LES PRIX ÉCO ÉCRITS DANS LES PAGES (2 janvier 2027) : chacun est marqué
+   « data-eco="départ arrivée gamme" » et vaut celui de config.js. Un prix
+   Éco sans sa marque serait un chiffre que personne ne relit. */
+{
+  const eco = (a, b, g) => { const x = CONFIG.TRAJETS_ECO.find(t => (t.de === a && t.vers === b) || (t.deuxSens && t.de === b && t.vers === a)); return x && x[g]; };
+  let vus = 0;
+  for (const page of [...fs.readdirSync('.').filter(f => f.endsWith('.html')), ...fs.readdirSync('en').map(d => `en/${d}/index.html`).filter(f => fs.existsSync(f))]) {
+    const html = fs.readFileSync(page, 'utf8'), f = page.startsWith('en/') ? eurosEn : euros;
+    const marques = [...html.matchAll(/data-eco="(\w+) (\w+) (berline|van)">([^<]*)</g)]; vus += marques.length;
+    const faux = marques.filter(([, a, b, g, lu]) => lu.replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') !== f(eco(a, b, g)).replace(/\s/g, ' '));
+    if (marques.length) check(`${page} : chaque prix Éco est celui de config.js`, !faux.length, faux.map(x => x[0]).join(' '));
+  }
+  check('les pages annoncent bien des prix Éco', vus >= 50, String(vus));
 }
 /* L'ACCUEIL À 0 € N'EST JAMAIS UN SUPPLÉMENT (2 janvier 2027) : la page
    Disneyland disait encore « s'ajoute au forfait » après le 16 décembre,
@@ -307,7 +321,7 @@ async function ouvrir(chemin, grille, { w = 390, h = 844 } = {}) {
     if (hote.includes('supabase.co')) return r.fulfill(J([]));
     if (hote.includes('api-adresse')) return r.fulfill(J(/rivoli/i.test(u) ? BAN : { features: [] }));
     if (hote.includes('photon')) return r.fulfill(J({ features: [] }));
-    if (hote.includes('openrouteservice')) return r.fulfill(J({}, 500));
+    if (hote.includes('heigit')) return r.fulfill(J({}, 500));
     if (hote.includes('osrm')) return r.fulfill(J({ code: 'Ok', routes: [{ distance: 31500, duration: 2700, geometry: { type: 'LineString', coordinates: [[2.55, 49.0], [2.35, 48.86]] } }] }));
     return r.abort();
   });

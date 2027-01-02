@@ -483,7 +483,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const px = await cx.newPage();
-  await px.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await px.route('**://api.heigit.org/**', r=>r.abort());
+  await px.route('**://data.geopf.fr/**', r=>r.abort());
 
   /* ELLE NE REDIRIGE PLUS, ET C'EST VOULU (septembre 2026). Une page qui
      part en quelques millisecondes ne laisse pas le temps d'appuyer sur
@@ -569,7 +570,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const pc = await cx.newPage();
-  await pc.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await pc.route('**://api.heigit.org/**', r=>r.abort());
+  await pc.route('**://data.geopf.fr/**', r=>r.abort());
   await pc.goto('http://127.0.0.1:8099/index.html', {waitUntil:'domcontentloaded'});
   await pc.waitForTimeout(600);
 
@@ -648,7 +650,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 for (const large of [320, 390, 430]) {
   const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
   const pw = await cx.newPage();
-  await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+  await pw.route('**://api.heigit.org/**', r => r.abort());
+  await pw.route('**://data.geopf.fr/**', r => r.abort());
   await pw.goto(SITE + '/', {waitUntil:'domcontentloaded'});
   await pw.waitForTimeout(700);
   const d = await pw.evaluate(() => {
@@ -715,7 +718,8 @@ for (const [entree, adresse] of [['site client', '/'],
   for (const large of [320, 390, 430]) {
     const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
     const pw = await cx.newPage();
-    await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+    await pw.route('**://api.heigit.org/**', r => r.abort());
+    await pw.route('**://data.geopf.fr/**', r => r.abort());
     await pw.goto(SITE + adresse, {waitUntil:'domcontentloaded'});
     await pw.waitForTimeout(900);
     const d = await pw.evaluate(() => {
@@ -1085,22 +1089,38 @@ for (const large of [1024, 1280, 1440]) {
   const sitemap = await (await fetch(SITE + '/sitemap.xml')).text();
   const pagesSeo = [...sitemap.matchAll(/<loc>https:\/\/elatransfer\.com\/([^<]+)<\/loc>/g)].map(m => m[1]);
   check('le sitemap donne des pages à éprouver (sinon le contrôle ne prouve rien)', pagesSeo.length >= 1, pagesSeo.join(', '));
-  const pr = await b.newPage({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
-  await pr.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  const ouvrirPage = async () => {
+    const pg = await b.newPage({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
+    await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+    return pg;
+  };
+  const pr = await ouvrirPage();
+  /* CHAQUE ADRESSE S'OUVRE UNE FOIS (2 janvier 2027). Une page porte le même
+     bouton jusqu'à neuf fois : avec les quarante pages en huit langues, la
+     suite rouvrait les mêmes adresses et dépassait ses quinze minutes. On
+     relève tous les liens, puis on ouvre chaque adresse DIFFÉRENTE. */
+  const origine = new Map();
   for (const chemin of pagesSeo) {
     await pr.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const cibles = await pr.$$eval('a[href]', l => l.map(a => a.getAttribute('href')));
     const versHotel = cibles.filter(h => /application\.html|[?&](h|reception)=/.test(h));
     check(`${chemin} : aucun lien vers une page d'hôtel`, versHotel.length === 0, versHotel.join(', '));
-    const reserver = cibles.filter(h => /^\/(\?|$)/.test(h) && h !== '/');
-    for (const h of reserver) {
-      await pr.goto(SITE + h, { waitUntil: 'load' });
-      await pr.waitForTimeout(600);
-      const lu = await pr.evaluate(() => [document.documentElement.getAttribute('data-ela-space'),
+    for (const h of cibles) if (/^\/(\?|$)/.test(h) && h !== '/' && !origine.has(h)) origine.set(h, chemin);
+  }
+  const aOuvrir = [...origine];
+  check('des boutons « Réserver » sont trouvés (sinon le contrôle ne prouve rien)', aOuvrir.length >= 10, String(aOuvrir.length));
+  await Promise.all([0, 1, 2].map(async k => {
+    const pg = await ouvrirPage();
+    for (let i = k; i < aOuvrir.length; i += 3) {
+      const [h, chemin] = aOuvrir[i];
+      await pg.goto(SITE + h, { waitUntil: 'load' });
+      await pg.waitForTimeout(600);
+      const lu = await pg.evaluate(() => [document.documentElement.getAttribute('data-ela-space'),
         /easyhotel/i.test(document.body.innerText)].join(' / '));
       check(`${chemin} → ${h} : on arrive sur le site public, sans easyHotel`, lu === 'public / false', lu);
     }
-  }
+    await pg.close();
+  }));
   await pr.close();
 }
 
@@ -1143,8 +1163,7 @@ for (const large of [1024, 1280, 1440]) {
     const autreLangue = /^[a-z]{2}\//.test(chemin) && !chemin.startsWith('en/');
     const sousEn = (chemin.startsWith('en/') && chemin !== 'en/') || /^[a-z]{2}\/$/.test(chemin) && chemin !== 'en/';
     /* Un itinéraire vers Disneyland est lié par sa page mère, elle-même liée
-       à l'accueil : deux clics, comme l'anglais (2 janvier 2027 ; les liens
-       mère-filles se vérifient dans test-public-menu). */
+       à l'accueil : deux clics, comme l'anglais (test-public-menu). */
     if ((!autreLangue || sousEn) && !/^transfert-.+-disneyland$/.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
       (sousEn ? liensEn : liensAccueil).includes('/' + chemin));
     await ps.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
@@ -1153,10 +1172,15 @@ for (const large of [1024, 1280, 1440]) {
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent),
       texte: document.body.innerText,
       langue: document.documentElement.lang,
+      h1: [...document.querySelectorAll('h1')].map(h => h.textContent).join(' '),
       faq: [...document.querySelectorAll('details p')].map(p => p.textContent.trim()) }));
-    /* « VTC » est permis en français depuis le 29/12/2026 (Barbaros) ; « taxi »
-       et « cab » jamais : ce métier est réglementé et ce n'est pas le nôtre. */
-    check(`${chemin} : jamais « taxi » ni « cab », nulle part`, !/\btaxis?\b|\bcabs?\b|TaxiService/i.test(lu.tete + ' ' + lu.texte + lu.ld.join(' ')));
+    /* « VTC » est permis en français depuis le 29/12/2026 (Barbaros), « taxi »
+       depuis le 2/1/2027 (« utilise taxi, c'est pas grave »), POUR COMPARER :
+       dans le texte, avec la phrase qui dit qu'on n'en est pas un. Jamais
+       dans ce que Google affiche (titre, description, adresse, H1, données) :
+       c'est là que la DGCCRF a relevé des VTC (memoire/mots-cles.md). */
+    check(`${chemin} : « taxi » jamais dans le titre, la description, l'adresse, le H1 ni les données`, !/\btaxis?\b|\bcabs?\b|TaxiService/i.test(lu.tete + ' ' + chemin + ' ' + lu.h1 + ' ' + lu.ld.join(' ')));
+    check(`${chemin} : une page qui parle de taxi dit qu'Elatransfer n'en est pas un`, !/\btaxis?\b/i.test(lu.texte) || /n[’']est pas une compagnie de taxis|is not a taxi company/.test(lu.texte));
     let prov = ''; try { prov = (JSON.parse(lu.ld[0]).provider || {})['@id']; } catch (e) {}
     check(`${chemin} : désigne l'entreprise #organisation`, prov === 'https://elatransfer.com/#organisation', prov);
     /* Le chinois n'a pas d'espaces : deux caractères y valent un mot. */

@@ -69,13 +69,16 @@ function page(lg, L, p) {
   let tete = "";
   if (p.groupes) tete = p.groupes.map((g) => bloc(g.h, g.intro, `<ul class="trajets">${g.liens.map(([u, nom, sous, z]) => {
     if (!existsSync(join(site, u, "index.html")) && !existsSync(join(site, u.replace(/\/$/, "") + ".html")) && !L.pages.some((x) => x.chemin === u)) stop(`${p.chemin} : ${u} n'existe pas`);
-    const l = ligneTarif(lg, u);
-    return `<li><a href="${u}"><span><b>${ech(nom)}</b><small>${ech(sous)}</small>${l ? `<small>${l.duree} ${M.parRoute}</small>` : ""}</span>${l ? `<span class="prix-l">${C.GAMMES.map((g) => `<span>${M[g.cle]} ${prixDe(l.source, g.cle, l.cases[g.cle])}</span>`).join("")}</span>` : ""}</a></li>`;
+    const l = ligneTarif(lg, u), fiche = [join(site, u, "index.html"), join(site, u.replace(/\/$/, "") + ".html")].find(existsSync);
+    const eco = l && (readFileSync(fiche, "utf8").match(/<span data-eco="\w+ \w+ berline">[^<]+<\/span>/) || [""])[0];
+    return `<li><a href="${u}"><span><b>${ech(nom)}</b><small>${ech(sous)}</small>${l ? `<small>${l.duree} ${M.parRoute}</small>` : ""}</span>${l ? `<span class="prix-l">${C.GAMMES.map((g) => `<span>${M[g.cle]} ${prixDe(l.source, g.cle, l.cases[g.cle])}</span>`).join("")}${eco ? `<span>Berline Éco ${eco}</span>` : ""}</span>` : ""}</a></li>`;
   }).join("")}</ul>`)).join("");
   if (p.fiches) tete = `
     <section class="bloc" aria-label="${attr(M.vehicules)}">
       <div class="vehicules" data-vehicules>${C.GAMMES.map((g) => { const f = p.fiches[g.cle]; if (!f) stop(`${p.chemin} : pas de fiche pour ${g.cle}`);
-        return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places).replace("{b}", f[4])}</p><p>${p.fiches.des} ${prixDe('data-km="1"', g.cle, euros(R.prixTranches(C.GRILLE_PUBLIQUE[g.cle], 1), lg))}</p></div></article>`; }).join("")}</div>
+        return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places).replace("{b}", f[4])}</p><p>${p.fiches.des} ${prixDe('data-km="1"', g.cle, euros(R.prixTranches(C.GRILLE_PUBLIQUE[g.cle], 1), lg))}</p></div></article>`; }).join("")}${C.GAMMES_ECO.map((g) => { const f = p.fiches[g.cle + "_eco"]; if (!f) stop(`${p.chemin} : pas de fiche pour ${g.nom}`);
+        return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places).replace("{b}", f[4])}</p><p>${p.fiches.des} <b>${euros(Math.min(...C.TRAJETS_ECO.map((t) => t[g.cle] || Infinity)), lg)}</b></p></div></article>`; }).join("")}</div>
+      <p class="petit" id="credits">${p.fiches.credits}</p>
       <p class="petit">${p.fiches.note}</p>
     </section>`;
 

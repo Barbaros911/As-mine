@@ -94,7 +94,8 @@ check('le moteur déclare ses pages d\'origine (liste fermée)', ORIGINES.length
 }
 
 /* ═══ 2. CHAQUE PAGE ANGLAISE, LUE COMME GOOGLE LA LIT ═══ */
-const MOTS_INTERDITS = /\bVTC\b|\btaxis?\b|\bfirm\b|real[- ]time|\bVIP\b|\bluxury\b|\bsolutions?\b|\bplatforms?\b|\bmobility\b|\bconcierge|\bchannels?\b|\bfixed price\b/i;
+/* « taxi » se compare, il ne se revendique pas : test-nouveau-bascule. */
+const MOTS_INTERDITS = /\bVTC\b|\bcabs?\b|\bfirm\b|real[- ]time|\bVIP\b|\bluxury\b|\bsolutions?\b|\bplatforms?\b|\bmobility\b|\bconcierge|\bchannels?\b|\bfixed price\b/i;
 const titres = new Map(), descriptions = new Map(), h1s = new Map();
 const pe = await b.newPage();
 await pe.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());

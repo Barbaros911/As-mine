@@ -30,6 +30,8 @@
   var C = racine.ELA_CONFIG;
   var AEROPORTS = C.AEROPORTS, TERMINAL_EN = C.TERMINAL_EN;
   var RAYON_AEROPORT_KM = C.RAYON_AEROPORT_KM;
+  var LIEUX_ECO = C.LIEUX_ECO;
+  var TRAJETS_ECO = C.TRAJETS_ECO;
   var LE_BOURGET = C.LE_BOURGET, RAYON_AEROPORT_ACCUEIL_KM = C.RAYON_AEROPORT_ACCUEIL_KM,
       RAYON_GARE_KM = C.RAYON_GARE_KM, GRANDES_GARES = C.GRANDES_GARES;
   var volDoiseauKm = racine.ELA_ROUTE.volDoiseauKm, prixTranches = racine.ELA_ROUTE.prixTranches;
@@ -146,11 +148,40 @@
      EN DERNIER, après l'arrondi — jamais avant. */
   function prixSitePublic(tarifs, g, km, depart, arrivee){
     var f = forfaitEntre(tarifs.forfaits, depart, arrivee);
-    if(f && f.prix[g.cle] === null) return null; /* éco non vendue sur ce forfait */
     var base = (f && typeof f.prix[g.cle] === "number") ? f.prix[g.cle]
              : prixTranches(tarifs.grille[g.cle], km);
-    if(base === null) return null; /* l'éco n'est pas proposée sur cette distance */
     return base + (accueilAuDepart(depart) ? tarifs.accueil : 0);
+  }
+
+  /* ═══ BERLINE ÉCO ET VAN ÉCO ═══
+     Un prix fixe par trajet (TRAJETS_ECO, config.js), jamais un calcul.
+     Rend null — et la catégorie ne se montre pas — quand le trajet n'est pas
+     dans la table, ou quand l'Éco ne serait pas moins chère que la même
+     catégorie au prix normal : personne ne comprendrait une « Éco » plus
+     chère. Les aéroports et Disneyland se jugent avant la commune. */
+  function lieuEco(l){
+    if(!l || typeof l.lat !== "number" || typeof l.lon !== "number" || (l.pays || "FR") !== "FR") return "";
+    var L = LIEUX_ECO, cles = Object.keys(L), i, k, z;
+    for(i = 0; i < cles.length; i++){
+      k = cles[i]; z = L[k];
+      if((z.aeroport || z.rayonKm) && zoneForfait([z], l)) return k;
+    }
+    if(estParis(l)) return "paris";
+    var ville = sansAccents(l.ville).replace(/[\s']+/g, "-"), cp = String(l.codePostal || "");
+    for(i = 0; i < cles.length; i++){
+      z = L[cles[i]];
+      if(z.ville && ville === z.ville && cp.slice(0, 2) === z.dep) return cles[i];
+    }
+    return "";
+  }
+  function prixEco(tarifs, g, km, depart, arrivee){
+    var a = lieuEco(depart), b = lieuEco(arrivee);
+    if(!a || !b) return null;
+    var t = TRAJETS_ECO.filter(function(x){
+      return (x.de === a && x.vers === b) || (x.deuxSens && x.de === b && x.vers === a);
+    })[0];
+    var p = t && t[g.cle];
+    return typeof p === "number" && p < prixSitePublic(tarifs, g, km, depart, arrivee) ? p : null;
   }
 
   /* ═══ LA GRILLE DU SERVEUR, ET SA SEULE PORTE ═══
@@ -207,49 +238,7 @@
     var acc = v.accueil_centimes;
     if(!(typeof acc === "number" && acc >= 0 && acc <= 10000 && Math.round(acc) === acc)) return null;
     sortie.accueil = acc / 100;
-    sortie.ecos = {};
-    ECOS.forEach(function(x){ var e = ecoValide(x, v, sortie, forfaits); if(e) sortie.ecos[x.cle] = e; });
     return sortie;
-  }
-  /* ═══ LES CATÉGORIES ÉCONOMIQUES, ÉTEINTES TANT QU'ELLES NE SONT PAS RÉGLÉES ═══
-     2 janvier 2027. « options.eco » (sous la berline) et « options.van_eco »
-     (sous le van), jugées chacune à part, de la même ligne du serveur :
-       { "actif":true, "places":4, "tranches_centimes":[…],
-         "au_dela_km_centimes":…, "forfaits":{ "orly":…, "cdg":…, "disney":… } }
-     AUCUN PRIX N'EST ÉCRIT DANS LE SITE : absente, inactive, incomplète ou
-     pas moins chère que sa gamme (« ref ») là où elle est vendue, elle n'existe pas,
-     et les deux autres catégories gardent leurs prix (un défaut ici
-     n'emporte jamais la grille). UNE TRANCHE OU UN FORFAIT PEUT VALOIR null :
-     l'éco n'y est pas proposée. Jamais la dernière tranche, d'où l'on
-     compte les kilomètres suivants. Seul Barbaros la pose, dans Réglages → Tarifs.
-     memoire/categorie-eco.md */
-  var ECOS = [
-    { cle:"eco",     ref:"berline", nom:"Berline Éco", max:4, bagages:3 },
-    { cle:"van_eco", ref:"van",     nom:"Van Éco",     max:7, bagages:8 }
-  ];
-  function ecoValide(x, v, sortie, forfaits){
-    var e = v.options && v.options[x.cle], b = sortie.grille[x.ref];
-    if(!e || e.actif !== true || !b) return null;
-    if(!(typeof e.places === "number" && Math.round(e.places) === e.places && e.places >= 1 && e.places <= x.max)) return null;
-    if(!Array.isArray(e.tranches_centimes) || e.tranches_centimes.length !== b.tranches.length) return null;
-    var tranches = [], avant = 0;
-    for(var i = 0; i < b.tranches.length; i++){
-      var vide = e.tranches_centimes[i] === null && i < b.tranches.length - 1;
-      var p = vide ? null : centimes(e.tranches_centimes[i], 1000000);
-      if(!vide && (p === null || p >= b.tranches[i].prix || p < avant)) return null;
-      if(!vide) avant = p;
-      tranches.push({ km:b.tranches[i].km, prix:p });
-    }
-    var auDela = centimes(e.au_dela_km_centimes, 2000);
-    if(auDela === null || auDela > b.auDela) return null;
-    var f = {};
-    var ok = !!e.forfaits && forfaits.every(function(z){
-      if(e.forfaits[z.cle] === null){ f[z.cle] = null; return true; }
-      var q = centimes(e.forfaits[z.cle], 1000000);
-      f[z.cle] = q;
-      return q !== null && q < sortie.forfaits[z.cle][x.ref];
-    });
-    return ok ? { cle:x.cle, nom:x.nom, places:e.places, bagages:x.bagages, grille:{ tranches:tranches, auDela:auDela }, forfaits:f } : null;
   }
   /* L'inverse, pour l'admin : les tarifs en vigueur dans le format du serveur. */
   function grilleEnCentimes(tarifs, gammes){
@@ -307,9 +296,9 @@
     departGrandeGare: departGrandeGare,
     accueilAuDepart: accueilAuDepart,
     prixSitePublic: prixSitePublic,
+    prixEco: prixEco,
     grilleValide: grilleValide,
     grilleEnCentimes: grilleEnCentimes,
-    ECOS: ECOS,
     destDuPoint: destDuPoint
   };
 })(typeof window !== "undefined" ? window : globalThis);

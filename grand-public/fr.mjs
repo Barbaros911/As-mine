@@ -70,6 +70,9 @@ export const pages = [
   resa: "", wa: "Bonjour Elatransfer, j’hésite entre une berline et un van pour mon trajet.",
   fiches: { berline: ["Berline", "Pour une personne seule, un couple ou une petite famille.", "/photos/vehicule-berline.webp", "Voiture berline sombre, photo d’illustration", 3],
     van: ["Van", "Pour une famille, un groupe, ou quand les valises sont nombreuses.", "/photos/vehicule-van.webp", "Van sombre, photo d’illustration", 8],
+    berline_eco: ["Berline Éco", "Un véhicule courant, moins cher, sur les trajets où l’éco est proposé.", "/photos/vehicule-berline-eco.webp", "Break sombre, photo d’illustration", 3],
+    van_eco: ["Van Éco", "Un van courant, moins cher, sur les trajets où l’éco est proposé.", "/photos/vehicule-van-eco.webp", "Van sombre, photo d’illustration", 8],
+    credits: `Photos éco, détourées : <a href="https://commons.wikimedia.org/wiki/File:Peugeot_508_B_SW_IMG_4195.jpg" rel="noopener">berline, Alexander Migl</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>) · <a href="https://commons.wikimedia.org/wiki/File:Ford_Toureno_Custom_I_FL_Agate_Black_(1).jpg" rel="noopener">van, Damian B Oh</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>)`,
     jusqua: "Jusqu’à {n} passagers · {b} bagages", note: "Photos non contractuelles : ni la marque ni le modèle ne sont garantis.", des: "À partir de" },
   blocs: [
     { h: "Trois questions pour choisir", intro: "", cartes: [
