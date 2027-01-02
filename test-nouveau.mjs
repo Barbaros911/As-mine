@@ -134,7 +134,8 @@ check('aucun débordement horizontal',
 const cx7 = await b.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, locale:'fr-FR' });
 const p7  = await cx7.newPage();
 p7.on('pageerror', e=>errs.push(e.message));
-await p7.route('**://api.openrouteservice.org/**', r=>r.abort());
+await p7.route('**://api.heigit.org/**', r=>r.abort());
+await p7.route('**://data.geopf.fr/**', r=>r.abort());
 await p7.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
 await p7.waitForTimeout(500);
 
@@ -218,7 +219,8 @@ check('le départ s\'ouvre vide, rien n\'est deviné',
    taille normale ; c'est là qu'un bandeau déborde. */
 const cx8 = await b.newContext({ viewport:{width:320,height:568}, locale:'fr-FR' });
 const p8  = await cx8.newPage();
-await p8.route('**://api.openrouteservice.org/**', r=>r.abort());
+await p8.route('**://api.heigit.org/**', r=>r.abort());
+await p8.route('**://data.geopf.fr/**', r=>r.abort());
 await p8.goto('http://127.0.0.1:8099/index.html',{waitUntil:'domcontentloaded'});
 await p8.waitForTimeout(400);
 check('aucun débordement horizontal à 320 px',

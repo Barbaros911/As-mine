@@ -11,7 +11,7 @@
      le site construit : changer l'un sans l'autre fait diverger le dépôt et
      le site publié sans un mot. -->
 <title>Elatransfer — Transferts aéroport et chauffeur privé à Paris</title>
-<meta name="description" content="Elatransfer, centrale de réservation de transferts avec chauffeur : Paris, Roissy-CDG, Orly, Beauvais, gares et hôtels. Prix annoncé à l’avance.">
+<meta name="description" content="Elatransfer, centrale de réservation de VTC et de transferts avec chauffeur : Paris, Roissy-CDG, Orly, Beauvais, gares et hôtels. Prix annoncé à l’avance.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://elatransfer.com/">
 <!-- L'ANGLAIS A SA PROPRE ADRESSE (14 octobre 2026, SEO international) :
@@ -23,10 +23,11 @@
      construction (construire-espaces-hotel.mjs, « sansHreflang »). -->
 <link rel="alternate" hreflang="fr" href="https://elatransfer.com/">
 <link rel="alternate" hreflang="en" href="https://elatransfer.com/en/">
+<link rel="alternate" hreflang="es" href="https://elatransfer.com/es/">
 <link rel="alternate" hreflang="x-default" href="https://elatransfer.com/en/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Elatransfer — Transferts aéroport et chauffeur privé à Paris">
-<meta property="og:description" content="Elatransfer, centrale de réservation de transferts avec chauffeur : Paris, Roissy-CDG, Orly, Beauvais, gares et hôtels. Prix annoncé à l’avance.">
+<meta property="og:description" content="Elatransfer, centrale de réservation de VTC et de transferts avec chauffeur : Paris, Roissy-CDG, Orly, Beauvais, gares et hôtels. Prix annoncé à l’avance.">
 <meta property="og:site_name" content="Elatransfer">
 <meta property="og:url" content="https://elatransfer.com/">
 <meta property="og:locale" content="fr_FR">
@@ -37,7 +38,7 @@
 <meta property="og:image" content="https://elatransfer.com/icon-180.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Elatransfer — Transferts aéroport et chauffeur privé à Paris">
-<meta name="twitter:description" content="Elatransfer, centrale de réservation de transferts avec chauffeur : Paris, Roissy-CDG, Orly, Beauvais, gares et hôtels. Prix annoncé à l’avance.">
+<meta name="twitter:description" content="Elatransfer, centrale de réservation de VTC et de transferts avec chauffeur : Paris, Roissy-CDG, Orly, Beauvais, gares et hôtels. Prix annoncé à l’avance.">
 <meta name="geo.region" content="FR-IDF">
 <meta name="geo.placename" content="Paris">
 <meta name="theme-color" content="#16232B">
@@ -556,7 +557,25 @@ body.reception #blocPaiement{display:none;}
 .veh-photo{flex:0 0 auto;width:96px;height:64px;border-radius:10px;overflow:hidden;
   background:#fff;}
 .veh-photo img{display:block;width:100%;height:100%;object-fit:contain;}
+.veh-arrivee{white-space:nowrap;}
 .veh-photo-note{margin:2px 2px 0;font-size:11px;color:var(--gris);text-align:right;}
+/* ═══ LA CARTE AVEC PHOTO, SUR TÉLÉPHONE (19 décembre 2026) ═══ Photo,
+   texte et prix côte à côte ne laissaient que 132 px au texte : « Jusqu'à 4
+   passagers · arrivée … » et le surclassement tenaient sur quatre lignes.
+   La photo rétrécit et le prix monte sur la ligne du nom ; le détail prend
+   toute la largeur restante. Seulement les cartes AVEC photo (site public) :
+   les pages des hôtels gardent leur mise en page. */
+@media (max-width:560px){
+  .veh-carte.avec-photo{display:grid;grid-template-columns:80px minmax(0,1fr) auto;
+    grid-template-areas:"photo nom prix" "photo detail detail" "photo plus plus";
+    column-gap:12px;row-gap:2px;align-items:center;}
+  .veh-carte.avec-photo .veh-corps{display:contents;}
+  .veh-carte.avec-photo .veh-photo{grid-area:photo;width:80px;height:54px;align-self:center;}
+  .veh-carte.avec-photo .veh-nom{grid-area:nom;}
+  .veh-carte.avec-photo .veh-detail{grid-area:detail;margin-top:0;}
+  .veh-carte.avec-photo .veh-plus{grid-area:plus;}
+  .veh-carte.avec-photo .veh-prix{grid-area:prix;padding-left:0;}
+}
 .veh-nom{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.012em;}
 .veh-detail{display:block;font-size:11.5px;color:var(--gris);margin-top:3px;
   line-height:1.3;}
@@ -607,6 +626,13 @@ body.reception #blocPaiement{display:none;}
 /* LE TRACÉ BRILLE : une ombre cyan (la couleur de la marque) posée sur le
    calque SVG entier — un filtre sur l'élément <svg> lui-même fonctionne
    partout, sur un <path> seul il n'est pas garanti. */
+/* L'ANIMATION DU TRAJET (24/12/2026) : voir « animerTrajet ». Tout est visible
+   par défaut ; seule la classe posée par le script cache l'arrivée, donc une
+   animation qui échoue laisse la carte entière. */
+.carte-point{position:relative;display:block;width:13px;height:13px;border-radius:50%;border:2.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.3,1.6,.6,1),opacity .2s;}
+.carte-point.attend{opacity:0;transform:scale(.2);}
+.carte-point.onde::after{content:"";position:absolute;inset:-2.5px;border-radius:50%;border:2px solid #12C4EE;animation:carte-onde .9s ease-out both;}
+@keyframes carte-onde{from{opacity:.9;transform:scale(1);}to{opacity:0;transform:scale(3.4);}}
 .carte-trajet .leaflet-overlay-pane svg{filter:drop-shadow(0 0 3px rgba(18,196,238,.95)) drop-shadow(0 0 9px rgba(18,196,238,.6));}
 /* Leaflet pose ses propres polices et couleurs de lien dans l'attribution ;
    on la rend discrète sans la retirer — les données OpenStreetMap sont sous
@@ -648,6 +674,13 @@ body.reception #blocPaiement{display:none;}
    invite à confirmer sans avoir lu ce qu'on demande d'accepter. */
 #ecran-vehicules .veh-action{position:sticky;
   bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:4px;}
+/* LE BOUTON COLLANT A UN FOND (19 décembre 2026) : transparent, il laissait
+   passer dessous la ligne « Réservez maintenant… », coupée à mi-hauteur
+   juste au-dessus du bouton. Un fondu vers le fond de la page : ce qui
+   défile disparaît proprement sous le bouton. Site public seulement — le
+   fond de la page y est blanc (façade) ; les hôtels ont leur propre fond. */
+body:not(.hotel) #ecran-vehicules .veh-action{
+  background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 18px);padding-top:22px;}
 .bouton:disabled{background:var(--filet);color:var(--gris);cursor:default;}
 
 /* ---------- L'ESPACE EXPLOITANT ---------- */
@@ -711,8 +744,10 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .demande{display:block;width:calc(100% - 40px);margin:8px 20px 0;
   background:var(--carte);border:1px solid var(--filet);border-radius:14px;
   padding:10px 12px;text-align:left;font-family:inherit;cursor:pointer;}
-.demande.attente{background:#C9302F;border-color:#C9302F;color:#fff;}
-.demande.attente .d-gris{color:rgba(255,255,255,.82);}
+/* L'ATTENTE : un bandeau rouge plein en tête, le reste sur blanc (2/1/2027).
+   En aplat rouge, six informations par carte ne se lisaient plus. */
+.demande.attente{border:2px solid #C9302F;}
+.demande.attente .d-haut{margin:-10px -12px 9px;padding:8px 12px;background:#C9302F;color:#fff;border-radius:10px 10px 0 0;}
 .demande.confirmee{box-shadow:0 0 0 1.5px var(--accent);border-color:var(--accent);}
 .d-haut{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .d-ref{font-size:12px;font-weight:700;letter-spacing:.03em;
@@ -725,11 +760,8 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
    reste sur la fiche, qui est l'écran technique. */
 .d-ref.d-ref-tech{display:none;}
 .d-prix{font-size:15px;font-weight:800;letter-spacing:-.02em;}
-.d-trajet{display:block;font-size:13.5px;font-weight:700;margin-top:3px;
-  line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-/* La ligne grise TRONQUE plutôt que de passer à la ligne : une carte dont la
-   hauteur dépend de la longueur d'une adresse ne se parcourt plus du regard,
-   et c'est justement ce qu'on vient réparer. */
+.d-trajet{display:block;font-size:14px;font-weight:600;margin-top:7px;padding-top:7px;
+  border-top:1px solid var(--filet);line-height:1.35;overflow-wrap:anywhere;}
 .d-gris{flex:1 1 0;color:var(--gris);font-size:11px;min-width:0;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;}
 .d-bas{display:flex;align-items:center;justify-content:space-between;
@@ -741,8 +773,13 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .d-action{min-height:38px;padding:0 11px;border-radius:10px;border:0;
   font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
   display:inline-flex;align-items:center;flex:0 0 auto;}
-.d-appeler{background:rgba(255,255,255,.16);color:#fff;text-decoration:none;}
+.d-appeler{background:var(--accent);color:#fff;text-decoration:none;}
 .demande:not(.attente) .d-appeler{background:var(--panel-2);color:var(--encre);}
+.d-quand,.d-client{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px;margin-top:5px;font-size:14px;line-height:1.3;}
+.d-quand b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.d-client b{font-size:16px;font-weight:800;overflow-wrap:anywhere;}
+.d-tel{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.d-plus{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:var(--gris);overflow-wrap:anywhere;}
 .d-clore{background:#0E6FC7;color:#fff;}
 /* « TERMINÉE » ARMÉ (3 octobre 2026) : avant l'heure de départ, le premier
    appui ne ferme rien, il demande confirmation. En ambre, la couleur de ce
@@ -763,40 +800,54 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
    lisent ainsi). Posée dedans, « Sans chauffeur » se collait au numéro.
    `margin-right:auto` la garde contre la référence et laisse le prix au
    bout ; un nom long se coupe, il ne repousse pas le prix. */
-.d-ch,.d-ch-manque{margin-right:auto;font-size:12px;white-space:nowrap;}
-.d-ch{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;
-  flex:1 1 0;}
-/* « flex:1 1 0 » : LE NOM NE PREND QUE LA PLACE QUI RESTE (8 octobre 2026,
-   mesuré à 390 px tout juste, où la règle « sous 390 px » ne joue plus).
-   Avec la taille par défaut, nom, référence et prix rétrécissaient ensemble :
-   la référence se coupait à ses tirets et le prix à son espace (« 185,00 » /
-   « € ») pendant que le nom gardait de la place. Figer la référence et le
-   prix ne valait pas mieux : sans chauffeur, une carte en attente déborde
-   alors à 320 px. C'est au nom seul de céder. */
-.d-ch-manque{flex:none;padding:1px 8px;border-radius:999px;
-  background:#FEF3C7;color:#92400E;font-weight:700;}
-/* SOUS 390 px, LE CHAUFFEUR PASSE SOUS LA RÉFÉRENCE (relecture du 4 octobre
-   2026). Posé entre la référence et le prix, il les faisait passer chacun
-   sur deux lignes (« ELA-26-10- » / « K7M3Q », « 70,00 » / « € ») sur la
-   plupart des cartes à 320 px. Couper la pastille n'était pas mieux : « Sans
-   chau… » ne se lit plus comme un avertissement. Une ligne de plus, sur les
-   seules cartes qui en portent une, et rien n'est coupé. Le « ::after » est
-   le saut de ligne ; « :has » le réserve à ces cartes — un navigateur qui
-   ne le connaît pas ignore la règle et garde la mise en page d'avant. */
-@media (max-width:389px){
-  .d-haut:has(> .d-ch, > .d-ch-manque){flex-wrap:wrap;row-gap:3px;}
-  .d-haut:has(> .d-ch, > .d-ch-manque)::after{content:"";order:2;flex-basis:100%;height:0;}
-  .d-haut > .d-ch, .d-haut > .d-ch-manque{order:3;}
-  .d-haut > .d-prix{order:1;}
-}
+/* LE CHAUFFEUR A SA LIGNE (2/1/2027) : nom, numéro, et un appui pour
+   l'écrire. « Sans chauffeur » reste visible carte fermée. */
+.d-chauf{display:block;margin-top:8px;}
+.d-chauf[hidden]{display:none;}
+.d-chauf-b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;width:100%;min-height:44px;padding:6px 10px;box-sizing:border-box;
+  border:1px solid var(--filet);border-radius:10px;background:var(--fond);color:var(--encre);font:inherit;font-size:14px;text-align:left;}
+button.d-chauf-b{cursor:pointer;}
+.d-ch{font-weight:700;overflow-wrap:anywhere;min-width:0;}
+.d-ch::before{content:"Chauffeur : ";font-weight:500;color:var(--gris);}
+.d-ch-vide{color:var(--gris);}
+.d-ch-vide::before{content:"Chauffeur : ";}
+.d-ch-manque{flex:none;padding:2px 9px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12.5px;font-weight:700;}
+.d-ch-tel{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.d-ch-modif{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--accent-encre);}
+.d-edit{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px;border:1.5px solid var(--accent);border-radius:12px;background:var(--fond);cursor:default;}
+.d-edit label{display:block;font-size:12.5px;font-weight:600;color:var(--gris);}
+.d-edit input{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:3px;padding:0 12px;border:1px solid #8FA0B2;
+  border-radius:10px;background:#fff;color:var(--encre);font:inherit;font-size:16px;}
+.d-edit p{margin:0;}
+.d-edit-b{display:flex;gap:8px;}
+.d-edit-b .d-action{min-height:44px;font-size:13.5px;padding:0 16px;}
+.d-ajouter-ch{background:var(--accent-clair);color:var(--accent-encre);}
+.d-annuler{background:var(--carte);border:1px solid var(--filet);color:var(--encre);}
+@media (min-width:640px){ .d-edit{grid-template-columns:repeat(2,minmax(0,1fr));} .d-edit p,.d-edit-b{grid-column:1 / -1;} }
+/* OUVRIR, FERMER (2/1/2027). La flèche fait 44 px sans épaissir l'en-tête. */
+.d-haut > .d-prix{margin-left:auto;flex:none;white-space:nowrap;}
+.d-plier{flex:none;width:44px;height:44px;margin:-12px -10px -12px -4px;padding:0;border:0;background:none;color:inherit;cursor:pointer;}
+.d-plier::before{content:"";display:block;width:9px;height:9px;margin:5px auto 0;border:solid currentColor;border-width:0 2.5px 2.5px 0;
+  transform:rotate(225deg);}
+.pliee .d-plier::before{margin-top:-4px;transform:rotate(45deg);}
+.pliee > .d-trajet,.pliee > .d-vers,.pliee > .d-plus,.pliee > .d-bas{display:none;}
+.pliee > .d-chauf:not(:has(.d-ch-manque)){display:none;}
+.liste-selection .d-plier,.liste-selection .d-ch-modif{visibility:hidden;}
+.demande:focus-visible{outline:3px solid rgba(20,126,220,.45);outline-offset:2px;}
+.tout-plier{display:block;min-height:40px;margin:0 20px -28px auto;padding:0 4px;position:relative;border:0;background:none;
+  color:var(--accent-encre);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.tout-plier + .jour-titre{margin-top:2px;}
+@media (min-width:900px){ body.espace .tout-plier{margin-right:0;} }
 .sans-chauffeur-bord{display:block;width:calc(100% - 40px);margin:12px 20px 0;min-height:44px;
   padding:10px 14px;border:1.5px solid #F2C94C;border-radius:12px;background:#FFF8E1;color:#7A4B00;
-  font:inherit;font-weight:600;text-align:left;cursor:pointer;}
+  font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;}
 .sans-chauffeur-bord[hidden]{display:none}
 @media (min-width:900px){ body.espace .sans-chauffeur-bord{margin:16px 28px 0;width:calc(100% - 56px);} }
 /* Un client pas encore prévenu : le rouge de « il manque », celui des
    pastilles urgentes — c'est un client qui attend sans le savoir. */
 .a-prevenir-bord{border-color:#f0cfcf;background:#fbe9e9;color:#8f2220;}
+/* Les deux boutons sans boîte autour (2/1/2027) : 26 px rendus à la liste. */
+body.espace .bloc-entrees{padding:0;border:0;background:none;box-shadow:none;margin-top:12px;}
 /* UNE DEMANDE NON VUE (25 octobre 2026, P0) : le rouge de « quelqu'un
    attend », plus fort passé 10 min — le palier critique du serveur. Deux
    lignes au plus : la première demande de la liste reste entière à l'écran. */
@@ -914,6 +965,10 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .pied-contact{display:flex;flex-direction:column;align-items:center;}
 .pied-horaires{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--gris);text-align:center;}
 @media (min-width:900px){.pied-horaires{text-align:left;max-width:210px;}}
+/* Au-delà de 1100 px, la place ne manque pas : « Réservation et assistance
+   humaine 24 h/24 » tient sur UNE ligne au lieu de se casser sous le numéro
+   (19 décembre 2026). Entre 900 et 1100 px, la limite reste. */
+@media (min-width:1100px){.pied-horaires{max-width:none;white-space:nowrap;}}
 @media (min-width:900px){.pied-contact{align-items:flex-start;}}
 .pied-tel{display:inline-flex;align-items:center;gap:8px;min-height:44px;
   color:var(--accent-encre);font-size:14px;font-weight:700;text-decoration:none;}
@@ -967,7 +1022,7 @@ body.exploitant .entete{border-bottom:2px solid var(--accent);}
 .reg-filtres .champ[hidden]{display:none;}
 #regResultatsCompte{margin:10px 0 0;}
 #regPlus{margin-top:10px;width:100%;}
-.reg-source{margin:10px 0 0;}
+.reg-source{margin:10px 20px 0;}
 /* LES LIENS DES PARTENAIRES (15/10/2026) : la ligne du registre, plus un
    bouton « Copier » de 44 px de haut — on copie au pouce, sur le téléphone. */
 .reg-lien{align-items:center;}
@@ -1399,7 +1454,7 @@ body.espace .admin-nav{display:block;background:var(--noir);color:#fff;
   cursor:pointer;white-space:nowrap;}
 .admin-lien svg{width:15px;height:15px;flex:none;}
 .admin-lien.actif{background:var(--accent);border-color:var(--accent);color:#fff;}
-.admin-aide{display:none;}
+#btnCreerNav{display:none;} /* la même porte que « Saisir par téléphone » (2/1/2027) */
 
 /* ---------- CE QUI ARRIVE, ET CE QUI N'ARRIVE PAS ---------- */
 /* L'accent, pas le rouge : une demande qui vient d'arriver est une bonne
@@ -1463,41 +1518,17 @@ body.espace .admin-nav{display:block;background:var(--noir);color:#fff;
    disait rien que le libellé ne dise déjà, et elle coûtait une ligne
    entière. On garde le libellé : **la couleur et la position ne portent
    jamais le sens toutes seules**. */
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 20px 0;}
-.kpi{background:var(--carte);border:1px solid var(--filet);border-radius:13px;
-  padding:9px 7px;display:block;text-align:center;min-width:0;}
 /* L'icône ne disparaît pas du code : elle est masquée ici, et le jour où
    l'espace revient — un écran large — elle est encore là. */
-.kpi-ico{display:none;}
-.kpi-corps{min-width:0;}
-.kpi-val{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;
-  color:var(--encre);font-variant-numeric:tabular-nums;line-height:1.1;}
-.kpi-lab{display:block;font-size:9.5px;color:var(--gris);line-height:1.25;
-  margin-top:3px;
-  /* Deux lignes au plus : « Encaissé cette semaine » en tient deux, et une
-     troisième ferait de nouveau des cartes de hauteurs différentes. */
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  overflow:hidden;}
 /* La comparaison est en gris par défaut : une variation n'est ni une bonne
    ni une mauvaise nouvelle tant qu'on ne sait pas de quoi elle parle.
    Elle passe sous les chiffres, en une ligne tronquée : c'est un rappel,
    pas une information qu'on lit en premier. */
-.kpi-var{display:block;font-size:9.5px;font-weight:600;margin-top:2px;
-  color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.kpi-var.hausse{color:var(--accent);}
-.kpi-var.baisse{color:#C9302F;}
 
 /* Au-delà de 900 px — l'ordinateur — la place revient : les cartes
    reprennent leur icône et leur respiration. Ce n'est pas le même écran, ce
    ne sont pas les mêmes contraintes. */
 @media (min-width:900px){
-  .kpis{gap:10px;}
-  .kpi{padding:13px;display:flex;gap:10px;align-items:flex-start;text-align:left;}
-  .kpi-ico{display:flex;flex:none;width:33px;height:33px;border-radius:10px;
-    align-items:center;justify-content:center;}
-  .kpi-ico svg{width:17px;height:17px;}
-  .kpi-val{font-size:21px;}
-  .kpi-lab{font-size:10.5px;-webkit-line-clamp:3;}
 }
 
 /* Les deux portes d'entrée d'une course, côte à côte. « min-width:0 » sans
@@ -1656,13 +1687,6 @@ body.espace .admin-nav{display:block;background:var(--noir);color:#fff;
   body.espace .admin-liens{display:block;overflow:visible;padding:12px;}
   body.espace .admin-lien{width:100%;margin-bottom:3px;border:0;
     border-radius:10px;padding:10px 12px;font-size:13px;}
-  body.espace .admin-aide{display:block;margin:auto 12px 0;padding:13px;
-    border-radius:13px;background:rgba(255,255,255,.06);}
-  body.espace .admin-aide b{display:block;font-size:12.5px;font-weight:700;}
-  body.espace .admin-aide > span{ /* « > » : le libellé du bouton est aussi un span, il sortait gris */display:block;font-size:11px;
-    color:rgba(255,255,255,.6);margin-top:2px;}
-  body.espace .admin-aide .bouton{margin-top:10px;min-height:38px;
-    font-size:12.5px;}
   /* LA PAGE EST BRIDÉE À 520 px POUR LE CLIENT — c'est une application de
      téléphone. Un back-office dans 520 px n'est plus un back-office : on
      libère la largeur ici, et ici seulement. Le contenu garde une limite,
@@ -1672,10 +1696,6 @@ body.espace .admin-nav{display:block;background:var(--noir);color:#fff;
   body.espace .ecran{max-width:1080px;}
   body.espace .admin-tete{margin:26px 28px 0;}
   body.espace .admin-bonjour{font-size:23px;}
-  body.espace .kpis{grid-template-columns:repeat(4,1fr);gap:14px;
-    margin:18px 28px 0;}
-  body.espace .kpi{padding:16px;}
-  body.espace .kpi-val{font-size:24px;}
   body.espace .panneaux{grid-template-columns:1fr 1fr;gap:14px;
     margin:18px 28px 0;align-items:start;}
   body.espace .panneau{padding:17px;}
@@ -2111,7 +2131,10 @@ body.reception #ecran-reception .rec-hotel{color:var(--h-charbon, var(--noir));o
 .bon-comptoir .envoi.ko{background:rgba(201,48,47,.06);box-shadow:inset 0 0 0 1px #E8B4B3;}
 .bon-comptoir .envoi.ko p{color:#9E1F1E;font-weight:600;}
 .bon-comptoir #bonDetail{margin:14px 0 0;padding:0;border:0;background:none;box-shadow:none;}
-#btnBbVoirBon{margin:0 0 12px;width:100%;}
+#btnBbVoirBon{margin:14px 20px 0;width:calc(100% - 40px);}
+/* Sur la fiche, les adresses s'écrivent en entier (2/1/2027). */
+#bbDepart,#bbArrivee{white-space:normal;overflow-wrap:anywhere;}
+@media (min-width:900px){ body.espace #btnBbVoirBon{margin:14px 28px 0;width:calc(100% - 56px);} }
 /* Les gestes d'une carte : voir le bon, appeler. */
 .rec-actions{display:flex;gap:8px;margin-top:10px;}
 .rec-actions .bouton-fantome{flex:1 1 0;margin:0;min-height:44px;font-size:13.5px;
@@ -2188,12 +2211,9 @@ body.reception #ecran-reception .rec-hotel{color:var(--h-charbon, var(--noir));o
    réalisée. Une couleur de texte seule aurait marché sur l'un des deux. */
 /* La flèche est posée en tête plutôt qu'entre les deux adresses : entre
    elles, elle se serait fait tronquer avec la fin du départ, et la ligne
-   d'arrivée n'aurait plus rien dit du sens. L'arrivée est en gris — c'est
-   le départ qu'on lit en premier, et deux lignes du même noir se
-   confondraient en un pavé. */
-.d-vers{display:block;margin-top:1px;font-size:13.5px;color:var(--gris);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.demande.attente .d-vers, .demande.retard .d-vers{color:rgba(255,255,255,.82);}
+   d'arrivée n'aurait plus rien dit du sens. */
+.d-vers{display:block;margin-top:3px;font-size:14px;font-weight:600;line-height:1.35;
+  overflow-wrap:anywhere;}
 .d-prov{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
   margin:0 8px 0 0;padding:2px 8px;border-radius:999px;
   background:var(--prov-pale, var(--accent-clair));color:var(--prov-encre, var(--accent-encre));
@@ -2291,7 +2311,6 @@ body.exploitant .bouton-fantome.rouge{color:#b3261e;border-color:#f0c2c2;}
 /* « D'OÙ VIENNENT LES CLIENTS » ÉTAIT ÉCRIT DEUX FOIS DANS LE REGISTRE : le
    panneau venu du tableau de bord répétait le bloc du haut, qui dit la même
    chose ET l'argent encaissé. On garde celui qui en dit le plus. */
-body.espace #panneauProvenance{display:none;}
 @media (max-width:899px){
   /* L'EN-TÊTE PRENAIT DEUX ÉTAGES AVANT LE TRAVAIL : le logo seul sur sa
      ligne, puis le nom et l'état du serveur sur la suivante. Ils tiennent
@@ -2334,7 +2353,6 @@ body.espace #panneauProvenance{display:none;}
      téléphone »). Huit tuiles, deux rangées, et la première demande en
      attente remonte d'une rangée. Sur ordinateur, la colonne a la place :
      l'entrée y reste. */
-  body.espace #btnCreerNav{display:none;}
   /* Sans leurs icônes : à 320 px, « Quitter · Se déconnecter » doit tenir
      à côté du logo sans rien faire déborder. */
   body.espace .admin-sortie-lien svg{display:none;}
@@ -2349,7 +2367,6 @@ body.espace #panneauProvenance{display:none;}
   /* Sous les quatre chiffres du registre, la phrase de comparaison était
      coupée à « Clients qui a… » : illisible, et le bloc « Cette semaine »
      juste au-dessus dit déjà la comparaison. */
-  body.espace .kpi-var{display:none;}
 }
 @media (min-width:900px){
   /* La liste porte déjà sa marge de 28 px : les cartes et les titres de
@@ -2507,14 +2524,10 @@ body.espace .admin-lien:hover{background:rgba(255,255,255,.09);color:#fff;}
 body.espace .admin-lien.actif{background:#fff;border-color:#fff;color:#062f55;
   box-shadow:0 8px 20px rgba(0,0,0,.22);}
 body.espace .admin-lien.actif svg{color:#147edc;}
-body.espace .admin-aide{background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.1);}
-body.espace .admin-aide .bouton{background:linear-gradient(120deg,#147edc,#0e6fc7);}
 
 /* ---------- LES SURFACES ---------- */
 body.exploitant .bloc,
 body.exploitant .panneau,
-body.exploitant .kpi,
 body.exploitant .ch-carte{border-color:var(--filet);border-radius:18px;
   box-shadow:var(--ombre);}
 body.exploitant .bloc-titre,
@@ -2608,6 +2621,35 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
 .forfait-nom{font-size:15px;font-weight:600;color:var(--encre);min-width:0}
 .forfait-ligne input{width:100%;min-height:44px;border:1px solid var(--filet);border-radius:10px;text-align:center;font-size:16px;font-weight:700;background:var(--fond);color:var(--encre)}
 .forfait-ligne input.modifie{border-color:#1C7FE0;background:#E8F2FD;color:#0B4F94}
+/* LES PRIX, TRAJET PAR TRAJET : le nom sur sa ligne, quatre cases dessous au
+   téléphone ; une seule ligne sur ordinateur. Les en-têtes restent visibles. */
+.px-tete,.px-ligne{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px;border-top:1px solid var(--filet);align-items:center}
+.px-tete{position:sticky;top:0;z-index:1;border-top:0;border-radius:12px 12px 0 0;background:#E8EEF5;font-size:12px;line-height:1.2;font-weight:700;color:var(--encre);text-align:center}
+.px-tete span:first-child{display:none}
+.px-nom{grid-column:1/-1;font-size:15px;font-weight:700;color:var(--encre)}
+.px-deux .px-tete,.px-deux .px-ligne{grid-template-columns:minmax(0,1fr) 84px 84px}
+.px-deux .px-tete span:first-child{display:block}.px-deux .px-nom{grid-column:auto}
+#prixTrajets,#prixAutresListe{overflow:visible}
+.px-ligne input{width:100%;min-width:0;min-height:44px;padding:0;border:1px solid #C5D0DB;border-radius:10px;text-align:center;font-size:17px;font-weight:700;background:#fff;color:var(--encre)}
+.px-ligne input::placeholder{font-size:12px;font-weight:600;color:var(--gris);opacity:1}
+.px-ligne input.modifie{border-color:#1C7FE0;background:#E8F2FD;color:#0B4F94}
+.px-ligne input.faux{border-color:#C9302F;background:#FDF0EF;color:#9E2422}
+.px-plus{border-top:1px solid var(--filet)}
+.px-plus>summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.px-barre{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2;margin:10px 0;padding:12px;border:1px solid #1C7FE0;border-radius:14px;background:#fff;box-shadow:0 6px 24px rgba(4,26,49,.18)}
+.px-barre #grilleEtat{margin:0}.px-barre #grilleEtat:not([hidden])+div:not([hidden]){margin-top:10px}
+.px-barre ul{max-height:132px;overflow:auto;margin:0 0 10px;padding:0;list-style:none;font-size:14px;line-height:1.5}
+.px-boutons{display:grid;grid-template-columns:1fr 2fr;gap:8px}.px-boutons>*{margin:0;width:100%}
+@media(min-width:700px){
+  #prixTrajets .px-tete,#prixTrajets .px-ligne{grid-template-columns:minmax(0,1fr) repeat(4,92px)}
+  #prixTrajets .px-tete span:first-child{display:block}#prixTrajets .px-nom{grid-column:auto}
+}
+/* LES RÉGLAGES SONT UNE LISTE : un titre par sujet, un seul ouvert. */
+.rg-titre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer}
+.rg-titre small{order:3;flex:0 0 100%;font-size:13px;font-weight:500;letter-spacing:0;color:var(--gris)}
+.rg-titre::after{content:"";order:2;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(45deg)}
+.rg-titre[aria-expanded="true"]::after{transform:rotate(-135deg)}
+.rg-ferme>.bloc-titre{margin-bottom:0}.rg-ferme>:not(.bloc-titre){display:none!important}
 /* La limite d'une tranche se règle dans la première colonne (« Jusqu'à [12] km ») :
    sans cette largeur, la case prenait toute la colonne et repoussait « km ». */
 #tarifGrille .forfait-ligne{grid-template-columns:1fr 72px 72px}
@@ -2690,7 +2732,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
 .liste-selection .demande.choisie{outline:3px solid var(--accent);outline-offset:2px}
 .liste-selection .d-boutons{display:none}
 .d-drapeau.essai{background:#EEF1F5;color:#4A5563;border-color:#D5DCE5}
-.demande.attente .d-drapeau.essai{background:rgba(255,255,255,.88);color:#4A5563;border-color:transparent}
 .essai-toggle{display:flex;align-items:flex-start;gap:10px;margin:14px 20px 0;padding:10px 12px;border:1px dashed var(--filet);border-radius:12px;font-size:12.5px;color:var(--gris);cursor:pointer}
 .essai-toggle input{margin:2px 0 0;width:18px;height:18px;flex:none}
 .essai-toggle b{color:var(--encre)}
@@ -2713,6 +2754,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
          « href » : sans script, ils descendent quand même au bloc. -->
     <nav class="entete-nav" aria-label="Navigation principale" data-t-aria="nav_aria">
       <a class="entete-lien" href="#services" data-ecran="ecran-accueil" data-onglet="accueil" data-defiler="services" data-t="nav_services">Services</a>
+      <a class="entete-lien" href="/trajets/" data-t="nav_trajets_prix">Trajets</a>
       <a class="entete-lien" href="/professionnels/" data-t="nav_pros">Professionnels</a>
       <a class="entete-lien" href="#questions" data-ecran="ecran-accueil" data-onglet="accueil" data-defiler="questions" data-t="nav_questions">Questions</a>
       <details class="entete-menu" data-onglets="courses trajets">
@@ -2734,12 +2776,11 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         <button type="button" data-langue="fr" aria-pressed="true">FR</button>
         <button type="button" data-langue="en" aria-pressed="false">EN</button>
       </div>
-      <!-- LE MENU ☰ A ÉTÉ RETIRÉ. Il n'avait aucun gestionnaire, et lui en
-           donner un n'aurait servi à rien : il aurait rouvert Accueil, Mes
-           courses et Contact, c'est-à-dire exactement la barre du bas, à
-           deux gestes au lieu d'un. Un site de quatre écrans n'a pas besoin
-           de deux navigations. À remettre le jour où il y aura vraiment
-           quelque chose que la barre ne porte pas. -->
+      <!-- LE MENU ☰ DU TÉLÉPHONE est posé ici par menu-mobile.js (24/12/2026).
+           Retiré en septembre parce qu'il répétait la barre du bas, il
+           revient pour ce qu'elle ne porte pas : pages de transfert,
+           Professionnels, questions, informations légales. FR / EN
+           reste à sa gauche. -->
     </div>
   </header>
 
@@ -2890,16 +2931,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3 5.6 5.6"
                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>Réglages</button>
-    </div>
-    <!-- LE SEUL CONSEIL QUI TIENT ICI EST CELUI QU'ON OUBLIE : sans serveur,
-         le registre ne vit que dans ce navigateur, et vider les données du
-         site effacerait des mois de travail. -->
-    <div class="admin-aide">
-      <b>Sauvegardez chaque semaine</b>
-      <span>Une copie chez vous, en cas de panne du serveur.</span>
-      <button class="bouton" type="button" id="btnAideRegistre">
-        <span>Ouvrir le registre</span>
-      </button>
     </div>
   </nav>
 
@@ -3283,8 +3314,9 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
            « Voir les tarifs et véhicules » n'était pas bon non plus : trop
            long, et « les tarifs » laisse croire à une grille. « Voir mon
            prix » dit ce que le clic donne — SON prix, celui de SON trajet,
-           ferme. -->
-      <span data-t="btn_prix">Voir mon prix</span>
+           ferme.
+           25 décembre 2026 : « Estimez le prix », à la demande du client. -->
+      <span data-t="btn_prix">Estimez le prix</span>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -3451,7 +3483,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         <span data-t="srv1s">Roissy-CDG · Orly · Beauvais · Le Bourget</span>
         </span>
       </a>
-      <a class="service" href="#" data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
+      <a class="service" href="/transfert-hotel-paris" data-page-fr data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
         <span class="service-corps">
         <span class="service-icone">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -3470,7 +3502,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         <span data-t="srv2s">Vers l'aéroport, Paris ou une gare</span>
         </span>
       </a>
-      <a class="service" href="#" data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
+      <a class="service" href="/transfert-gare-paris" data-page-fr data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
         <span class="service-corps">
         <span class="service-icone">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -3505,8 +3537,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       </a>
       <!-- LES SALONS : Paris Expo Porte de Versailles, Paris Nord Villepinte,
            Le Bourget. Ce sont des adresses, donc la carte mène au
-           formulaire, comme les quatre autres. -->
-      <a class="service" href="#" data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
+           formulaire, comme les quatre autres ; en français, par sa page. -->
+      <a class="service" href="/transfert-salons-paris" data-page-fr data-ecran="ecran-accueil" data-focus="depart" data-onglet="accueil">
         <span class="service-corps">
         <span class="service-icone">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -3530,8 +3562,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
        chauffeur à l'heure, groupes et événements, accueil à l'aéroport ; pas
        la conciergerie, qui a donc quitté le bandeau.
        DEUX DEVIS, UNE OPTION. Les deux premières se négocient : elles ouvrent
-       « Nous joindre » (téléphone, WhatsApp, e-mail « devis »), comme la
-       mise à disposition l'a toujours fait. L'accueil est compris au départ
+       leur page en français, « Nous joindre » (téléphone, WhatsApp, e-mail
+       « devis ») en anglais. L'accueil est compris au départ
        d'un aéroport ou d'une grande gare (23 octobre 2026), et son prix est LU
        dans ACCUEIL_EUR : un second « 10 € » écrit à la main divergerait au
        premier changement.
@@ -3542,15 +3574,15 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
   <section class="section plus" id="plus">
     <h2 data-t="plus_titre">Au-delà du trajet</h2>
     <div class="plus-cartes">
-      <a class="plus-carte" href="#" data-ecran="ecran-contact" data-onglet="accueil">
+      <a class="plus-carte" href="/chauffeur-a-l-heure-paris" data-page-fr data-ecran="ecran-contact" data-onglet="accueil">
         <span class="plus-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9.1" stroke="currentColor" stroke-width="1.7"/>
           <path d="M12 6.6V12l3.6 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <b data-t="plus1">Chauffeur à l'heure</b>
-        <span class="plus-texte" data-t="plus1s">Rendez-vous, visites, Disneyland : votre chauffeur reste avec vous, à l'heure ou à la journée.</span>
+        <span class="plus-texte" data-t="plus1s">Rendez-vous, visites, Disneyland : votre chauffeur reste avec vous, à l'heure (3 h minimum) ou à la journée.</span>
         <span class="plus-action" data-t="plus_devis">Demander un devis</span>
       </a>
-      <a class="plus-carte" href="#" data-ecran="ecran-contact" data-onglet="accueil">
+      <a class="plus-carte" href="/transport-groupes-evenements-paris" data-page-fr data-ecran="ecran-contact" data-onglet="accueil">
         <span class="plus-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="9" cy="8.2" r="3.1" stroke="currentColor" stroke-width="1.7"/>
           <path d="M3.3 19.4c.5-3.3 2.8-5.2 5.7-5.2s5.2 1.9 5.7 5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -3565,7 +3597,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <path d="M7.4 10.4h9.2M9 15.6v4.2M15 15.6v4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <b data-t="plus3">Accueil personnalisé</b>
         <span class="plus-texte" data-t="plus3s">À l'aéroport ou dans une grande gare, votre chauffeur vous attend à la sortie des arrivées, avec une pancarte à votre nom.</span>
-        <span class="plus-prix-ligne"><span data-t="plus3_option">Compté dans le prix affiché :</span> <b class="plus-prix">10,00 €</b></span>
+        <span class="plus-prix-ligne" hidden><span data-t="plus3_option">Compté dans le prix affiché :</span> <b class="plus-prix">10,00 €</b></span>
         <span class="plus-action" data-t="plus_reserver">Réserver un trajet</span>
       </a>
     </div>
@@ -3665,7 +3697,19 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <a href="/transfert-cdg-paris" data-t="pied_cdg">Transfert Roissy-CDG</a>
       <a href="/transfert-orly-paris" data-t="pied_orly">Transfert Orly</a>
       <a href="/transfert-disneyland-paris" data-t="pied_disney">Disneyland Paris</a>
+      <a href="/transfert-cdg-orly" data-t="pied_cdg_orly">Transfert CDG ↔ Orly</a>
+      <a href="/transfert-beauvais-paris" data-t="pied_beauvais">Transfert Beauvais</a>
+      <a href="/transfert-gare-paris" data-t="pied_gare">Transfert gare</a>
+      <a href="/transfert-hotel-paris" data-t="pied_hotel">Transfert hôtel</a>
+      <a href="/transfert-salons-paris" data-t="pied_salons">Salons</a>
+      <a href="/chauffeur-a-l-heure-paris" data-t="pied_heure">Chauffeur à l'heure</a>
+      <a href="/transport-groupes-evenements-paris" data-t="pied_groupes">Groupes</a>
       <a href="/chauffeur-prive-paris" data-t="pied_chauffeur">Chauffeur privé à Paris</a>
+      <a href="/vtc-autour-de-moi" data-t="pied_vtc">VTC autour de moi</a>
+      <a href="/trajets/" data-t="pied_trajets">Tous les trajets</a>
+      <a href="/vehicules/" data-t="pied_vehicules">Véhicules</a>
+      <a href="/tarifs-transferts-paris" data-t="pied_tarifs">Tous les prix</a>
+      <a href="/guide-aeroport-paris-disneyland" data-t="pied_guide">Guide aéroport</a>
       <!-- L'ANGLAIS A SON ADRESSE (14 octobre 2026, SEO international) : un
            seul lien, vers « /en/ », qui relie à son tour chaque page
            anglaise. Une rangée de cinq liens cassait le pied sur une ligne
@@ -3673,6 +3717,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
            anglaise qui fait trouver les autres. Toujours en anglais, quelle
            que soit la langue affichée : c'est une adresse anglaise. -->
       <a href="/en/" hreflang="en" lang="en">English</a>
+      <a href="/es/" hreflang="es" lang="es">Español</a>
     </nav>
 
     <a class="pied-lien" href="#" data-ecran="ecran-contact" data-onglet="accueil"
@@ -4314,17 +4359,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <p id="bordDettesTexte"></p>
       <button class="bouton-fantome" type="button" id="btnBordDettes">Voir et relancer</button>
     </div>
-    <!-- LE RAPPEL DE SAUVEGARDE, SUR TÉLÉPHONE AUSSI (4 octobre 2026, audit,
-         P1-9). Les courses sont sur le serveur ; le carnet des chauffeurs,
-         leurs paiements et les factures, NON : ils ne vivent que sur cet
-         appareil. Le seul rappel était dans la colonne de gauche, qui
-         n'existe que sur ordinateur — et c'est sur un téléphone qu'on perd
-         un appareil. Il n'apparaît qu'au-delà de 7 jours sans sauvegarde,
-         et seulement s'il y a quelque chose à perdre. -->
-    <div class="sauvegarde-bord" id="bordSauvegarde" hidden>
-      <p id="bordSauvegardeTexte"></p>
-      <button class="bouton-fantome" type="button" id="btnBordSauver">Sauvegarder</button>
-    </div>
     <div class="hors-ligne" id="bordHorsLigne" hidden>
       <p id="bordHorsLigneTexte">Vous ne recevez pas les demandes de vos clients
          sur cet appareil : vous ne voyez que les courses saisies ici.</p>
@@ -4463,6 +4497,18 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
     <div class="vide" id="videBord" hidden>
       <p>Aucune course pour l'instant.</p>
     </div>
+    <!-- LE RAPPEL DE SAUVEGARDE, SUR TÉLÉPHONE AUSSI (4 octobre 2026, audit,
+         P1-9). Les courses sont sur le serveur ; le carnet des chauffeurs,
+         leurs paiements et les factures, NON : ils ne vivent que sur cet
+         appareil. Le seul rappel était dans la colonne de gauche, qui
+         n'existe que sur ordinateur — et c'est sur un téléphone qu'on perd
+         un appareil. Il n'apparaît qu'au-delà de 7 jours sans sauvegarde,
+         et seulement s'il y a quelque chose à perdre. SOUS LA LISTE depuis
+         le 2 janvier 2027 : rien d'urgent ne passe devant un client. -->
+    <div class="sauvegarde-bord" id="bordSauvegarde" hidden>
+      <p id="bordSauvegardeTexte"></p>
+      <button class="bouton-fantome" type="button" id="btnBordSauver">Sauvegarder</button>
+    </div>
 
     <!-- ═══ LE TABLEAU DE BORD NE SERT PLUS QU'À TRAITER ET À CRÉER ═══
          Septembre 2026, à sa demande : « laisse le tableau de bord seulement
@@ -4595,9 +4641,10 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
     </div>
 
     <div class="bloc">
-      <h2 class="bloc-titre">Tarifs en vigueur</h2>
-      <div class="cc-table" id="ccTarifs"></div>
-      <button class="bouton-fantome" type="button" id="btnCcTarifs">Modifier les tarifs</button>
+      <!-- Les prix ne sont plus recopiés ici (2 janvier 2027, « ne crée pas de
+           doublons dans mon admin ») : un seul endroit, Réglages → Prix. -->
+      <h2 class="bloc-titre">Prix des courses</h2>
+      <button class="bouton-fantome" type="button" id="btnCcTarifs">Voir et changer les prix</button>
     </div>
   </section><section class="ecran" id="ecran-pilotage">
     <!-- Collée à la fin du centre de contrôle, et ce n'est pas un oubli :
@@ -4743,6 +4790,118 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       </details>
     </div>
 
+    <!-- LE TARIF, MODIFIABLE DEPUIS LE TÉLÉPHONE — 28 septembre 2026, à sa
+         demande : « je veux que tout le monde ait le même prix lorsqu'il
+         tape une adresse sur le moteur de recherche, et je veux pouvoir
+         modifier cela sur ma page admin, même les prix du flyer. »
+         UN SEUL TARIF AU KILOMÈTRE POUR TOUT LE SITE — client public ET
+         adresse hôtel hors flyer — là où il y en avait deux. Les forfaits
+         du flyer restent des montants FIXES, décidés destination par
+         destination : c'est ce que Barbaros a choisi de garder.
+         ENREGISTRER ICI ÉCRIT DIRECTEMENT SUR LE SERVEUR : le nouveau prix
+         s'applique au chargement suivant de la page, sur le site public
+         comme sur un flyer déjà imprimé — sans qu'il faille republier le
+         site. Exige d'être connecté (voir « Serveur » plus bas) : c'est la
+         même règle que pour changer son mot de passe. -->
+    <div class="bloc" id="blocTarifs">
+      <h2 class="bloc-titre">Prix</h2>
+      <!-- UN TABLEAU PAR TRAJET (2 janvier 2027, Barbaros : « un réglage assez
+           facile pour régler les prix, il y a trop de choses dans l'admin »).
+           Les quatre catégories côte à côte ; le reste est replié. UN SEUL
+           bouton, qui n'apparaît qu'avec un prix modifié et dit ce qui va
+           changer, ancien prix et nouveau : un prix est opposable. La fiche
+           « grille_publique » part EN ENTIER, après « grilleValide ». -->
+      <p class="bloc-note">Touchez un prix pour le changer, puis enregistrez. Le formulaire et les pages du site le suivent. Case vide : pas d'Éco, ou le prix selon la distance.</p>
+      <div id="prixTrajets" class="forfaits-grille"></div>
+      <details class="px-plus" id="prixAutres">
+        <summary>Autres trajets Éco</summary>
+        <div id="prixAutresListe" class="forfaits-grille"></div>
+      </details>
+      <details class="px-plus" id="prixDistance">
+        <summary>Partout ailleurs : selon la distance</summary>
+        <p class="bloc-note">Berline et Van, pour tout trajet sans prix fixe. L'accueil s'ajoute quand on prend le client à un aéroport ou à une grande gare.</p>
+        <div id="tarifGrille" class="forfaits-grille"></div>
+      </details>
+      <div class="px-barre" id="prixBarre" hidden>
+        <p class="bloc-note" id="grilleEtat" role="status" hidden></p>
+        <div id="prixModifies" hidden>
+          <ul id="prixResume"></ul>
+          <div class="px-boutons">
+            <button class="bouton-fantome" type="button" id="btnPrixAnnuler">Annuler</button>
+            <button class="bouton" type="button" id="btnGrilleEnregistrer"><span id="btnGrilleTexte">Enregistrer</span></button>
+          </div>
+        </div>
+      </div>
+
+      <details class="px-plus" id="prixHotels">
+      <summary>Hôtels partenaires</summary>
+      <h3 class="bloc-titre" style="margin-top:14px">Au kilomètre</h3>
+      <p class="bloc-note">
+        Ne sert plus qu'aux pages des hôtels partenaires (page client et
+        réception), pour une adresse hors flyer. Les forfaits du flyer sont
+        des montants fixes, plus bas.
+      </p>
+      <div class="duo">
+        <label class="champ" for="tarifBerlineKm">
+          <span class="champ-corps">
+            <span class="champ-titre">Berline — €/km</span>
+            <input id="tarifBerlineKm" type="number" min="0" step="0.01" inputmode="decimal">
+          </span>
+        </label>
+        <label class="champ" for="tarifBerlineMini">
+          <span class="champ-corps">
+            <span class="champ-titre">Berline — minimum €</span>
+            <input id="tarifBerlineMini" type="number" min="0" step="1" inputmode="decimal">
+          </span>
+        </label>
+      </div>
+      <div class="duo">
+        <label class="champ" for="tarifVanKm">
+          <span class="champ-corps">
+            <span class="champ-titre">Van — €/km</span>
+            <input id="tarifVanKm" type="number" min="0" step="0.01" inputmode="decimal">
+          </span>
+        </label>
+        <label class="champ" for="tarifVanMini">
+          <span class="champ-corps">
+            <span class="champ-titre">Van — minimum €</span>
+            <input id="tarifVanMini" type="number" min="0" step="1" inputmode="decimal">
+          </span>
+        </label>
+      </div>
+      <button class="bouton" type="button" id="btnTarifEnregistrer">
+        <span>Enregistrer le prix au km des hôtels</span>
+      </button>
+      <p class="bloc-note" id="tarifEtat" hidden></p>
+
+      <!-- LES PRIX DU FLYER SE RÈGLENT HÔTEL PAR HÔTEL (29/09/2026, à sa
+           demande : « changer les prix des flyer par hôtel »). C'était une
+           liste à plat de quatorze champs « easyHotel — Orly — Berline » :
+           le nom de l'hôtel répété sur chaque ligne, et rien pour dire
+           lequel on venait de toucher. On choisit l'hôtel, puis un tableau
+           Destination × Berline / Van — la forme même du flyer imprimé.
+           SEULS LES PRIX MODIFIÉS PARTENT au serveur : réécrire les
+           quatorze à chaque fois ferait échouer tout l'envoi pour une seule
+           ligne absente du serveur, et le message ne dirait pas laquelle. -->
+      <h3 class="bloc-titre" style="margin-top:18px">Prix du flyer, par hôtel</h3>
+      <label class="champ" for="forfaitHotel">
+        <span class="champ-corps">
+          <span class="champ-titre">Hôtel</span>
+          <select id="forfaitHotel"></select>
+        </span>
+      </label>
+      <p class="bloc-note" id="forfaitsAide">Montants fixes, en euros, tels qu'annoncés au comptoir. Un prix modifié passe en bleu jusqu'à l'enregistrement.</p>
+      <div id="tarifForfaits" class="forfaits-grille"></div>
+      <button class="bouton" type="button" id="btnForfaitsEnregistrer">
+        <span id="btnForfaitsTexte">Enregistrer les prix du flyer</span>
+      </button>
+      <p class="bloc-note" id="forfaitsEtat" hidden></p>
+      </details>
+      <!-- LE « PRIX DES PAGES » EST RETIRÉ (23 octobre 2026, à sa demande :
+           « oui désactive »). Un même trajet à deux prix selon la page
+           d'arrivée se voit, et casse les forfaits du site public. -->
+    </div>
+
     <!-- L'ÉTAT DU SYSTÈME (20 octobre 2026, mission de finalisation) : savoir
          si Elatransfer MARCHE, pas seulement si le site répond. Une ligne par
          question, lue sur le serveur au rythme du voyant (40 s) : les
@@ -4810,101 +4969,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
         Collez d'abord votre lien d'avis : sans lui, le message se
         terminerait dans le vide.
       </p>
-    </div>
-
-    <!-- LE TARIF, MODIFIABLE DEPUIS LE TÉLÉPHONE — 28 septembre 2026, à sa
-         demande : « je veux que tout le monde ait le même prix lorsqu'il
-         tape une adresse sur le moteur de recherche, et je veux pouvoir
-         modifier cela sur ma page admin, même les prix du flyer. »
-         UN SEUL TARIF AU KILOMÈTRE POUR TOUT LE SITE — client public ET
-         adresse hôtel hors flyer — là où il y en avait deux. Les forfaits
-         du flyer restent des montants FIXES, décidés destination par
-         destination : c'est ce que Barbaros a choisi de garder.
-         ENREGISTRER ICI ÉCRIT DIRECTEMENT SUR LE SERVEUR : le nouveau prix
-         s'applique au chargement suivant de la page, sur le site public
-         comme sur un flyer déjà imprimé — sans qu'il faille republier le
-         site. Exige d'être connecté (voir « Serveur » plus bas) : c'est la
-         même règle que pour changer son mot de passe. -->
-    <div class="bloc" id="blocTarifs">
-      <h2 class="bloc-titre">Tarifs</h2>
-      <!-- LA GRILLE DU SITE PUBLIC (23 octobre 2026) : forfaits Paris, puis
-           tranches de distance, puis l'accueil au départ d'un aéroport ou
-           d'une grande gare. Voir « GRILLE_PUBLIQUE ». Elle s'écrit EN
-           ENTIER dans une ligne « grille_publique » : un formulaire à moitié
-           lu ne doit jamais repartir, d'où le contrôle « grilleValide »
-           avant tout envoi. -->
-      <h3 class="bloc-titre">Site public</h3>
-      <p class="bloc-note">Le prix que voit un client sur le site : un forfait entre Paris (20 arrondissements) et Orly, Roissy-CDG ou Disneyland ; sinon la tranche de sa distance, puis le prix par km au-delà de la dernière. L'accueil s'ajoute quand on prend le client à un aéroport ou à une grande gare. Les pages des hôtels ne changent pas.</p>
-      <div id="tarifGrille" class="forfaits-grille"></div>
-      <button class="bouton" type="button" id="btnGrilleEnregistrer">
-        <span>Enregistrer la grille du site</span>
-      </button>
-      <p class="bloc-note" id="grilleEtat" hidden></p>
-
-      <h3 class="bloc-titre" style="margin-top:18px">Pages des hôtels — au kilomètre</h3>
-      <p class="bloc-note">
-        Ne sert plus qu'aux pages des hôtels partenaires (page client et
-        réception), pour une adresse hors flyer. Les forfaits du flyer sont
-        des montants fixes, plus bas.
-      </p>
-      <div class="duo">
-        <label class="champ" for="tarifBerlineKm">
-          <span class="champ-corps">
-            <span class="champ-titre">Berline — €/km</span>
-            <input id="tarifBerlineKm" type="number" min="0" step="0.01" inputmode="decimal">
-          </span>
-        </label>
-        <label class="champ" for="tarifBerlineMini">
-          <span class="champ-corps">
-            <span class="champ-titre">Berline — minimum €</span>
-            <input id="tarifBerlineMini" type="number" min="0" step="1" inputmode="decimal">
-          </span>
-        </label>
-      </div>
-      <div class="duo">
-        <label class="champ" for="tarifVanKm">
-          <span class="champ-corps">
-            <span class="champ-titre">Van — €/km</span>
-            <input id="tarifVanKm" type="number" min="0" step="0.01" inputmode="decimal">
-          </span>
-        </label>
-        <label class="champ" for="tarifVanMini">
-          <span class="champ-corps">
-            <span class="champ-titre">Van — minimum €</span>
-            <input id="tarifVanMini" type="number" min="0" step="1" inputmode="decimal">
-          </span>
-        </label>
-      </div>
-      <button class="bouton" type="button" id="btnTarifEnregistrer">
-        <span>Enregistrer le prix au km des hôtels</span>
-      </button>
-      <p class="bloc-note" id="tarifEtat" hidden></p>
-
-      <!-- LES PRIX DU FLYER SE RÈGLENT HÔTEL PAR HÔTEL (29/09/2026, à sa
-           demande : « changer les prix des flyer par hôtel »). C'était une
-           liste à plat de quatorze champs « easyHotel — Orly — Berline » :
-           le nom de l'hôtel répété sur chaque ligne, et rien pour dire
-           lequel on venait de toucher. On choisit l'hôtel, puis un tableau
-           Destination × Berline / Van — la forme même du flyer imprimé.
-           SEULS LES PRIX MODIFIÉS PARTENT au serveur : réécrire les
-           quatorze à chaque fois ferait échouer tout l'envoi pour une seule
-           ligne absente du serveur, et le message ne dirait pas laquelle. -->
-      <h3 class="bloc-titre" style="margin-top:18px">Prix du flyer, par hôtel</h3>
-      <label class="champ" for="forfaitHotel">
-        <span class="champ-corps">
-          <span class="champ-titre">Hôtel</span>
-          <select id="forfaitHotel"></select>
-        </span>
-      </label>
-      <p class="bloc-note" id="forfaitsAide">Montants fixes, en euros, tels qu'annoncés au comptoir. Un prix modifié passe en bleu jusqu'à l'enregistrement.</p>
-      <div id="tarifForfaits" class="forfaits-grille"></div>
-      <button class="bouton" type="button" id="btnForfaitsEnregistrer">
-        <span id="btnForfaitsTexte">Enregistrer les prix du flyer</span>
-      </button>
-      <p class="bloc-note" id="forfaitsEtat" hidden></p>
-      <!-- LE « PRIX DES PAGES » EST RETIRÉ (23 octobre 2026, à sa demande :
-           « oui désactive »). Un même trajet à deux prix selon la page
-           d'arrivée se voit, et casse les forfaits du site public. -->
     </div>
 
     <!-- LE SERVEUR EST CE QUI REND LE TABLEAU DE BORD UTILE SUR N'IMPORTE
@@ -5075,6 +5139,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <select id="crVehicule">
             <option value="berline">Berline · 4 places</option>
             <option value="van">Van · 7 places</option>
+            <option value="berline-eco">Berline Éco · 4 places</option>
+            <option value="van-eco">Van Éco · 7 places</option>
           </select>
         </span>
       </label>
@@ -5350,17 +5416,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
          ou une page d'acquisition pour l'instant. Les courses réservées directement ne comptent pas ici.</p>
     </div>
 
-    <!-- LES PAGES DU SITE (14 octobre 2026, SEO international). Ce que chaque
-         page d'acquisition produit AVANT la demande : vues, « Book », appels,
-         WhatsApp, moteur ouvert, formulaire commencé, demande arrivée. Un
-         compteur agrégé par jour sur le serveur, sans traceur ni donnée
-         personnelle (migration 20261014000000) — admin seul. Les DEMANDES
-         elles-mêmes sont au-dessus, dans « D'où viennent les clients ». -->
-    <div class="bloc" id="blocMesure">
-      <h2 class="bloc-titre">Pages du site — 30 derniers jours</h2>
-      <div id="regMesure"></div>
-      <p class="bloc-note" id="regMesureEtat">Lecture de la mesure…</p>
-    </div>
 
     <!-- LES LIENS DES PARTENAIRES (15 octobre 2026, SEO-AUTORITE.md § 12).
          Barbaros : « je veux un suivi ». Chaque partenaire — hôtel, office de
@@ -5385,6 +5440,10 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <option value="/en/orly-airport-transfer-paris/">Orly ↔ Paris (EN)</option>
           <option value="/en/disneyland-paris-airport-transfer/">Disneyland (EN)</option>
           <option value="/en/cdg-orly-transfer/">CDG ↔ Orly (EN)</option>
+          <option value="/en/beauvais-airport-transfer-paris/">Beauvais ↔ Paris (EN)</option>
+          <option value="/en/paris-train-station-transfer/">Gares de Paris (EN)</option>
+          <option value="/en/paris-private-driver/">Chauffeur privé (EN)</option>
+          <option value="/es/">Accueil espagnol (ES)</option>
           <option value="/transfert-disneyland-paris">Disneyland (FR)</option>
           <option value="/chauffeur-prive-paris">Chauffeur privé (FR)</option>
           <option value="/professionnels/">Professionnels (FR)</option>
@@ -5429,65 +5488,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
          de carte des chauffeurs en temps réel, pas de note moyenne
          inventée : un chiffre faux sur un tableau de bord est pire qu'un
          panneau vide, on finit par décider avec. -->
-    <!-- LES QUATRE CHIFFRES DU HAUT.
-         Ils ne racontent pas la même chose que les trois compteurs plus bas :
-         les compteurs FILTRENT la liste, ceux-ci se lisent et rien de plus.
-         Le premier crie — c'est le seul qui appelle un geste tout de suite. -->
-    <div class="kpis">
-      <div class="kpi">
-        <span class="kpi-ico" style="background:#fbe9e9;color:#C9302F">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.9"/>
-            <path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9"
-                  stroke-linecap="round"/>
-          </svg></span>
-        <span class="kpi-corps">
-          <span class="kpi-lab">Demandes en attente</span>
-          <span class="kpi-val" id="kpiAttente">0</span>
-          <span class="kpi-var" id="kpiAttenteVar">Aucune réponse à donner</span>
-        </span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-ico" style="background:var(--accent-clair);color:var(--accent-encre)">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.6"
-                  stroke="currentColor" stroke-width="1.9"/>
-            <path d="M3.6 10h16.8M8.4 3.6v3.2M15.6 3.6v3.2" stroke="currentColor"
-                  stroke-width="1.9" stroke-linecap="round"/>
-          </svg></span>
-        <span class="kpi-corps">
-          <span class="kpi-lab">Courses aujourd'hui</span>
-          <span class="kpi-val" id="kpiJour">0</span>
-          <span class="kpi-var" id="kpiJourVar">—</span>
-        </span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-ico" style="background:var(--accent-clair);color:var(--accent-encre)">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M14.4 8.2c-.6-1-1.6-1.5-2.9-1.5-1.8 0-2.9.9-2.9 2.2 0 3 6.2 1.5 6.2 4.8
-                     0 1.5-1.3 2.5-3.3 2.5-1.6 0-2.8-.6-3.4-1.8M12 4.6v14.8"
-                  stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-          </svg></span>
-        <span class="kpi-corps">
-          <span class="kpi-lab">Encaissé cette semaine</span>
-          <span class="kpi-val" id="kpiCA">0 €</span>
-          <span class="kpi-var" id="kpiCAVar">—</span>
-        </span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-ico" style="background:var(--accent-clair);color:var(--accent-encre)">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4.6 19.4V13m4.8 6.4V8.6m4.8 10.8v-4.2m4.8 4.2V5.4"
-                  stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-          </svg></span>
-        <span class="kpi-corps">
-          <span class="kpi-lab">Courses réalisées</span>
-          <span class="kpi-val" id="kpiCourses">0</span>
-          <span class="kpi-var" id="kpiCoursesVar">—</span>
-        </span>
-      </div>
-    </div>
-
     <!-- COLLER UNE DEMANDE, EN HAUT ET EN PREMIER.
          Rien ne voyage tout seul d'un téléphone à l'autre : quand un client
          écrit sur WhatsApp plutôt que de passer par le site, sa demande
@@ -5518,23 +5518,6 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <div class="legende" id="legendeBord"></div>
         </div>
         <p class="panneau-vide" id="donutVide" hidden>Aucune course enregistrée.</p>
-      </div>
-
-      <div class="panneau">
-        <div class="panneau-tete"><span class="panneau-titre">Où en sont les courses</span></div>
-        <div id="barresBord"></div>
-        <p class="panneau-vide" id="barresVide" hidden>Aucune course enregistrée.</p>
-      </div>
-
-      <div class="panneau large" id="panneauProvenance">
-        <div class="panneau-tete"><span class="panneau-titre">D'où viennent les clients</span></div>
-        <div class="tableau-cadre">
-          <table class="tableau"><tbody id="provBord"></tbody></table>
-        </div>
-        <p class="panneau-vide" id="provVide" hidden>
-          Aucune demande venue d'une affiche pour l'instant. Posez-en une
-          au comptoir d'un hôtel et le compte s'affichera ici.
-        </p>
       </div>
 
       <!-- LES AVIS : LE PANNEAU EXISTE, IL EST VIDE, ET IL LE RESTE TANT
@@ -6001,6 +5984,8 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
           <select id="mdVehicule">
             <option value="berline">Berline</option>
             <option value="van">Van</option>
+            <option value="berline-eco">Berline Éco</option>
+            <option value="van-eco">Van Éco</option>
           </select></span></label>
       </div>
       <label class="champ" for="mdPrix"><span class="champ-corps">
@@ -8938,6 +8923,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      destination « Disney » du flyer. On MESURE, jamais un mot. */
   var FORFAITS_PUBLICS = window.ELA_CONFIG.FORFAITS_PUBLICS;
   var ACCUEIL_EUR = window.ELA_CONFIG.ACCUEIL_EUR;
+  var TRAJETS_ECO = window.ELA_CONFIG.TRAJETS_ECO, TRAJETS_FIXES = window.ELA_CONFIG.TRAJETS_FIXES;
 
   /* ═══ LES RÈGLES DU PRIX VIVENT DANS prix.js (1er novembre 2026) ═══
      Paris = la commune, les zones de forfait, l'accueil au seul départ
@@ -8947,7 +8933,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      serveur s'il a répondu (« appliquerGrille »). Les appelants de la page
      gardent leurs noms : chaque alias d'une ligne passe cet état. */
   function tarifsEnVigueur(){
-    return { grille:GRILLE_PUBLIQUE, forfaits:FORFAITS_PUBLICS, accueil:ACCUEIL_EUR };
+    return { grille:GRILLE_PUBLIQUE, forfaits:FORFAITS_PUBLICS, accueil:ACCUEIL_EUR, eco:TRAJETS_ECO, fixes:TRAJETS_FIXES };
   }
   function forfaitEntre(a, b){ return window.ELA_PRIX.forfaitEntre(FORFAITS_PUBLICS, a, b); }
   function departAeroport(l){ return window.ELA_PRIX.departAeroport(l); }
@@ -8958,8 +8944,37 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function prixSitePublic(g, km, depart, arrivee){
     return window.ELA_PRIX.prixSitePublic(tarifsEnVigueur(), g, km, depart, arrivee);
   }
+  /* « Berline Éco » et « Van Éco » : voir TRAJETS_ECO (config.js). « null »
+     quand la catégorie ne se propose pas sur ce trajet. */
+  var GAMMES_ECO = window.ELA_CONFIG.GAMMES_ECO;
+  function prixEco(g, km, depart, arrivee){
+    return window.ELA_PRIX.prixEco(tarifsEnVigueur(), g, km, depart, arrivee);
+  }
+  /* L'identité d'une carte et d'une ligne de menu : « berline-eco ». La clé
+     de la course, elle, reste « berline ». */
+  function codeGamme(g){ return g.cle + (g.eco ? "-eco" : ""); }
+  function gammeDuCode(code){
+    return GAMMES.concat(GAMMES_ECO).filter(function(g){ return codeGamme(g) === code; })[0] || GAMMES[0];
+  }
+  function gammesVendues(){
+    if(modeHotel() || tarifAConfirmer()) return GAMMES;
+    var l = [];
+    GAMMES.forEach(function(g){
+      GAMMES_ECO.forEach(function(e){
+        if(e.cle === g.cle && prixEco(e, course.km, choix.depart, choix.arrivee) !== null) l.push(e);
+      });
+      l.push(g);
+    });
+    return l;
+  }
   function forfaitPublic(){
     return modeHotel() ? null : forfaitEntre(choix.depart, choix.arrivee);
+  }
+  /* Berline et Van à prix fixe sur ce trajet (Beauvais…), ou null. */
+  function trajetFixe(a, b){ return window.ELA_PRIX.trajetFixe(tarifsEnVigueur(), a, b); }
+  function gammeAPrixFixe(g){
+    var x = modeHotel() || forfaitPublic() ? null : trajetFixe(choix.depart, choix.arrivee);
+    return !!x && GAMMES.every(function(v){ return (g && g.cle !== v.cle) || typeof x[v.cle] === "number"; });
   }
   function accueilCompris(){
     return !modeHotel() && accueilAuDepart(choix.depart);
@@ -9095,6 +9110,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     GRILLE_PUBLIQUE = s.grille;
     FORFAITS_PUBLICS.forEach(function(z){ z.prix = s.forfaits[z.cle]; });
     ACCUEIL_EUR = s.accueil;
+    TRAJETS_ECO = s.eco; TRAJETS_FIXES = s.fixes;
     return true;
   }
   /* L'inverse, pour l'admin : la grille en vigueur dans le format du serveur. */
@@ -9120,6 +9136,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(course.forfait && typeof course.forfait[g.cle] === "number")
       return course.forfait[g.cle];
     if(modeHotel()) return prix(g, course.km);
+    var eco = g.eco ? prixEco(g, course.km, choix.depart, choix.arrivee) : null;
+    if(eco !== null) return eco;
     return prixSitePublic(g, course.km, choix.depart, choix.arrivee);
   }
 
@@ -9148,6 +9166,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     /* Les forfaits Paris du site public (23/10/2026) relient Paris à Orly,
        Roissy et Disneyland, sans péage : rien à dire non plus. */
     if(tarifAConfirmer() || course.forfait || forfaitPublic()) return "";
+    /* Un prix Éco est fixe, péages compris ; avant le choix, la phrase vaut
+       pour les autres catégories, et la carte Éco dit la sienne. */
+    if(course.gamme && course.gamme.eco) return "";
+    if(gammeAPrixFixe(course.gamme)) return "";
     if(course.peage === true) return "oui";
     if(course.peage === false) return "";
     return (horsZone(choix.depart) || horsZone(choix.arrivee)) ? "possible" : "";
@@ -9155,6 +9177,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function texteMentionPeages(){
     var m = mentionPeages();
     return m === "oui" ? T("peages_oui") : m === "possible" ? T("peages_possibles") : "";
+  }
+  /* La phrase sous le trajet suit la catégorie choisie : sur une Éco, le
+     péage est dans le prix. */
+  function ecrirePeagesResume(){
+    var l = document.getElementById("resumePeages"), t = texteMentionPeages();
+    if(l){ l.textContent = t; l.hidden = !t; }
   }
   /* Le montant tel qu'un client doit le lire : jamais « 0,00 € ». */
   function prixAffiche(n, approx){
@@ -9482,6 +9510,80 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     chargerLeaflet().catch(function(){ /* pas de carte : le prix, lui, arrive */ });
   }
 
+  /* ═══ LE TRAJET SE DESSINE (24 décembre 2026) ═══
+     Le départ, le trait, l'arrivée, puis un point qui parcourt la route. Une
+     seule fois par trajet, quand la carte est à l'écran, et jamais si le
+     téléphone demande moins d'animations. Le prix n'attend rien d'ici.
+     Un rond, jamais une voiture : refusée cinq fois. */
+  var DUREE_TRACE_MS = 1500, DUREE_POINT_MS = 2200, TOURS_POINT = 2;
+  var trajetAnime = "", arreterTrajet = null;
+  function animerTrajet(cadre, trace, halo, coeur, depart, arrivee){
+    if(arreterTrajet){ arreterTrajet(); arreterTrajet = null; }
+    var cle = JSON.stringify([trace[0], trace[trace.length >> 1], trace[trace.length - 1], trace.length]);
+    if(cle === trajetAnime || !window.IntersectionObserver || !window.requestAnimationFrame
+       || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var traits = [halo.getElement(), coeur.getElement()];
+    var p1 = depart.getElement().querySelector(".carte-point");
+    var p2 = arrivee.getElement().querySelector(".carte-point");
+    var image = 0, point = null, fini = false;
+    function entier(){
+      traits.forEach(function(t){ t.removeAttribute("pathLength"); t.style.strokeDasharray = t.style.strokeDashoffset = ""; });
+      p2.classList.remove("attend");
+    }
+    /* « pathLength » vaut 1 quelle que soit l'échelle : la carte peut se
+       recadrer pendant l'animation sans que le trait se casse. */
+    traits.forEach(function(t){
+      t.setAttribute("pathLength", "1");
+      t.style.strokeDasharray = "1 1.1"; t.style.strokeDashoffset = "1.05";
+    });
+    p2.classList.add("attend");
+    function boucle(duree, pas, apres){
+      var debut = 0;
+      image = requestAnimationFrame(function suite(t){
+        if(fini) return;
+        debut = debut || t;
+        var x = Math.min(1, (t - debut) / duree);
+        pas(x);
+        if(x < 1) image = requestAnimationFrame(suite); else apres();
+      });
+    }
+    function doux(x){ return x < .5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 2) / 2; }
+    function parcourir(tour){
+      if(tour >= TOURS_POINT){ if(point) point.remove(); point = null; return; }
+      if(!point){
+        point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        point.setAttribute("r", "5"); point.setAttribute("fill", "#fff");
+        point.setAttribute("stroke", "#12C4EE"); point.setAttribute("stroke-width", "3");
+        traits[1].parentNode.appendChild(point);
+      }
+      boucle(DUREE_POINT_MS, function(x){
+        var q = traits[1].getPointAtLength(doux(x) * traits[1].getTotalLength());
+        point.setAttribute("cx", q.x); point.setAttribute("cy", q.y);
+        point.style.opacity = Math.min(1, x * 10, (1 - x) * 10);
+      }, function(){ parcourir(tour + 1); });
+    }
+    var guet = new IntersectionObserver(function(vus){
+      if(!vus.some(function(v){ return v.isIntersecting; })) return;
+      guet.disconnect();
+      trajetAnime = cle;
+      p1.classList.add("onde");
+      boucle(DUREE_TRACE_MS, function(x){
+        var reste = 1 - doux(x);
+        traits.forEach(function(t){ t.style.strokeDashoffset = reste * 1.05; });
+      }, function(){
+        entier();
+        p2.classList.add("onde");
+        parcourir(0);
+      });
+    }, { threshold:.5 });
+    guet.observe(cadre);
+    arreterTrajet = function(){
+      fini = true; guet.disconnect(); cancelAnimationFrame(image);
+      if(point) point.remove();
+      entier();
+    };
+  }
+
   var carteTrajet = null;
   function tracerCarte(trace, a, b){
     var cadre = document.getElementById("carteTrajet");
@@ -9535,19 +9637,17 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       /* DEUX TRAITS SUPERPOSÉS, sur la carte sombre : un halo cyan large et
          transparent dessous, un cœur clair dessus. L'éclat vient du filtre
          posé sur le calque (voir .carte-trajet .leaflet-overlay-pane). */
-      L.polyline(trace, { color:"#12C4EE", weight:10, opacity:.35, lineCap:"round", lineJoin:"round" }).addTo(groupe);
-      L.polyline(trace, { color:"#E6FAFF", weight:3.5, opacity:1, lineCap:"round", lineJoin:"round" }).addTo(groupe);
+      var halo = L.polyline(trace, { color:"#12C4EE", weight:10, opacity:.35, lineCap:"round", lineJoin:"round" }).addTo(groupe);
+      var coeur = L.polyline(trace, { color:"#E6FAFF", weight:3.5, opacity:1, lineCap:"round", lineJoin:"round" }).addTo(groupe);
       var pastille = function(couleur){
         return L.divIcon({ className:"",
-          html:'<span style="display:block;width:13px;height:13px;border-radius:50%;'
-             + 'background:' + couleur + ';border:2.5px solid #fff;'
-             + 'box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>',
+          html:'<span class="carte-point" style="background:' + couleur + '"></span>',
           iconSize:[13,13], iconAnchor:[6.5,6.5] });
       };
       /* Sur fond sombre, le départ noir disparaissait : il passe en bleu nuit
          cerclé de blanc, l'arrivée prend le cyan du tracé. */
-      L.marker([a.lat, a.lon], { icon:pastille("#16232B"), interactive:false }).addTo(groupe);
-      L.marker([b.lat, b.lon], { icon:pastille("#12C4EE"), interactive:false }).addTo(groupe);
+      var depart = L.marker([a.lat, a.lon], { icon:pastille("#16232B"), interactive:false }).addTo(groupe);
+      var arrivee = L.marker([b.lat, b.lon], { icon:pastille("#12C4EE"), interactive:false }).addTo(groupe);
       carteTrajet.fitBounds(L.latLngBounds(trace), { padding:[22,22] });
       /* La carte est dessinée pendant que son cadre vient d'apparaître :
          Leaflet a mesuré une hauteur qui pouvait encore valoir zéro, et la
@@ -9557,6 +9657,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         carteTrajet.invalidateSize();
         carteTrajet.fitBounds(L.latLngBounds(trace), { padding:[22,22] });
       }, 60);
+      /* Une animation qui échoue ne coûte ni la carte ni la réservation. */
+      try{ animerTrajet(cadre, trace, halo, coeur, depart, arrivee); }catch(e){}
     }).catch(function(){
       cadre.hidden = true;   // pas de carte, et rien d'autre ne change
     });
@@ -9569,7 +9671,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function ecrireMentionsTarif(){
     var lf = document.getElementById("resumeForfait"), la = document.getElementById("resumeAccueil");
     var f = tarifAConfirmer() ? null : forfaitPublic();
-    if(lf){ lf.textContent = f ? T("forfait_public").replace("{{d}}", f.nom) : ""; lf.hidden = !f; }
+    var fixe = !f && !tarifAConfirmer() && gammeAPrixFixe(null);
+    if(lf){ lf.textContent = f ? T("forfait_public").replace("{{d}}", f.nom) : fixe ? T("trajet_fixe") : ""; lf.hidden = !f && !fixe; }
     var acc = accueilCompris();
     if(la){
       var cle = departAeroport(choix.depart) ? "accueil_air" : "accueil_gare";
@@ -9578,7 +9681,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   }
   /* Chemins écrits EN ENTIER : test-routage vérifie que chaque fichier
      nommé par la page existe dans le site construit. */
-  var PHOTOS_GAMMES = { berline:"photos/vehicule-berline.webp", van:"photos/vehicule-van.webp" };
+  var PHOTOS_GAMMES = { berline:"photos/vehicule-berline.webp", van:"photos/vehicule-van.webp",
+    "berline-eco":"photos/vehicule-berline-eco.webp", "van-eco":"photos/vehicule-van-eco.webp" };
   function dessinerGammes(){
     var liste = document.getElementById("listeVehicules");
     var pax = Math.max(1, parseInt(champPax.value, 10) || 1);
@@ -9610,13 +9714,13 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
        connaît que deux clés. */
     var offre = paxGroupe()
       ? [{ cle:"van", nom:T("multi_nom"), places:pax, multi:true }]
-      : GAMMES.filter(function(g){ return g.places >= pax; });
+      : gammesVendues().filter(function(g){ return g.places >= pax; });
     offre.forEach(function(g){
       var p = prixGamme(g);
       var b = document.createElement("button");
       b.type = "button";
       b.className = "veh-carte";
-      b.dataset.cle = g.cle;
+      b.dataset.cle = codeGamme(g);
       var heureArrivee = (isNaN(arrBas.getTime()) || !(course.km > 0)) ? "" :
         ("\u00a0· " + T("arrivee_h") + " " + hhmmLoc(arrBas) + "–" + hhmmLoc(arrHaut));
       /* LA PHOTO DE LA GAMME (18 décembre 2026, demandée par le développeur
@@ -9630,7 +9734,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         +   '<span class="veh-detail"></span>'
         + '</span>'
         + '<span class="veh-prix"></span>';
-      var photoVeh = modeHotel() ? null : PHOTOS_GAMMES[g.cle];
+      /* Une Éco a SA photo : celle de la gamme montre une voiture plus haut
+         placée que « véhicule courant ». */
+      var photoVeh = modeHotel() ? null : PHOTOS_GAMMES[codeGamme(g)];
       if(photoVeh){
         var cadre = document.createElement("span"); cadre.className = "veh-photo";
         var img = document.createElement("img");
@@ -9638,6 +9744,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         img.src = photoVeh;
         cadre.appendChild(img);
         b.insertBefore(cadre, b.firstChild);
+        b.classList.add("avec-photo");
       }
       b.querySelector(".veh-nom").textContent = g.nom;
       /* LA DURÉE A QUITTÉ LA CARTE, et ce n'est pas une perte : elle est
@@ -9649,25 +9756,44 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
          elle qu'il compare à l'heure d'enregistrement de son vol. */
       b.querySelector(".veh-detail").textContent = g.multi
         ? T("multi_detail").replace("{{n}}", pax)
-        : T("jusqua") + " " + g.places + " " + T("passagers_bas") + heureArrivee;
+        : T("jusqua") + " " + g.places + " " + T("passagers_bas");
+      /* L'heure d'arrivée reste d'un seul tenant : coupée après le tiret
+         (« 10:33– » / « 10:38 »), on ne lit plus une fourchette. Même texte,
+         seulement interdit de coupure. */
+      if(!g.multi && heureArrivee){
+        var sep = heureArrivee.match(/^\u00a0· /) ? "\u00a0· " : "";
+        var arr = document.createElement("span");
+        arr.className = "veh-arrivee"; arr.textContent = heureArrivee.slice(sep.length);
+        b.querySelector(".veh-detail").appendChild(document.createTextNode(sep));
+        b.querySelector(".veh-detail").appendChild(arr);
+      }
       /* LE SURCLASSEMENT, SOUS LA BERLINE SEULEMENT (23 octobre 2026, à sa
          demande, « oui ça arrive ») : selon le chauffeur affecté, le
          véhicule peut être d'une catégorie supérieure, au même prix. Jamais
          un modèle ni une marque, jamais sur le van, jamais sur une page
          d'hôtel ; la question fréquente dit que rien n'est garanti. S'il
          devient rare, cette ligne se retire. */
-      if(g.cle === "berline" && !g.multi && !modeHotel()){
+      if(g.eco){
+        /* CE QUE L'ÉCO EST, SANS RIEN PROMETTRE : un véhicule courant, sans
+           surclassement annoncé, à un prix fixe qui comprend les péages. */
+        var eco = document.createElement("span");
+        eco.className = "veh-plus"; eco.setAttribute("data-t", "eco_detail");
+        eco.textContent = T("eco_detail");
+        b.querySelector(".veh-corps").appendChild(eco);
+      }
+      if(g.cle === "berline" && !g.eco && !g.multi && !modeHotel()){
         var plus = document.createElement("span");
         plus.className = "veh-plus"; plus.setAttribute("data-t", "surclassement");
         plus.textContent = T("surclassement");
         b.querySelector(".veh-corps").appendChild(plus);
       }
-      b.querySelector(".veh-prix").textContent = prixAffiche(p, course.estime);
+      b.querySelector(".veh-prix").textContent = prixAffiche(p, course.estime && !g.eco);
       b.addEventListener("click", function(){
         course.gamme = g;
         Array.prototype.forEach.call(liste.children, function(c){
           c.classList.toggle("choisi", c === b);
         });
+        ecrirePeagesResume();
         majBoutonContinuer();
       });
       liste.appendChild(b);
@@ -9681,6 +9807,15 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       note.className = "veh-photo-note"; note.setAttribute("data-t", "photo_non_contractuelle");
       note.textContent = texteNote;
       liste.appendChild(note);
+      /* Les photos éco sont sous licence CC BY-SA : les auteurs sont nommés
+         là où elles se voient. memoire/gammes-eco.md */
+      if(liste.querySelector('[data-cle$="-eco"]') && T("photo_credit_eco") !== "photo_credit_eco"){
+        var credit = document.createElement("a");
+        credit.className = "veh-photo-note"; credit.style.display = "block"; credit.target = "_blank"; credit.rel = "noopener";
+        credit.href = LANGUE === "en" ? "/en/vehicles/#credits" : "/vehicules/#credits";
+        credit.setAttribute("data-t", "photo_credit_eco"); credit.textContent = T("photo_credit_eco");
+        liste.appendChild(credit);
+      }
     }
   }
   /* Le bouton se NOMME — « Continuer · Ela One » — parce qu'on ne confirme
@@ -10085,11 +10220,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       var gardeComptoir = surPlace ? course.gamme : null;
       dessinerGammes();
       if(gardeComptoir){
-        var carteGardee = document.querySelector('#listeVehicules .veh-carte[data-cle="' + gardeComptoir.cle + '"]');
+        var carteGardee = document.querySelector('#listeVehicules .veh-carte[data-cle="' + codeGamme(gardeComptoir) + '"]');
         if(carteGardee) carteGardee.click();
       }
-      var lignePeages = document.getElementById("resumePeages");
-      if(lignePeages){ var tp = texteMentionPeages(); lignePeages.textContent = tp; lignePeages.hidden = !tp; }
+      ecrirePeagesResume();
       if(surPlace){
         /* Au comptoir on ne change pas d'écran : la réception est au milieu
            de sa saisie, et la déplacer lui ferait perdre ce qu'elle
@@ -10719,7 +10853,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
        à « — », elle ferait chercher au client ce qu'il n'a pas demandé. */
     document.getElementById("ligneOption").hidden = supplementPancarte() === 0;
     document.getElementById("recapOption").textContent = "+" + euros(OPTION_PANCARTE_EUR);
-    document.getElementById("recapTotal").textContent = prixAffiche(total, course.estime)
+    document.getElementById("recapTotal").textContent = prixAffiche(total, course.estime && !course.gamme.eco)
       + (mentionPeages() ? " " + T("peages_total") : "");
     var noteTarif = document.getElementById("recapTarifNote");
     if(noteTarif){ noteTarif.hidden = !tarifAConfirmer(); noteTarif.textContent = T("tarif_note"); }
@@ -11075,11 +11209,54 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "en-orly":       "Site anglais · Orly ↔ Paris",
     "en-disneyland": "Site anglais · Disneyland",
     "en-cdg-orly":   "Site anglais · CDG ↔ Orly",
+    "en-beauvais":   "Site anglais · Beauvais ↔ Paris",
+    "en-gare":       "Site anglais · Gares de Paris",
+    "en-chauffeur":  "Site anglais · Chauffeur privé",
     "fr-cdg":        "Page Transfert CDG",
     "fr-orly":       "Page Transfert Orly",
     "fr-chauffeur":  "Page Chauffeur privé",
-    "fr-disneyland": "Page Transfert Disneyland"
+    "fr-disneyland": "Page Transfert Disneyland",
+    "fr-cdg-orly":   "Page Transfert CDG ↔ Orly",
+    "fr-beauvais":   "Page Transfert Beauvais",
+    "fr-gare":       "Page Transfert gare",
+    "fr-hotel":      "Page Transfert hôtel",
+    "fr-salons":     "Page Salons",
+    "fr-heure":      "Page Chauffeur à l'heure",
+    "fr-groupes":    "Page Groupes et événements",
+    "fr-vtc":        "Page VTC autour de moi",
+    "fr-cdg-disneyland": "Page CDG → Disneyland",
+    "fr-orly-disneyland": "Page Orly → Disneyland",
+    "fr-paris-disneyland": "Page Paris → Disneyland",
+    "fr-beauvais-disneyland": "Page Beauvais → Disneyland",
+    "fr-gare-du-nord-disneyland": "Page Gare du Nord → Disneyland",
+    "fr-tarifs":     "Page Tous les prix",
+    "fr-trajets": "Page Tous les trajets", "fr-vehicules": "Page Véhicules",
+    "fr-guide-arrivee": "Guide Arriver en avion", "fr-guide-disneyland": "Guide Disneyland en famille",
+    "en-routes": "Site anglais · Tous les trajets", "en-vehicles": "Site anglais · Véhicules",
+    "en-guide-arrival": "Site anglais · Guide arrivée en avion", "en-guide-disneyland": "Site anglais · Guide Disneyland en famille",
+    "fr-guide":      "Page Guide des transports",
+    "en-cdg-disneyland": "Site anglais · CDG → Disneyland",
+    "en-orly-disneyland": "Site anglais · Orly → Disneyland",
+    "en-paris-disneyland": "Site anglais · Paris → Disneyland",
+    "en-beauvais-disneyland": "Site anglais · Beauvais → Disneyland",
+    "en-gare-du-nord-disneyland": "Site anglais · Gare du Nord → Disneyland",
+    "en-tarifs":     "Site anglais · Prix",
+    "en-guide":      "Site anglais · Guide",
+    "es-accueil":    "Site espagnol · Traslados",
+    "es-cdg":        "Site espagnol · CDG ↔ Paris",
+    "es-orly":       "Site espagnol · Orly ↔ Paris",
+    "es-beauvais":   "Site espagnol · Beauvais ↔ Paris",
+    "es-disneyland": "Site espagnol · Disneyland"
   };
+  /* Les pages en huit langues (langues/, 29/12/2026) : la même clé partout,
+     « <code>-<page> ». La liste reste fermée. */
+  [["pt","portugais"],["de","allemand"],["it","italien"],["nl","néerlandais"],
+   ["pl","polonais"],["ru","russe"],["tr","turc"],["zh","chinois"]].forEach(function(l){
+    [["accueil","Transferts aéroport"],["cdg","CDG ↔ Paris"],["orly","Orly ↔ Paris"],
+     ["disneyland","Disneyland"],["beauvais","Beauvais ↔ Paris"]].forEach(function(p){
+      ORIGINES[l[0] + "-" + p[0]] = "Site " + l[1] + " · " + p[1];
+    });
+  });
   var origineVisite = "", viaVisite = "", aeroportVisite = "";
   /* Ce qui accompagne un geste du moteur, lu sur la page et jamais gardé —
      le même que mesure.js. */
@@ -11617,6 +11794,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         forfaitPublic: (forfaitPublic() || {}).cle || "",
         vehicule: course.gamme.nom,
         vehiculeCle: course.gamme.cle,
+        eco: !!course.gamme.eco,
         /* « 1 passager », pas « 1 passagers ». Cette chaîne part telle quelle
            dans le message WhatsApp et sur le tableau de bord : un accord
            raté s'y voit deux fois. */
@@ -11653,7 +11831,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       langue: LANGUE,
       /* Version des documents affichés au moment de l'envoi : elle permet
          de prouver quel texte accompagnait exactement la demande. */
-      conditionsAcceptees: { version: "2026-12-16", langue: LANGUE },
+      conditionsAcceptees: { version: "2027-01-02", langue: LANGUE },
       /* D'OÙ VIENT CE CLIENT : l'hôtel dont il a scanné l'affiche, s'il en a
          scanné une. C'est ce qui dit quelle affiche travaille et laquelle
          dort. Absent pour un client venu directement — et un champ vide se
@@ -12576,6 +12754,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   });
   document.querySelectorAll("[data-ecran]").forEach(function(el){
     el.addEventListener("click", function(e){
+      /* Une carte qui a sa page l'ouvre (24/12/2026). Ces pages n'existent
+         qu'en français : en anglais, la carte garde son écran. */
+      if(el.hasAttribute("data-page-fr") && document.documentElement.lang === "fr") return;
       e.preventDefault();
       var cible = el.dataset.ecran;
       /* ON DESSINE AVEC CE QU'ON A, PUIS ON RAFRAÎCHIT. L'inverse ferait
@@ -13718,6 +13899,147 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   function sansChauffeurNom(c){
     return !(c.chauffeur && String(c.chauffeur.nom || "").trim());
   }
+  /* ═══ OUVRIR, FERMER LES RÉSERVATIONS (2 janvier 2027) ═══
+     Barbaros : « elles font que se prolonger au plus bas possible […] un
+     truc pour ouvrir, fermer ». La première — la prochaine à traiter — est
+     ouverte ; les autres se réduisent au N°, au prix, à l'heure, au client
+     et à son numéro. « Tout ouvrir / Tout fermer » se retient sur
+     l'appareil ; une carte touchée garde son état jusqu'au rechargement. */
+  var CLE_CARTES = "ela_cartes", cartesTouchees = {}, forcerListe = false, editionCh = null;
+  function modeCartes(){ try{ return localStorage.getItem(CLE_CARTES) || ""; }catch(e){ return ""; } }
+  function carteOuverte(ref, rang){
+    if(editionCh && editionCh.ref === ref) return true;
+    if(ref in cartesTouchees) return cartesTouchees[ref];
+    var m = modeCartes();
+    return m === "toutes" || (m !== "aucune" && rang === 0);
+  }
+  function direPlier(b, ouverte){
+    b.setAttribute("aria-expanded", ouverte ? "true" : "false");
+    b.setAttribute("aria-label", ouverte ? "Fermer la réservation" : "Ouvrir la réservation");
+  }
+  function poserPlier(el, ref, ouverte){
+    var b = el.querySelector(".d-plier");
+    direPlier(b, ouverte);
+    b.addEventListener("click", function(e){
+      if(modeSelection) return;
+      e.stopPropagation();
+      var o = el.classList.contains("pliee");
+      cartesTouchees[ref] = o;
+      el.classList.toggle("pliee", !o);
+      direPlier(b, o);
+      if(!o && editionCh && editionCh.ref === ref){ editionCh = null; forcerListe = true; dessinerBord(); }
+    });
+  }
+  function poserToutPlier(liste, visibles){
+    if(visibles.length < 2 || modeSelection) return;
+    var ouvertes = visibles.filter(function(c, i){ return carteOuverte(c.ref, i); }).length;
+    var tout = ouvertes < visibles.length;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tout-plier"; b.id = "btnToutPlier";
+    b.textContent = tout ? "Tout ouvrir" : "Tout fermer";
+    b.addEventListener("click", function(){
+      try{ localStorage.setItem(CLE_CARTES, tout ? "toutes" : "aucune"); }catch(e){}
+      cartesTouchees = {}; editionCh = null;
+      visibles.forEach(function(c){ cartesTouchees[c.ref] = tout; });
+      forcerListe = true; dessinerBord();
+    });
+    liste.appendChild(b);
+  }
+  /* ═══ LE CHAUFFEUR SUR LA CARTE : SON NOM, SON NUMÉRO, ET ON ÉCRIT DESSUS ═══
+     Un appui ouvre les deux champs à la place, sans passer par la fiche.
+     MÊMES RÈGLES QUE LA FICHE : le carnet complète le nom ou le numéro, le
+     seuil de dette refuse, les papiers avertissent, et un chauffeur changé
+     sur une course confirmée rallume « à prévenir ». Une course réalisée se
+     lit seulement : sa commission est née. */
+  function poserChauffeurCarte(el, c, st){
+    var zone = el.querySelector(".d-chauf"), ch = c.chauffeur || {};
+    var modifiable = st === "attente" || st === "confirmee";
+    var vide = !ch.nom && !ch.telephone;
+    if(!modifiable && vide){ zone.hidden = true; return; }
+    if(modifiable && editionCh && editionCh.ref === c.ref){ ecrireChauffeurCarte(zone, c); return; }
+    /* EN ATTENTE ET SANS PERSONNE : un bouton sur la ligne du bas, pas une
+       ligne de plus — la première demande doit tenir dans l'écran. */
+    var court = st === "attente" && vide;
+    var b = document.createElement(modifiable ? "button" : "span");
+    b.className = "d-chauf-b";
+    var n = document.createElement("span");
+    if(ch.nom){ n.className = "d-ch"; n.textContent = ch.nom; }
+    else if(sansChauffeur(c)){ n.className = "d-ch-manque"; n.textContent = "Sans chauffeur"; }
+    else { n.className = "d-ch-vide"; n.textContent = "nom à compléter"; }
+    b.appendChild(n);
+    if(ch.telephone){
+      var tl = document.createElement("span"); tl.className = "d-ch-tel";
+      tl.textContent = (telLisible(ch.telephone) || "").replace(" (France)", "") || ch.telephone;
+      b.appendChild(tl);
+    }
+    if(modifiable){
+      b.type = "button";
+      if(court){ b.className = "d-action d-ajouter-ch"; b.textContent = "+ Chauffeur"; }
+      else {
+        var m = document.createElement("span"); m.className = "d-ch-modif";
+        m.textContent = vide ? "Ajouter" : "Modifier";
+        b.appendChild(m);
+      }
+      b.addEventListener("click", function(e){
+        if(modeSelection) return;
+        e.stopPropagation();
+        cartesTouchees[c.ref] = true;
+        editionCh = { ref: c.ref, nom: ch.nom || "", tel: ch.telephone || "", vue: null };
+        editionCh.vue = filtreBord + "|" + sansAccents(String(rechercheBord || "")).trim() + "|" + modeSelection;
+        forcerListe = true; dessinerBord();
+        var i = document.querySelector("#listeBord .d-edit input");
+        if(i) i.focus();
+      });
+    }
+    if(court){ zone.hidden = true; el.querySelector(".d-boutons").appendChild(b); }
+    else zone.appendChild(b);
+  }
+  function ecrireChauffeurCarte(zone, c){
+    var boite = document.createElement("div"); boite.className = "d-edit";
+    boite.addEventListener("click", function(e){ e.stopPropagation(); });
+    function champ(titre, type, valeur, suite){
+      var l = document.createElement("label"), s = document.createElement("span"), i = document.createElement("input");
+      s.textContent = titre; i.type = type; i.value = valeur; i.autocomplete = "off";
+      i.addEventListener("input", function(){ suite(i.value); juger(); });
+      i.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); garder(); } });
+      l.appendChild(s); l.appendChild(i); boite.appendChild(l);
+      return i;
+    }
+    var nom = champ("Nom du chauffeur", "text", editionCh.nom, function(v){
+      editionCh.nom = v;
+      /* Un nom du carnet apporte son numéro, si le champ est encore vide. */
+      var k = v.trim() && !editionCh.tel && chauffeurs().filter(function(x){ return x.nom && x.nom.toLowerCase() === v.trim().toLowerCase(); })[0];
+      if(k && k.telephone){ editionCh.tel = k.telephone; tel.value = k.telephone; }
+    });
+    nom.setAttribute("list", "listeChauffeurs");
+    var tel = champ("Son numéro", "tel", editionCh.tel, function(v){ editionCh.tel = v; });
+    var avis = document.createElement("p"); avis.hidden = true; boite.appendChild(avis);
+    var refus = document.createElement("p"); refus.className = "ch-alerte rouge"; refus.hidden = true; boite.appendChild(refus);
+    var rang = document.createElement("div"); rang.className = "d-edit-b";
+    [["Enregistrer", "d-action d-clore", garder], ["Annuler", "d-action d-annuler", fermer]].forEach(function(x){
+      var b = document.createElement("button"); b.type = "button"; b.className = x[1]; b.textContent = x[0];
+      b.addEventListener("click", x[2]); rang.appendChild(b);
+    });
+    boite.appendChild(rang); zone.appendChild(boite);
+    function juger(){ refus.hidden = true; avisPapiers(avis, nom.value.trim(), tel.value.trim()); }
+    function fermer(){ editionCh = null; forcerListe = true; dessinerBord(); }
+    function garder(){
+      var actuelle = registre().filter(function(x){ return x && x.ref === c.ref; })[0];
+      if(!actuelle){ fermer(); return; }
+      var ch = completerChauffeur(nom.value.trim(), tel.value.trim()), avant = actuelle.chauffeur || {};
+      var etat = actuelle.statut || "attente";
+      if(ch.nom === (avant.nom || "") && ch.telephone === (avant.telephone || "")){ fermer(); return; }
+      var extra = { chauffeur: ch };
+      if(etat === "confirmee" && ch.nom){
+        var non = refusAttribution(ch.nom, ch.telephone);
+        if(non){ refus.textContent = non; refus.hidden = false; return; }
+        extra.aPrevenir = armerPrevenir(actuelle, "confirmation");
+      }
+      editionCh = null;
+      majCourse(actuelle.ref, etat, extra);
+    }
+    juger();
+  }
   function dessinerBord(){
     if(typeof jugerTronque === "function") jugerTronque();
     if(typeof dessinerDettesBord === "function") dessinerDettesBord();
@@ -13773,6 +14095,13 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     visibles.sort(function(a,b){
       return (a.course.date + a.course.heure).localeCompare(b.course.date + b.course.heure);
     });
+    /* PENDANT QU'ON ÉCRIT UN CHAUFFEUR, LA LISTE NE BOUGE PAS : la relecture
+       du serveur (8 s) effacerait le champ sous le doigt. Un changement de
+       filtre, de recherche ou de course la redessine quand même. */
+    var vueListe = filtreBord + "|" + qBord + "|" + modeSelection;
+    if(editionCh && editionCh.vue !== vueListe) editionCh = null;
+    if(editionCh && !forcerListe && liste.querySelector(".d-edit")) return;
+    forcerListe = false;
     liste.innerHTML = "";
     vide.hidden = visibles.length > 0;
     var videP = vide.querySelector("p");
@@ -13809,7 +14138,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       return d.toLocaleDateString("fr-FR",
         { weekday:"long", day:"numeric", month:"long" });
     };
-    var jourCourant = null;
+    var jourCourant = null, rang = 0;
+    poserToutPlier(liste, visibles);
     visibles.forEach(function(c){
       /* Le titre est posé au fil de la liste, pas calculé à part : les
          courses sont déjà triées, deux parcours pourraient diverger. */
@@ -13822,23 +14152,34 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         liste.appendChild(h);
       }
       var st = c.statut || "attente";
-      var el = document.createElement("button");
-      el.type = "button";
+      /* UNE BOÎTE, PLUS UN BOUTON (2/1/2027) : on y écrit le chauffeur, et un
+         champ dans un <button> perd ses espaces et ses appuis. */
+      var el = document.createElement("div");
+      el.tabIndex = 0;
+      el.setAttribute("role", "group");
+      el.setAttribute("aria-label", "Course " + refParlee(c) + ", Entrée ouvre la fiche");
       el.className = "demande " + st;
       el.dataset.ref = c.ref;
+      var ouverte = carteOuverte(c.ref, rang++);
+      if(!ouverte) el.classList.add("pliee");
       if(modeSelection){
         el.classList.add("selectionnable");
         if(selectionBord && selectionBord[c.ref]) el.classList.add("choisie");
       }
       var tel = telWa(c.client && c.client.telephone);
-      /* TROIS LIGNES, PLUS QUATRE. Les deux lignes grises disaient la même
-         chose au même endroit ; elles n'en font plus qu'une. La DURÉE
-         D'ATTENTE remonte à côté de la référence : c'est le signal
-         d'urgence, et en fin de ligne grise il aurait été le premier
-         tronqué sur une adresse longue. */
+      /* TOUT AU PREMIER REGARD (2 janvier 2027, Barbaros : « nom du client,
+         l'adresse, le numéro »). Avant, le nom finissait une ligne grise qui
+         tronque, le numéro n'était nulle part, et les adresses se
+         coupaient. Cinq lignes, dans l'ordre où on les cherche : N° et
+         prix ; l'heure et le véhicule ; le client et son numéro ; les deux
+         adresses EN ENTIER ; ce qu'il faut savoir en plus. */
       el.innerHTML =
-        '<span class="d-haut"><span class="d-coche" aria-hidden="true"></span><span class="d-ref"></span><span class="d-prix"></span></span>'
-      + '<span class="d-trajet"></span><span class="d-vers"></span>'
+        '<span class="d-haut"><span class="d-coche" aria-hidden="true"></span><span class="d-ref"></span><span class="d-prix"></span>'
+      + '<button type="button" class="d-plier"></button></span>'
+      + '<span class="d-quand"><b></b><span></span></span>'
+      + '<span class="d-client"><b></b><span class="d-tel"></span></span>'
+      + '<span class="d-trajet"></span><span class="d-vers"></span><span class="d-plus" hidden></span>'
+      + '<span class="d-chauf"></span>'
       + '<span class="d-bas"><span class="d-gris"></span><span class="d-boutons"></span></span>';
       var depuisAttente = st === "attente" ? " · " + depuisLisible(minutesDepuis(c.cree)) : "";
       el.querySelector(".d-ref").textContent = c.ref + (numeroDe(c) ? "" : depuisAttente);
@@ -13854,15 +14195,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         el.querySelector(".d-haut").insertBefore(dn, el.querySelector(".d-ref"));
         el.querySelector(".d-ref").classList.add("d-ref-tech");
       }
-      /* LE CHAUFFEUR SE LIT SUR LA CARTE (3 octobre 2026, audit). Sans lui,
-         « À assurer » mêlait les courses placées et celles qui n'avaient
-         personne : il fallait ouvrir chaque bon pour le savoir. */
-      if(st === "confirmee" || st === "realisee"){
-        var dch = document.createElement("span");
-        if(sansChauffeur(c)){ dch.className = "d-ch-manque"; dch.textContent = "Sans chauffeur"; }
-        else if(c.chauffeur && c.chauffeur.nom){ dch.className = "d-ch"; dch.textContent = c.chauffeur.nom; }
-        if(dch.className) el.querySelector(".d-haut").insertBefore(dch, el.querySelector(".d-prix"));
-      }
+      poserChauffeurCarte(el, c, st);
+      poserPlier(el, c.ref, ouverte);
       /* ═══ D'OÙ VIENT CETTE DEMANDE, VU D'UN COUP D'ŒIL ═══
          À sa demande : « l'adresse easyHotel, tu peux mettre un code
          couleur visuel orange, une façon pour moi de savoir que c'est
@@ -13915,26 +14249,24 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         se.className = "d-drapeau essai"; se.textContent = "Essai";
         basE.insertBefore(se, grisE);
       }
-      /* ═══ L'ARRIVÉE SUR SA PROPRE LIGNE ═══
-         À sa demande : « il faut que je puisse voir l'adresse d'arrivée
-         juste en dessous de celle de départ ».
-         Les deux tenaient sur UNE ligne, « départ → arrivée », qui tronque.
-         Sur une course d'hôtel le départ est toujours le même et toujours
-         long (« easyHotel Aéroville, 10 rue de la Belle Borne (ch. 214) ») :
-         c'était donc l'arrivée, la seule moitié qu'il ne connaît pas
-         d'avance, qui disparaissait systématiquement.
-         DEUX LIGNES FIXES, PAS DEUX LIGNES QUI POUSSENT : chacune tronque
-         au lieu de passer à la ligne. La carte grandit d'une hauteur
-         CONSTANTE, elle ne dépend pas de la longueur d'une adresse — c'est
-         la différence qui permet de parcourir la liste du regard, et c'est
-         la règle posée le jour où le tableau de bord a maigri. */
+      /* L'ARRIVÉE SUR SA PROPRE LIGNE, sous le départ, et les deux en
+         entier : une adresse coupée oblige à ouvrir la fiche. */
       el.querySelector(".d-trajet").textContent = c.course.depart;
       el.querySelector(".d-vers").textContent = "→ " + c.course.arrivee;
+      el.querySelector(".d-quand b").textContent = quandCarte(c, t);
+      el.querySelector(".d-quand span").textContent = [c.course.vehicule, c.course.passagers].filter(Boolean).join(" · ");
+      el.querySelector(".d-client b").textContent = (c.client && c.client.nom) || "Client sans nom";
+      el.querySelector(".d-tel").textContent = telLisible(c.client && c.client.telephone).replace(" (France)", "")
+        || (c.client && c.client.telephone) || "pas de numéro";
+      var plus = [];
+      if(c.course.vol) plus.push((c.course.train ? "Train " : "Vol ") + c.course.vol);
+      if(c.course.chambre && String(c.course.depart).indexOf("(ch.") === -1) plus.push("Chambre " + c.course.chambre);
+      if(c.course.note) plus.push(c.course.note);
+      var lp = el.querySelector(".d-plus");
+      lp.textContent = plus.join(" · "); lp.hidden = !plus.length;
       /* L'ÉTAT RESTE ÉCRIT, même quand la couleur le dit déjà : la couleur
          ne porte jamais le sens toute seule. */
-      el.querySelector(".d-gris").textContent =
-        libelleEtat(st) + " · " + quandCarte(c, t) + " · " + c.course.vehicule
-        + " · " + (c.client && c.client.nom ? c.client.nom : "—");
+      el.querySelector(".d-gris").textContent = libelleEtat(st);
       var boutons = el.querySelector(".d-boutons");
       /* CLORE DEPUIS LA LISTE : c'est le geste du soir, fait à la chaîne.
          Ouvrir chaque bon pour ça, ce serait trois appuis au lieu d'un. */
@@ -14001,7 +14333,11 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       el.addEventListener("click", function(){
         if(modeSelection){ basculerSelection(c.ref); return; }
         if(Date.now() - dernierClore < 700) return;
+        editionCh = null;
         ouvrirBonBord(c.ref);
+      });
+      el.addEventListener("keydown", function(e){
+        if(e.target === el && e.key === "Enter"){ e.preventDefault(); el.click(); }
       });
       liste.appendChild(el);
     });
@@ -14025,56 +14361,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
    ===================================================================== */
   var COULEUR_GAMME = { berline:"#0E6FC7", van:"#12C4EE" };
 
-  function variation(a, b){
-    /* SANS RÉFÉRENCE, PAS DE POURCENTAGE. « +100 % » sur une semaine
-       précédente à zéro ne veut rien dire, et « −100 % » ferait peur pour
-       rien la semaine d'après. On dit alors le chiffre brut. */
-    if(!b) return { texte: a ? "Première semaine comparable" : "Rien la semaine dernière",
-                    sens: "" };
-    var p = Math.round((a - b) / b * 100);
-    return { texte: (p > 0 ? "+" : "") + p + " % vs semaine dernière",
-             sens: p > 0 ? "hausse" : (p < 0 ? "baisse" : "") };
-  }
-  function poserVar(id, v){
-    var el = document.getElementById(id);
-    el.textContent = v.texte;
-    el.className = "kpi-var" + (v.sens ? " " + v.sens : "");
-  }
-
   function dessinerAdmin(tout, parEtat){
     var maintenant = new Date();
     var aujourdhui = dateLocale(maintenant);
     document.getElementById("adminDate").textContent =
       maintenant.toLocaleDateString("fr-FR",
         { weekday:"long", day:"numeric", month:"long" });
-
-    /* ---- Les quatre chiffres ---- */
-    document.getElementById("kpiAttente").textContent = parEtat.attente;
-    var att = document.getElementById("kpiAttenteVar");
-    att.textContent = parEtat.attente
-      ? (parEtat.attente > 1 ? "Clients qui attendent une réponse"
-                             : "Un client attend une réponse")
-      : "Aucune réponse à donner";
-    att.className = "kpi-var" + (parEtat.attente ? " baisse" : "");
-
-    var duJour = tout.filter(function(c){
-      return c.course && c.course.date === aujourdhui && c.statut !== "refusee" && c.statut !== "annulee";
-    });
-    document.getElementById("kpiJour").textContent = duJour.length;
-    var reste = duJour.filter(function(c){ return c.statut !== "realisee"; }).length;
-    document.getElementById("kpiJourVar").textContent =
-      !duJour.length ? "Rien de prévu aujourd'hui"
-                     : (reste ? reste + " encore à assurer" : "Toutes réalisées");
-
-    var faites = realisees();
-    var l0 = lundiDe(maintenant), l1 = new Date(l0); l1.setDate(l1.getDate() - 7);
-    var cette = faites.filter(function(c){ var d = dateCourse(c); return d && d >= l0; });
-    var avant = faites.filter(function(c){ var d = dateCourse(c); return d && d >= l1 && d < l0; });
-    var a = bilan(cette), b = bilan(avant);
-    document.getElementById("kpiCA").textContent = eurosRond(a.total);
-    poserVar("kpiCAVar", variation(a.total, b.total));
-    document.getElementById("kpiCourses").textContent = a.n;
-    poserVar("kpiCoursesVar", variation(a.n, b.n));
 
     /* ---- La courbe des sept derniers jours ----
        DESSINÉE À LA LARGEUR RÉELLE DU PANNEAU. Un « viewBox » fixe étiré en
@@ -14162,69 +14454,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       });
     }
 
-    /* ---- Où en sont les courses ---- */
-    var etats = [["attente","En attente","#C9302F"],
-                 ["confirmee","À assurer","#0E6FC7"],
-                 ["realisee","Réalisées","#12C4EE"],
-                 ["refusee","Refusées","#8a97a3"],
-                 ["annulee","Annulées","#b8c2cc"]];
-    var parTout = { attente:0, confirmee:0, realisee:0, refusee:0, annulee:0 };
-    tout.forEach(function(c){
-      var s = c.statut || "attente";
-      if(parTout[s] !== undefined) parTout[s]++;
-    });
-    var barres = document.getElementById("barresBord");
-    document.getElementById("barresVide").hidden = tout.length > 0;
-    barres.innerHTML = "";
-    etats.forEach(function(e){
-      var n = parTout[e[0]];
-      var pc = tout.length ? n / tout.length * 100 : 0;
-      var d = document.createElement("div");
-      d.className = "barre-l";
-      d.innerHTML = '<div class="barre-h"><span></span><b></b></div>'
-        + '<div class="barre-f"><i style="width:' + pc.toFixed(1)
-        + '%;background:' + e[2] + '"></i></div>';
-      d.querySelector("span").textContent = e[1];
-      d.querySelector("b").textContent = n;
-      barres.appendChild(d);
-    });
-
-    /* ---- D'où viennent les clients ----
-       LES DEMANDES portent sur tout le registre — une affiche qui amène une
-       demande travaille, même si la course ne s'est pas faite. L'ARGENT ne
-       compte que les réalisées. Deux chiffres pour deux questions. */
-    var parProv = {};
-    tout.forEach(function(c){
-      var p = (c.provenance || "").trim();
-      if(!p) return;
-      (parProv[p] = parProv[p] || []).push(c);
-    });
-    var lignesProv = Object.keys(parProv).map(function(nom){
-      var l = parProv[nom];
-      var f = l.filter(function(c){ return c.statut === "realisee"; });
-      return { nom:nom, n:l.length, f:f.length, total:bilan(f).total };
-    }).sort(function(x,y){ return y.n - x.n; }).slice(0, 6);
     dessinerPapiers();
-
-    var corps = document.getElementById("provBord");
-    document.getElementById("provVide").hidden = lignesProv.length > 0;
-    corps.innerHTML = "";
-    if(lignesProv.length){
-      var tete = document.createElement("tr");
-      tete.innerHTML = '<th>Hôtel</th><th>Demandes</th><th>Réalisées</th>'
-                     + '<th style="text-align:right">Encaissé</th>';
-      corps.appendChild(tete);
-      lignesProv.forEach(function(l){
-        var tr = document.createElement("tr");
-        tr.innerHTML = '<td></td><td></td><td></td><td class="t-prix"></td>';
-        var td = tr.querySelectorAll("td");
-        td[0].textContent = l.nom;
-        td[1].textContent = l.n;
-        td[2].textContent = l.f;
-        td[3].textContent = eurosRond(l.total);
-        corps.appendChild(tr);
-      });
-    }
   }
 
   /* La courbe est tracée en pixels réels : elle doit être refaite quand la
@@ -14274,6 +14504,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     }
     ecrireRegistre(liste);
     nuage.pousser(liste[i]);
+    forcerListe = true;
     dessinerBord();
     return liste[i];
   }
@@ -15602,6 +15833,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     var e = document.getElementById("mdErreur");
     if(e) e.hidden = true;
   }
+  /* Le nom fait foi : il traverse tout (message collé, ancien serveur) ;
+     le drapeau « eco » le double. */
+  function courseEco(co){ return !!co.eco || / Éco$/.test(co.vehicule || ""); }
   function sansChambre(libelle){
     return String(libelle || "").replace(/\s*\(ch\.\s*[^)]{1,12}\)\s*$/, "");
   }
@@ -15614,7 +15848,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     document.getElementById("mdArrivee").value = co.arriveePublic || co.arrivee || "";
     var m = /\(ch\.\s*([^)]{1,12})\)\s*$/.exec(co.depart || "");
     document.getElementById("mdChambre").value = co.chambre || (m ? m[1].trim() : "");
-    document.getElementById("mdVehicule").value = co.vehiculeCle === "van" ? "van" : "berline";
+    document.getElementById("mdVehicule").value =
+      codeGamme({ cle: co.vehiculeCle === "van" ? "van" : "berline", eco: courseEco(co) });
     document.getElementById("mdPrix").value    = c.prix && c.prix.total ? String(c.prix.total).replace(".", ",") : "";
     document.getElementById("mdNom").value     = (c.client && c.client.nom) || "";
     document.getElementById("mdTel").value     = (c.client && c.client.telephone) || "";
@@ -15643,7 +15878,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(!(prix > 0)) return dire("Le prix doit être un montant supérieur à 0.");
     if(tel && !telValide(tel)) return dire("Le téléphone du client ne semble pas valable — relisez-le.");
     var c = bonBord, co = JSON.parse(JSON.stringify(c.course || {}));
-    var gamme = GAMMES.filter(function(g){ return g.cle === document.getElementById("mdVehicule").value; })[0] || GAMMES[0];
+    var gamme = gammeDuCode(document.getElementById("mdVehicule").value);
     var avant = (co.date || "") + " " + (co.heure || "");
     co.date = date; co.heure = heure;
     /* UNE ADRESSE RETAPÉE PERD SES COORDONNÉES (4 octobre 2026). Le lieu
@@ -15659,7 +15894,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     co.arrivee = arr;
     co.chambre = chambre;
     co.note = document.getElementById("mdNote").value.trim();
-    co.vehicule = gamme.nom; co.vehiculeCle = gamme.cle;
+    co.vehicule = gamme.nom; co.vehiculeCle = gamme.cle; co.eco = !!gamme.eco;
     /* UN PRIX FIXÉ ICI LÈVE « TARIF À CONFIRMER », et on s'en souvient :
        « Prévenir le client » doit alors lui annoncer ce prix, qu'il n'a pas
        sur son bon. Une adresse retapée par Barbaros est une adresse vérifiée. */
@@ -17512,32 +17747,6 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     });
     if(!fiches.length && !Object.keys(parCh).length)
       zc.appendChild(ligneCc(["Aucun chauffeur dans le carnet", "", "", ""]));
-
-    /* 4. LES TARIFS EN VIGUEUR : ceux que le client voit à l'instant. Le
-       site public d'abord (tranches, au-delà, forfaits, accueil), puis le
-       kilométrage des pages d'hôtel et leurs flyers. */
-    var zf = viderCc("ccTarifs");
-    zf.appendChild(ligneCc(["Site public", "Berline", "Van"], "cc-tete"));
-    GRILLE_PUBLIQUE.berline.tranches.forEach(function(tr, i){
-      zf.appendChild(ligneCc(["Jusqu'à " + tr.km + " km", eurosRond(tr.prix),
-                              eurosRond(GRILLE_PUBLIQUE.van.tranches[i].prix)]));
-    });
-    zf.appendChild(ligneCc(["Au-delà, par km", euros(GRILLE_PUBLIQUE.berline.auDela), euros(GRILLE_PUBLIQUE.van.auDela)]));
-    FORFAITS_PUBLICS.forEach(function(z){
-      zf.appendChild(ligneCc(["Paris ↔ " + z.nom, eurosRond(z.prix.berline), eurosRond(z.prix.van)]));
-    });
-    zf.appendChild(ligneCc(["Accueil (aéroport, grande gare)", "+" + eurosRond(ACCUEIL_EUR), "+" + eurosRond(ACCUEIL_EUR)]));
-    zf.appendChild(ligneCc(["Pages des hôtels, au km", "€/km", "Minimum"], "cc-tete"));
-    GAMMES.forEach(function(g){
-      zf.appendChild(ligneCc([g.nom, euros(g.parKm), eurosRond(g.mini)]));
-    });
-    Object.keys(HOTELS).forEach(function(hk){
-      var h = HOTELS[hk];
-      zf.appendChild(ligneCc(["Flyer " + (h.court || h.nom), "Berline", "Van"], "cc-tete"));
-      h.destinations.forEach(function(d){
-        zf.appendChild(ligneCc([d.nom, eurosRond(d.forfait.berline || 0), eurosRond(d.forfait.van || 0)]));
-      });
-    });
   }
   function direCcTaux(t, erreur){
     var e = document.getElementById("ccTauxEtat");
@@ -17971,63 +18180,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       b.classList.toggle("actif", b === quoi);
     });
   }
-  /* ═══ LES PAGES DU SITE — LA MESURE D'AUDIENCE (14 octobre 2026) ═══
-     Lue sur le serveur (ela_mesures_acquisition, admin seul) à chaque
-     ouverture du registre. Trois issues, trois phrases : pas de session,
-     mesure pas encore installée (migration à appliquer), serveur muet. On
-     ne dessine JAMAIS un zéro qu'on n'a pas lu : un « 0 vue » inventé se
-     lirait « cette page ne sert à rien ». */
   var GESTES_MESURE = [
     ["page_vue", "vue", "vues"], ["clic_reserver", "« Book »", "« Book »"],
     ["clic_appel", "appel", "appels"], ["clic_whatsapp", "WhatsApp", "WhatsApp"],
     ["moteur_ouvert", "moteur ouvert", "moteurs ouverts"],
     ["formulaire_commence", "formulaire commencé", "formulaires commencés"]
   ];
-  function libellePageMesure(cle){
-    if(cle === "accueil") return "Accueil (venue directe)";
-    if(cle === "pro") return "Page Professionnels";
-    return ORIGINES[cle] || cle;
-  }
-  function dessinerMesure(){
-    var etat = document.getElementById("regMesureEtat");
-    if(!etat || !document.getElementById("regMesure")) return;
-    if(!nuage.connecte()){
-      poser("regMesure", [], "");
-      etat.textContent = "Connectez-vous au serveur pour lire la mesure.";
-      return;
-    }
-    etat.textContent = "Lecture de la mesure…";
-    nuage.appel("/rest/v1/rpc/ela_mesures_acquisition", { method:"POST", body: JSON.stringify({ p_jours: 30 }) })
-      .then(function(lignes){
-        var parPage = {};
-        (Array.isArray(lignes) ? lignes : []).forEach(function(l){
-          if(!l || !l.page) return;
-          (parPage[l.page] = parPage[l.page] || {})[l.evenement] = Number(l.nombre) || 0;
-        });
-        var rangs = Object.keys(parPage).map(function(cle){
-          var m = parPage[cle];
-          var sous = GESTES_MESURE.filter(function(g){ return m[g[0]]; })
-            .map(function(g){ return m[g[0]] + " " + (m[g[0]] > 1 ? g[2] : g[1]); }).join(" · ");
-          var d = m.demande_envoyee || 0;
-          return { nom: libellePageMesure(cle), sous: sous || "—",
-                   val: d + (d > 1 ? " demandes" : " demande"),
-                   _n: (m.page_vue || 0) + (m.moteur_ouvert || 0) };
-        }).sort(function(x, y){ return y._n - x._n; });
-        poser("regMesure", rangs, "");
-        etat.textContent = rangs.length
-          ? "Comptés par jour et par page, sans cookie ni donnée personnelle. Les robots ne comptent pas."
-          : "Aucune visite comptée sur les 30 derniers jours.";
-      })
-      .catch(function(e){
-        poser("regMesure", [], "");
-        var m = String(e && e.message || "");
-        etat.textContent = /\b404\b/.test(m)
-          ? "La mesure n'est pas encore installée sur le serveur (migration 20261014000000 à appliquer)."
-          : /\b403\b/.test(m) ? "La mesure est réservée à l'admin."
-          : "Mesure illisible pour l'instant (" + m + ").";
-      });
-  }
-
   /* ═══ LES LIENS DES PARTENAIRES (15 octobre 2026, SEO-AUTORITE.md § 12) ═══
      Barbaros : « je veux un suivi ». Un hôtel, un office de tourisme ou un
      annuaire reçoit SON lien (« ?via=<code> ») ; on voit ici ce qu'il amène.
@@ -18215,7 +18373,6 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
 
   function ouvrirRegistre(){
     dessinerRegistre();
-    dessinerMesure();
     dessinerLiens();
     /* ═══ L'ÉCRAN D'ABORD, LE DESSIN ENSUITE ═══
        Les quatre chiffres et les panneaux ont déménagé ici depuis le tableau
@@ -18231,7 +18388,6 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     allumerAdmin(document.getElementById("btnRegistre"));
   }
   document.getElementById("btnRegistre").addEventListener("click", ouvrirRegistre);
-  document.getElementById("btnAideRegistre").addEventListener("click", ouvrirRegistre);
   document.getElementById("btnAdminBord").addEventListener("click", function(){
     ecran("ecran-bord");
     dessinerBord();
@@ -18290,8 +18446,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     input.setAttribute("aria-label", aide);
     input.dataset.pas = pas;
     input.addEventListener("input", function(){
+      input.classList.remove("faux");
       input.classList.toggle("modifie", input.value !== input.dataset.initial);
-      direGrille("", false);
+      direGrille("", false); majBarrePrix();
     });
     return input;
   }
@@ -18304,6 +18461,99 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     cases.forEach(function(c){ ligne.appendChild(c || document.createElement("span")); });
     zone.appendChild(ligne);
   }
+  /* « CDG ↔ Paris » : le nom d'un trajet, pour tout l'admin. */
+  function nomTrajet(x){
+    var noms = { paris:"Paris", cdg:"CDG", orly:"Orly", beauvais:"Beauvais", disney:"Disneyland" };
+    var n = function(k){ return noms[k] || window.ELA_CONFIG.LIEUX_ECO[k].ville.replace(/(^|-)([a-z])/g, function(m){ return m.toUpperCase(); }); };
+    if(x.de === x.vers) return "Dans " + n(x.de);
+    /* L'aéroport d'abord, comme sur le site : « Orly ↔ Paris ». */
+    var inverse = x.deuxSens && x.de === "paris" && window.ELA_CONFIG.LIEUX_ECO[x.vers].aeroport;
+    return n(inverse ? x.vers : x.de) + (x.deuxSens ? " ↔ " : " → ") + n(inverse ? x.de : x.vers);
+  }
+  var TRAJETS_PRINCIPAUX = ["cdg-paris","paris-orly","paris-disney","cdg-disney","orly-disney","cdg-orly","paris-beauvais","cdg-beauvais","beauvais-disney"];
+  /* Le forfait Paris ↔ zone d'un trajet, s'il en a un : sa Berline et son Van
+     vivent dans « forfaits », jamais dans « trajets ». */
+  function forfaitDuTrajet(x){
+    var z = x.de === "paris" ? x.vers : x.vers === "paris" ? x.de : "";
+    return FORFAITS_PUBLICS.filter(function(f){ return f.cle === z; })[0] || null;
+  }
+  function trajetsReglables(){
+    var l = window.ELA_CONFIG.TRAJETS_ECO.map(function(x){
+      return { x:x, cle:window.ELA_PRIX.cleTrajet(x), nom:nomTrajet(x), forfait:forfaitDuTrajet(x) }; });
+    var rang = function(t){ return TRAJETS_PRINCIPAUX.indexOf(t.cle); };
+    return { principaux: l.filter(function(t){ return rang(t) !== -1; }).sort(function(a, b){ return rang(a) - rang(b); }),
+             autres: l.filter(function(t){ return rang(t) === -1; }) };
+  }
+  function casePrix(id, valeur, trajet, categorie, vide){
+    var c = caseGrille(id, valeur === undefined || valeur === null ? "" : valeur, "euro", trajet + " — " + categorie + ", en euros");
+    c.dataset.nom = trajet + " · " + categorie; c.dataset.vide = vide; c.placeholder = vide;
+    return c;
+  }
+  function dessinerTrajets(id, liste, complet){
+    var zone = document.getElementById(id);
+    while(zone.firstChild) zone.removeChild(zone.firstChild);
+    zone.classList.toggle("px-deux", !complet);
+    var tete = document.createElement("div"); tete.className = "px-tete";
+    (complet ? ["Trajet","Berline Éco","Berline","Van Éco","Van"] : ["Trajet","Berline Éco","Van Éco"]).forEach(function(n){
+      var s = document.createElement("span"); s.textContent = n; tete.appendChild(s); });
+    zone.appendChild(tete);
+    liste.forEach(function(t){
+      var ligne = document.createElement("div"); ligne.className = "px-ligne"; ligne.dataset.trajet = t.cle;
+      var nom = document.createElement("span"); nom.className = "px-nom"; nom.textContent = t.nom; ligne.appendChild(nom);
+      var eco = window.ELA_PRIX.trajetDe(TRAJETS_ECO, t.x.de, t.x.vers) || {}, fixe = window.ELA_PRIX.trajetDe(TRAJETS_FIXES, t.x.de, t.x.vers) || {};
+      GAMMES.forEach(function(g){
+        ligne.appendChild(casePrix("prix_" + t.cle + "_" + g.cle + "_eco", eco[g.cle], t.nom, g.nom + " Éco", "pas d'Éco"));
+        if(complet) ligne.appendChild(t.forfait
+          ? casePrix("grille_forfait_" + t.forfait.cle + "_" + g.cle, t.forfait.prix[g.cle], t.nom, g.nom, "à remplir")
+          : casePrix("prix_" + t.cle + "_" + g.cle, fixe[g.cle], t.nom, g.nom, "distance"));
+      });
+      zone.appendChild(ligne);
+    });
+  }
+  function casesPrix(){
+    return Array.prototype.slice.call(document.querySelectorAll("#prixTrajets input,#prixAutresListe input,#tarifGrille input"));
+  }
+  /* La barre : ce qui va changer, ancien prix et nouveau. */
+  function majBarrePrix(){
+    var l = casesPrix().filter(function(c){ return c.value.trim() !== c.dataset.initial; });
+    var ul = document.getElementById("prixResume");
+    while(ul.firstChild) ul.removeChild(ul.firstChild);
+    l.forEach(function(c){
+      var li = document.createElement("li"), a = c.dataset.initial, n = c.value.trim();
+      var nA = Number(a.replace(",", ".")), nN = Number(n.replace(",", "."));
+      var u = c.dataset.pas === "km" ? " km" : " €", dire = function(v){ return v === "" ? (c.dataset.vide || "vide") : v + u; };
+      li.textContent = (c.dataset.nom || c.getAttribute("aria-label").replace(/, en euros.*$/, "")) + " : " + dire(a) + " → " + dire(n)
+        + (nA > 0 && nN > 0 && Math.abs(nN - nA) / nA > .4 ? " (gros écart, vérifiez)" : "");
+      ul.appendChild(li);
+    });
+    document.getElementById("prixModifies").hidden = !l.length; montrerBarrePrix();
+    document.getElementById("btnGrilleTexte").textContent = "Enregistrer " + (l.length > 1 ? l.length + " prix" : "ce prix");
+  }
+  /* Dit ce qui cloche, case nommée, ou "" : « grilleValide » ne dit que non. */
+  function defautPrix(){
+    var faux = null, texte = "";
+    casesPrix().forEach(function(c){
+      c.classList.remove("faux");
+      var v = c.value.trim(), n = Number(v.replace(",", "."));
+      var videPermis = c.dataset.vide && c.dataset.vide !== "à remplir";
+      if(!faux && ((v === "" && !videPermis) || (v !== "" && !(c.id === "grille_accueil" ? n >= 0 : n > 0)))){
+        faux = c; texte = "Montant à corriger : " + (c.dataset.nom || c.getAttribute("aria-label")) + "."; }
+    });
+    if(!faux) document.querySelectorAll("#prixTrajets .px-ligne").forEach(function(l){
+      var c = l.querySelectorAll("input"), lire = function(i){ return Number(c[i].value.trim().replace(",", ".")) || 0; };
+      [0, 2].forEach(function(i){
+        if(!faux && lire(i) && lire(i + 1) && lire(i) >= lire(i + 1)
+           && (c[i].value !== c[i].dataset.initial || c[i + 1].value !== c[i + 1].dataset.initial)){
+          faux = c[i]; texte = c[i].dataset.nom + " doit coûter moins cher que la catégorie normale (" + c[i + 1].value + " €), sinon elle ne s'affiche pas."; }
+      });
+    });
+    if(faux){
+      faux.classList.add("faux");
+      var d = faux.closest("details"); if(d) d.open = true;
+      faux.focus();
+    }
+    return texte;
+  }
   function dessinerGrille(){
     var zone = document.getElementById("tarifGrille");
     if(!zone) return;
@@ -18311,8 +18561,11 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     direGrille(grilleLue === "absente"
       ? "Le serveur ne publie pas encore cette grille (migration 20261024120000 à appliquer) : le site applique celle écrite dans la page."
       : "", grilleLue === "absente");
+    var tr0 = trajetsReglables();
+    dessinerTrajets("prixTrajets", tr0.principaux, true);
+    dessinerTrajets("prixAutresListe", tr0.autres, false);
     var tete = document.createElement("div"); tete.className = "forfait-ligne forfait-tete";
-    ["Ligne","Berline €","Van €"].forEach(function(x){
+    ["Distance","Berline €","Van €"].forEach(function(x){
       var c = document.createElement("span"); c.textContent = x; tete.appendChild(c);
     });
     zone.appendChild(tete);
@@ -18330,14 +18583,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       return caseGrille("grille_audela_" + g.cle, GRILLE_PUBLIQUE[g.cle].auDela.toFixed(2), "centime",
                         "Au-delà de la dernière tranche — " + g.nom + ", en euros par km");
     }));
-    FORFAITS_PUBLICS.forEach(function(z){
-      ligneGrille(zone, "Paris ↔ " + z.nom, GAMMES.map(function(g){
-        return caseGrille("grille_forfait_" + z.cle + "_" + g.cle, z.prix[g.cle], "euro",
-                          "Forfait Paris ↔ " + z.nom + " — " + g.nom + ", en euros");
-      }));
-    });
     ligneGrille(zone, "Accueil (aéroport, grande gare)",
       [caseGrille("grille_accueil", ACCUEIL_EUR, "euro", "Accueil au départ d'un aéroport ou d'une grande gare, en euros"), null]);
+    majBarrePrix();
   }
   /* « 2,50 » comme « 2.50 » : un clavier français tape une virgule. Une
      case vide ou illisible rend NaN, que « grilleValide » refuse. */
@@ -18362,6 +18610,15 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
         v.forfaits[z.cle][g.cle] = Math.round(lireCaseGrille("grille_forfait_" + z.cle + "_" + g.cle) * 100);
       });
     });
+    v.trajets = {};
+    var tr = trajetsReglables();
+    tr.principaux.concat(tr.autres).forEach(function(t){
+      var o = v.trajets[t.cle] = {};
+      GAMMES.forEach(function(g){ [g.cle + "_eco", g.cle].forEach(function(k){
+        var n = lireCaseGrille("prix_" + t.cle + "_" + k);
+        if(!isNaN(n)) o[k] = Math.round(n * 100);
+      }); });
+    });
     return v;
   }
   function direGrille(texte, erreur){
@@ -18370,6 +18627,10 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     e.hidden = !texte;
     e.textContent = texte || "";
     e.style.color = erreur ? "#C9302F" : "";
+    montrerBarrePrix();
+  }
+  function montrerBarrePrix(){
+    document.getElementById("prixBarre").hidden = document.getElementById("prixModifies").hidden && document.getElementById("grilleEtat").hidden;
   }
 
   /* UN HÔTEL À LA FOIS. Chaque champ garde sa valeur d'origine dans
@@ -18492,6 +18753,15 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   var btnGrille = document.getElementById("btnGrilleEnregistrer");
   if(btnGrille) btnGrille.addEventListener("click", function(){
     if(!nuage.connecte()){ direGrille("Connectez-vous d'abord au serveur (bloc « Serveur » plus bas).", true); return; }
+    /* La fiche part EN ENTIER : sans avoir lu celle du serveur, changer un
+       prix remettrait tous les autres à ceux écrits dans la page. */
+    if(grilleLue === "panne" || grilleLue === "attente"){
+      direGrille("Les prix du serveur n'ont pas pu être lus : rien n'a été enregistré. Vérifiez le réseau, puis réessayez.", true);
+      chargerTarifsServeur();
+      return;
+    }
+    var defaut = defautPrix();
+    if(defaut){ direGrille(defaut, true); return; }
     var valeur = grilleDesCases();
     if(!grilleValide(valeur)){
       direGrille("Grille à corriger : chaque case remplie, des limites en km qui montent, des prix qui ne baissent pas d'une tranche à la suivante.", true);
@@ -18501,20 +18771,57 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     nuage.majParametre("grille_publique", valeur).then(function(){
       appliquerGrille(valeur);
       ecrireGrille();
-      Array.prototype.forEach.call(document.querySelectorAll("#tarifGrille input"), function(c){
-        c.dataset.initial = c.value; c.classList.remove("modifie"); });
+      dessinerGrille();
       direGrille(grilleLue === "absente"
         ? "Enregistrée, mais pas encore appliquée : la migration 20261024120000 doit d'abord être appliquée."
-        : "Grille enregistrée. Elle s'applique dès le prochain chargement de la page, pour tous.", grilleLue === "absente");
+        : "C'est enregistré. Le formulaire et les pages du site affichent ces prix dès leur prochaine ouverture.", grilleLue === "absente");
     }).catch(function(){
       direGrille("Échec de l'enregistrement — vérifiez la connexion et réessayez.", true);
     });
   });
 
+  var btnPrixAnnuler = document.getElementById("btnPrixAnnuler");
+  if(btnPrixAnnuler) btnPrixAnnuler.addEventListener("click", function(){ dessinerGrille(); });
+
+  /* ═══ LES RÉGLAGES EN LISTE (2 janvier 2027) ═══ Six sujets dépliés
+     faisaient plusieurs écrans. Chaque titre ouvre son sujet et referme les
+     autres ; un raccourci (« vers ») ouvre le sien. */
+  var AIDE_REGLAGES = { blocPushAdmin:"Être réveillé par chaque demande", blocTarifs:"Les quatre catégories, trajet par trajet",
+    blocEtatSysteme:"Alertes, demandes et serveur", blocHotel:"À imprimer pour un comptoir", blocAvis:"Votre lien Google",
+    blocNuage:"Connexion, code admin, mot de passe" };
+  function blocsReglages(){ return Array.prototype.slice.call(document.querySelectorAll("#ecran-reglages > .bloc")); }
+  function deplierReglage(bloc){
+    blocsReglages().forEach(function(b){
+      var t = b.querySelector(".rg-titre");
+      if(!t) return;
+      b.classList.toggle("rg-ferme", b !== bloc);
+      t.setAttribute("aria-expanded", b === bloc ? "true" : "false");
+    });
+  }
+  blocsReglages().forEach(function(b){
+    var h = b.querySelector(".bloc-titre"), bt = document.createElement("button"), s = document.createElement("span");
+    if(!h) return;
+    bt.type = "button"; bt.className = "rg-titre"; s.textContent = h.textContent;
+    h.textContent = ""; bt.appendChild(s);
+    if(AIDE_REGLAGES[b.id]){ var a = document.createElement("small"); a.textContent = AIDE_REGLAGES[b.id]; bt.appendChild(a); }
+    h.appendChild(bt);
+    bt.addEventListener("click", function(){
+      deplierReglage(bt.getAttribute("aria-expanded") === "true" ? null : b);
+      if(bt.getAttribute("aria-expanded") === "true") b.scrollIntoView({ block:"start" });
+    });
+  });
+  deplierReglage(null);
+
   function ouvrirReglages(vers){
     ecran("ecran-reglages");
     allumerAdmin(document.getElementById("btnReglages"));
+    deplierReglage(vers ? document.getElementById(vers) : null);
     dessinerTarifs();
+    /* L'admin peut rester ouvert des jours : on relit la grille, pour ne
+       jamais réécrire un prix changé depuis un autre appareil. Une case déjà
+       touchée n'est pas remplacée sous le doigt. */
+    chargerTarifsServeur();
+    tarifsLus.then(function(){ if(document.getElementById("prixModifies").hidden) dessinerGrille(); });
     dessinerEtatSysteme();
     if(window.__jugerPushAdmin) window.__jugerPushAdmin();
     if(vers){
@@ -18728,7 +19035,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
              + " € jusqu'à " + limites + " km, puis +" + euros(o.auDela) + "/km";
     }).join(" · ") + " · Forfaits Paris ↔ " + FORFAITS_PUBLICS.map(function(z){
       return z.nom + " " + GAMMES.map(function(g){ return z.prix[g.cle]; }).join(" / ") + " €";
-    }).join(", ") + " · Accueil aéroport ou grande gare +" + euros(ACCUEIL_EUR) + ".";
+    }).join(", ") + " · Accueil aéroport ou grande gare "
+      + (ACCUEIL_EUR > 0 ? "+" + euros(ACCUEIL_EUR) : "compris") + ".";
   }
 
   function ouvrirCreer(){
@@ -18815,16 +19123,23 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       return itineraire(a, b, { date:document.getElementById("crDate").value,
                                 heure:document.getElementById("crHeure").value })
         .then(function(it){
-        var gamme = GAMMES.filter(function(g){
-          return g.cle === document.getElementById("crVehicule").value;
-        })[0] || GAMMES[0];
+        var gamme = gammeDuCode(document.getElementById("crVehicule").value);
         /* LE MÊME CALCUL QUE CÔTÉ CLIENT, et c'est ce qui garantit qu'on
            annonce au téléphone le prix que le site aurait donné. Deux
            calculs qui divergent ne se voient pas : on le découvre le jour
            où un client compare, sur un prix ferme donc opposable.
            La majoration de nuit et de week-end a été retirée en septembre
            2026 — il n'y a plus d'heure à consulter ici. */
-        var p = prixSitePublic(gamme, it.km, a, b);
+        var pEco = gamme.eco ? prixEco(gamme, it.km, a, b) : null;
+        if(gamme.eco && pEco === null){
+          /* Le site ne proposerait pas l'Éco ici : l'admin le dit, et
+             n'invente pas de prix. */
+          crMesure = { depart:a, arrivee:b, km:it.km, estime:!!it.estime, source:it.source || "" };
+          dire("Pas de prix « " + gamme.nom + " » sur ce trajet : choisissez Berline ou Van, ou écrivez le prix à la main.");
+          bouton.disabled = false;
+          return;
+        }
+        var p = gamme.eco ? pEco : prixSitePublic(gamme, it.km, a, b);
         document.getElementById("crPrix").value = p;
         crMesure = { depart:a, arrivee:b, km:it.km, estime:!!it.estime, source:it.source || "" };
         dire(a.label + " → " + b.label + " · "
@@ -18832,8 +19147,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
              + it.km.toLocaleString("fr-FR",{maximumFractionDigits:1}) + " km · "
              + gamme.nom
              + " → " + eurosFR(p) + (it.estime ? " (distance estimée)" : "")
-             + (forfaitEntre(a, b) ? " — forfait Paris ↔ " + forfaitEntre(a, b).nom : "")
-             + (accueilAuDepart(a) ? " — accueil pancarte compris (" + eurosFR(ACCUEIL_EUR) + ")" : "")
+             + (gamme.eco ? " — prix fixe Éco, péages compris" : forfaitEntre(a, b) ? " — forfait Paris ↔ " + forfaitEntre(a, b).nom : (trajetFixe(a, b) || {})[gamme.cle] ? " — prix fixe, péages compris" : "")
+             + (accueilAuDepart(a) ? " — accueil pancarte compris" + (ACCUEIL_EUR > 0 ? " (" + eurosFR(ACCUEIL_EUR) + ")" : "") : "")
              /* Un lieu pris d'office doit se voir : « Ibis » a des dizaines
                 d'homonymes, et le prix est ferme. */
              + (devine ? " — Adresse prise d'office : vérifiez-la, ou choisissez-la dans la liste." : ""));
@@ -18890,9 +19205,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       var refusCr = refusAttribution(chNom, chTel);
       if(refusCr){ direCreer(refusCr); return; }
     }
-    var gamme = GAMMES.filter(function(g){
-      return g.cle === document.getElementById("crVehicule").value;
-    })[0] || GAMMES[0];
+    var gamme = gammeDuCode(document.getElementById("crVehicule").value);
 
     var c = {
       ref: referenceSuivante(),
@@ -18906,7 +19219,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
                 departLieu: crChoix.depart && crChoix.depart.label === dep ? lieuStructure(crChoix.depart) : null,
                 arriveeLieu: crChoix.arrivee && crChoix.arrivee.label === arr ? lieuStructure(crChoix.arrivee) : null,
                 date:date, heure:heure, terminal:null, vol:"",
-                vehicule:gamme.nom, vehiculeCle:gamme.cle,
+                vehicule:gamme.nom, vehiculeCle:gamme.cle, eco:!!gamme.eco,
                 /* Un départ d'aéroport ou de grande gare : le chauffeur
                    attend avec la pancarte, comme pour une demande du site
                    (23 octobre 2026). Le bon l'affiche. */
@@ -19217,9 +19530,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      faire, mais on le dit — sinon l'absence de message ne se distingue pas
      d'un contrôle qui n'a pas eu lieu). */
   function jugerChauffeurBon(){
-    var el = document.getElementById("bbChauffeurAlerte");
-    var nom = document.getElementById("bbChauffeurNom").value.trim();
-    var tel = document.getElementById("bbChauffeurTel").value.trim();
+    avisPapiers(document.getElementById("bbChauffeurAlerte"),
+                document.getElementById("bbChauffeurNom").value.trim(),
+                document.getElementById("bbChauffeurTel").value.trim());
+  }
+  /* Un seul avertissement, pour la fiche et pour la carte (2/1/2027). */
+  function avisPapiers(el, nom, tel){
     if(!nom && !tel){ el.hidden = true; return; }
     var c = trouverChauffeur(nom, tel);
     el.hidden = false;
@@ -20737,55 +21053,95 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      « undefined » au premier appel, et l'erreur arrêtait tout le reste du
      script (vu sur six suites, 14 octobre 2026). */
   function lirePrefillAeroport(){
-    var VERS_CONNUS = { cdg:"CDG", orly:"Orly", disneyland:"Disneyland Paris" };
+    /* ═══ TOUS LES DÉPARTS, PLUS SEULEMENT LES AÉROPORTS (2 janvier 2027) ═══
+       Barbaros : « il faut qu'il le fasse pour tout, pour les gares, pour
+       tout ». « de= » et « vers= » nomment les deux bouts ; l'ancienne forme
+       (« aeroport= », « sens= ») reste lue, des liens déjà partagés la
+       portent. Trois sortes de lieux, trois gestes :
+       · LISTE (aéroports, Disneyland) : le texte est posé et la liste
+         s'ouvre, parce que le terminal ou l'hôtel change le prix ;
+       · GARE : un seul endroit possible. Elle est CHOISIE d'office, avec les
+         coordonnées de « GRANDES_GARES » : rien à deviner ;
+       · PARIS : le champ reste vide, curseur dedans. « Paris » n'est pas une
+         adresse où aller chercher quelqu'un. */
+    var LISTES = { cdg:"CDG", orly:"Orly", beauvais:"Beauvais", disneyland:"Disneyland Paris" };
+    var GARES = {
+      "gare-du-nord":["Paris Gare du Nord", "Gare du Nord", "75010", "Paris"],
+      "gare-de-l-est":["Paris Gare de l'Est", "Gare de l'Est", "75010", "Paris"],
+      "gare-de-lyon":["Paris Gare de Lyon", "Gare de Lyon", "75012", "Paris"],
+      "gare-d-austerlitz":["Paris Austerlitz", "Gare d'Austerlitz", "75013", "Paris"],
+      "gare-montparnasse":["Paris Montparnasse", "Gare Montparnasse", "75015", "Paris"],
+      "gare-saint-lazare":["Paris Saint-Lazare", "Gare Saint-Lazare", "75008", "Paris"],
+      "gare-de-bercy":["Paris Bercy", "Gare de Bercy", "75012", "Paris"],
+      "marne-la-vallee-chessy":["Marne-la-Vallée–Chessy", "Gare de Marne-la-Vallée – Chessy", "77700", "Chessy"],
+      "massy-tgv":["Massy TGV", "Gare de Massy TGV", "91300", "Massy"]
+    };
     /* Les paramètres d'entrée qu'on efface après lecture : un
        rafraîchissement ne doit pas rejouer le préremplissage par-dessus ce
        que le client a fait. Les autres (« doc », « ok »…) restent :
        d'autres lecteurs suivent. */
-    var PARAMS_ENTREE = ["aeroport", "sens", "vers", "src", "lang", "via"];
+    var PARAMS_ENTREE = ["aeroport", "sens", "de", "vers", "src", "lang", "via"];
     var params = new URLSearchParams(location.search);
     lireOrigine(params);
     /* Un visiteur venu LIRE un document (« ?doc=cgv » depuis le pied d'une
        page d'acquisition) n'a pas ouvert le moteur pour réserver : le
        compter gonflerait l'entonnoir d'une page qui n'a rien produit. */
     if(!params.has("doc")) mesurerVisite("moteur_ouvert");
-    var code = (params.get("aeroport") || "").trim().toLowerCase();
-    var sens = (params.get("sens") || "").trim().toLowerCase();
-    var vers = (params.get("vers") || "").trim().toLowerCase();
-    var aNettoyer = PARAMS_ENTREE.some(function(k){ return params.has(k); });
-    function nettoyer(){
-      if(!aNettoyer) return;
+    var lire = function(k){ return (params.get(k) || "").trim().toLowerCase(); };
+    var a = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); };
+    var connu = function(k){ return k === "paris" || a(LISTES, k) || a(GARES, k); };
+    var code = lire("aeroport"), sens = lire("sens"), de = lire("de"), vers = lire("vers");
+    if(PARAMS_ENTREE.some(function(k){ return params.has(k); })){
       PARAMS_ENTREE.forEach(function(k){ params.delete(k); });
       var reste = params.toString();
       try{ history.replaceState(history.state, "", location.pathname + (reste ? "?" + reste : "") + location.hash); }catch(e){}
     }
-    if(["cdg", "orly"].indexOf(code) === -1 || ["depart", "arrivee"].indexOf(sens) === -1){
-      nettoyer();
-      return false;
-    }
+    /* « premier » est le bout par lequel le client commence : l'aéroport
+       dans l'ancienne forme, le départ dans la nouvelle. */
+    var bouts = { depart:"", arrivee:"" }, premier = "depart";
+    if(a(LISTES, code) && code !== "disneyland" && (sens === "depart" || sens === "arrivee")){
+      premier = sens; bouts[sens] = code;
+      if(connu(vers) && vers !== code) bouts[sens === "depart" ? "arrivee" : "depart"] = vers;
+    } else if(connu(de)){
+      bouts.depart = de;
+      if(connu(vers) && vers !== de) bouts.arrivee = vers;
+    } else return false;
 
-    var champ = sens === "depart" ? champDepart : champArrivee;
-    champ.value = code === "cdg" ? "CDG" : "Orly";
-    if(Object.prototype.hasOwnProperty.call(VERS_CONNUS, vers) && vers !== code){
-      var autre = sens === "depart" ? champArrivee : champDepart;
-      var prise = sens === "depart" ? priseArrivee : priseDepart;
-      var cleAutre = sens === "depart" ? "arrivee" : "depart";
-      var texte = VERS_CONNUS[vers];
-      autre.value = texte;
-      suitePrefill = function(cote){
-        if(cote !== sens) return;
-        suitePrefill = null;
-        if(choix[cleAutre] || autre.value.trim() !== texte) return;
-        /* Après le clic : le même clic referme les listes ouvertes
-           (écouteur sur le document), la liste ne s'ouvre qu'une fois
-           l'événement passé. */
-        setTimeout(function(){ autre.focus(); prise.rouvrir(); }, 60);
-      };
+    var second = premier === "depart" ? "arrivee" : "depart";
+    var champ = { depart:champDepart, arrivee:champArrivee }, prise = { depart:priseDepart, arrivee:priseArrivee };
+    function gare(cote){
+      var g = GARES[bouts[cote]];
+      var p = window.ELA_CONFIG.GRANDES_GARES.filter(function(x){ return x.nom === g[0]; })[0];
+      if(!p) return;
+      prise[cote].poser({ label:g[1] + ", " + g[2] + " " + g[3], lat:p.lat, lon:p.lon, icon:"🚆",
+        categorie:"gare", osm:"station", lieuNomme:true, nom:g[1], pays:"FR", codePostal:g[2], ville:g[3],
+        source:"elatransfer", sourceId:"gare:" + bouts[cote] });
     }
-    champ.dispatchEvent(new Event("input", { bubbles:true }));
-    champ.focus();
-    amenerListe(sens === "depart" ? "departList" : "arriveeList");
-    nettoyer();
+    function texteDe(cote){ return a(LISTES, bouts[cote]) ? LISTES[bouts[cote]] : ""; }
+    [premier, second].forEach(function(c){
+      if(a(GARES, bouts[c])) gare(c); else if(texteDe(c)) champ[c].value = texteDe(c);
+    });
+    /* « attend » : le client a encore à choisir de ce côté-là. */
+    var attend = function(c){ return !!bouts[c] && !choix[c]; };
+    function amener(c, apresClic){
+      var texte = texteDe(c);
+      if(champ[c].value.trim() !== texte) return;
+      var aller = function(){
+        champ[c].focus();
+        if(!texte) return;
+        if(apresClic) prise[c].rouvrir();
+        else { champ[c].dispatchEvent(new Event("input", { bubbles:true })); amenerListe(c + "List"); }
+      };
+      /* Après le clic : le même clic referme les listes ouvertes (écouteur
+         sur le document), la liste ne s'ouvre qu'une fois l'événement passé. */
+      if(apresClic) setTimeout(aller, 60); else aller();
+    }
+    if(attend(premier) && attend(second)) suitePrefill = function(cote){
+      if(cote !== premier) return;
+      suitePrefill = null;
+      if(!choix[second]) amener(second, true);
+    };
+    if(attend(premier)) amener(premier); else if(attend(second)) amener(second);
     return true;
   }
 
@@ -20832,7 +21188,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     if(course.gamme && document.getElementById("ecran-vehicules").classList.contains("actif")){
       var garde = course.gamme;
       dessinerGammes();
-      var carte = document.querySelector('.veh-carte[data-cle="' + garde.cle + '"]');
+      var carte = document.querySelector('.veh-carte[data-cle="' + codeGamme(garde) + '"]');
       if(carte) carte.click();
     }
     if(course.gamme && document.getElementById("ecran-recap").classList.contains("actif")) remplirRecap();
@@ -20850,8 +21206,12 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      une option : il est compté dans le prix affiché d'un départ d'aéroport
      ou de grande gare, d'où l'absence de « + ». */
   function ecrirePrixAccueil(){
+    /* À 0 € (16 décembre 2026 : l'accueil est compris, sans supplément),
+       la ligne de prix se retire : « 0,00 € » ferait croire à une option. */
     chaque(document.querySelectorAll(".plus-prix"), function(e){
       e.textContent = euros(ACCUEIL_EUR); });
+    chaque(document.querySelectorAll(".plus-prix-ligne"), function(e){
+      e.hidden = !(ACCUEIL_EUR > 0); });
   }
   ecrirePrixAccueil();
 

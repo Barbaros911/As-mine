@@ -40,7 +40,8 @@ async function tunnel(options){
     {geometry:{coordinates:[2.3376,48.8606]},properties:{name:"Place Vendôme",osm_key:"tourism",osm_value:"attraction",postcode:"75001",city:"Paris",countrycode:"FR"}}]})}));
   await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'application/json',body:JSON.stringify({features:[
     {geometry:{coordinates:[2.2467,48.9478]},properties:{label:"Argenteuil, 95100 Argenteuil"}}]})}));
-  await p.route('**://api.openrouteservice.org/**', r => r.abort());
+  await p.route('**://api.heigit.org/**', r => r.abort());
+  await p.route('**://data.geopf.fr/**', r => r.abort());
   await p.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
   const depots = [];
@@ -226,7 +227,7 @@ for (const largeur of [320, 390]) {
              vehicule:'Berline', vehiculeCle:'berline', passagers:'2 passagers' },
     client:{ nom, telephone:tel }, contact, prix:{ total:60, ht:54.55, tva:5.45 }, paiement:'carte', paiementNom:'Carte bancaire' });
   await ctx.addInitScript((l)=>{
-    localStorage.setItem('ela_bookings', JSON.stringify(l));
+    localStorage.setItem('ela_cartes', 'toutes'); localStorage.setItem('ela_bookings', JSON.stringify(l));
     window.__ouverts = []; window.open = (u)=>{ window.__ouverts.push(u); return null; };
   }, [bon('ELA-26-10-TGTGT','Anna Smith','+44 7700 900123',{envoi:'site',prefere:'telegram'}),
       bon('ELA-26-10-SMSMS','John Doe','06 98 76 54 32',{envoi:'site',prefere:'telephone'}),

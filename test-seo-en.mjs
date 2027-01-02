@@ -94,7 +94,8 @@ check('le moteur déclare ses pages d\'origine (liste fermée)', ORIGINES.length
 }
 
 /* ═══ 2. CHAQUE PAGE ANGLAISE, LUE COMME GOOGLE LA LIT ═══ */
-const MOTS_INTERDITS = /\bVTC\b|\btaxis?\b|\bfirm\b|real[- ]time|\bVIP\b|\bluxury\b|\bsolutions?\b|\bplatforms?\b|\bmobility\b|\bconcierge|\bchannels?\b|\bfixed price\b/i;
+/* « taxi » se compare, il ne se revendique pas : test-nouveau-bascule. */
+const MOTS_INTERDITS = /\bVTC\b|\bcabs?\b|\bfirm\b|real[- ]time|\bVIP\b|\bluxury\b|\bsolutions?\b|\bplatforms?\b|\bmobility\b|\bconcierge|\bchannels?\b|\bfixed price\b/i;
 const titres = new Map(), descriptions = new Map(), h1s = new Map();
 const pe = await b.newPage();
 await pe.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
@@ -183,9 +184,12 @@ for (const chemin of pagesEn) {
 
   // Les faits communs, partout les mêmes, et ceux de l'accueil.
   const attendus = [[EN.eng1, EN.eng1s], [EN.eng2, EN.eng2s], [EN.eng3, EN.eng3s], [EN.eng4, EN.eng4s]].map(x => x.join(' '));
-  check(`${chemin} : « Included » reprend l'accueil, mot pour mot`, JSON.stringify(lu.inclus) === JSON.stringify(attendus), lu.inclus.join(' | '));
+  /* Le catalogue, les véhicules et les guides ont leurs propres questions,
+     jugées par test-grand-public. */
+  const catalogue = /^en\/(routes|vehicles|guides)\//.test(chemin);
+  if (!catalogue) check(`${chemin} : « Included » reprend l'accueil, mot pour mot`, JSON.stringify(lu.inclus) === JSON.stringify(attendus), lu.inclus.join(' | '));
   const reponsesEn = Object.keys(EN).filter(k => /^faq\d+r$/.test(k)).map(k => EN[k]);
-  check(`${chemin} : ses réponses sont celles de l'accueil anglais, mot pour mot`,
+  if (!catalogue) check(`${chemin} : ses réponses sont celles de l'accueil anglais, mot pour mot`,
     lu.faq.length >= 3 && lu.faq.every(r => reponsesEn.includes(r)), lu.faq.filter(r => !reponsesEn.includes(r)).join(' | '));
   /* LES HEURES SE LISENT DANS L'ACCUEIL, JAMAIS RECOPIÉES ICI (21/10/2026) :
      figées dans le test (« 5 am–10 pm »), elles auraient survécu au
@@ -197,7 +201,7 @@ for (const chemin of pagesEn) {
   const heures = (sansJoint(EN.hero_notes).match(/\d+ (?:am|pm)–\d+ (?:am|pm)|24\/7/) || [''])[0];
   check(`${chemin} : les heures d'assistance sont celles de l'accueil (${heures || 'introuvables'})`,
     !!heures && sansJoint(lu.texte).includes(heures), heures);
-  blocsCommuns.push(lu.etapes + '\n' + lu.savoir);
+  if (!catalogue) blocsCommuns.push(lu.etapes + '\n' + lu.savoir);
 
   // Les gestes.
   check(`${chemin} : « Book » mène au moteur, en anglais, avec la page d'origine`,

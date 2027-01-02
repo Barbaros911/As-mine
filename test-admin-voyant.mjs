@@ -161,7 +161,7 @@ try {
                    journal: [{ cree_le: il3m, canal: 'telegram' }] };
     const { ctx, p } = await ouvrir({ etat });
     await attendreVoyant(p, '^Alertes OK$');
-    await p.click('#btnReglages');
+    await p.click('#btnReglages'); await p.click('#blocEtatSysteme .rg-titre');
     await p.waitForTimeout(800);
     const lignes = await p.$$eval('#etatSysteme .reg-ligne', l => l.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
     const ligne = n => lignes.find(x => x.startsWith(n)) || '';
@@ -178,7 +178,7 @@ try {
     const etat = { sante: { ...SAIN, depots_indisponibles_1h: 2, depots_quota_1h: 0, depots_refuses_1h: 2 }, journal: 500 };
     const { ctx, p } = await ouvrir({ etat });
     await attendreVoyant(p, 'Alertes');
-    await p.click('#btnReglages');
+    await p.click('#btnReglages'); await p.click('#blocEtatSysteme .rg-titre');
     await p.waitForTimeout(800);
     const lignes = await p.$$eval('#etatSysteme .reg-ligne', l => l.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
     const ligne = n => lignes.find(x => x.startsWith(n)) || '';

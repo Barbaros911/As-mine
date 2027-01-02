@@ -30,6 +30,8 @@
   var C = racine.ELA_CONFIG;
   var AEROPORTS = C.AEROPORTS, TERMINAL_EN = C.TERMINAL_EN;
   var RAYON_AEROPORT_KM = C.RAYON_AEROPORT_KM;
+  var LIEUX_ECO = C.LIEUX_ECO;
+  var TRAJETS_ECO = C.TRAJETS_ECO, TRAJETS_FIXES = C.TRAJETS_FIXES;
   var LE_BOURGET = C.LE_BOURGET, RAYON_AEROPORT_ACCUEIL_KM = C.RAYON_AEROPORT_ACCUEIL_KM,
       RAYON_GARE_KM = C.RAYON_GARE_KM, GRANDES_GARES = C.GRANDES_GARES;
   var volDoiseauKm = racine.ELA_ROUTE.volDoiseauKm, prixTranches = racine.ELA_ROUTE.prixTranches;
@@ -142,13 +144,52 @@
   /* ═══ LE PRIX DU SITE PUBLIC, UNE SEULE FONCTION ═══
      Celle du client ET celle de « Saisir par téléphone » : l'admin annonce
      le prix que le site aurait donné, au centime. Dans cet ordre : le
-     forfait Paris s'il y en a un, sinon la tranche ; puis l'accueil, ajouté
+     forfait Paris s'il y en a un, le prix fixe du trajet, la tranche ; puis l'accueil, ajouté
      EN DERNIER, après l'arrondi — jamais avant. */
   function prixSitePublic(tarifs, g, km, depart, arrivee){
-    var f = forfaitEntre(tarifs.forfaits, depart, arrivee);
+    var f = forfaitEntre(tarifs.forfaits, depart, arrivee), x = f ? null : trajetFixe(tarifs, depart, arrivee);
     var base = (f && typeof f.prix[g.cle] === "number") ? f.prix[g.cle]
+             : (x && typeof x[g.cle] === "number") ? x[g.cle]
              : prixTranches(tarifs.grille[g.cle], km);
     return base + (accueilAuDepart(depart) ? tarifs.accueil : 0);
+  }
+
+  /* ═══ BERLINE ÉCO ET VAN ÉCO ═══
+     Un prix fixe par trajet (TRAJETS_ECO, config.js), jamais un calcul.
+     Rend null — et la catégorie ne se montre pas — quand le trajet n'est pas
+     dans la table, ou quand l'Éco ne serait pas moins chère que la même
+     catégorie au prix normal : personne ne comprendrait une « Éco » plus
+     chère. Les aéroports et Disneyland se jugent avant la commune. */
+  function lieuEco(l){
+    if(!l || typeof l.lat !== "number" || typeof l.lon !== "number" || (l.pays || "FR") !== "FR") return "";
+    var L = LIEUX_ECO, cles = Object.keys(L), i, k, z;
+    for(i = 0; i < cles.length; i++){
+      k = cles[i]; z = L[k];
+      if((z.aeroport || z.rayonKm) && zoneForfait([z], l)) return k;
+    }
+    if(estParis(l)) return "paris";
+    var ville = sansAccents(l.ville).replace(/[\s']+/g, "-"), cp = String(l.codePostal || "");
+    for(i = 0; i < cles.length; i++){
+      z = L[cles[i]];
+      if(z.ville && ville === z.ville && cp.slice(0, 2) === z.dep) return cles[i];
+    }
+    return "";
+  }
+  function trajetDe(liste, a, b){
+    if(!a || !b) return null;
+    return liste.filter(function(x){
+      return (x.de === a && x.vers === b) || (x.deuxSens && x.de === b && x.vers === a);
+    })[0] || null;
+  }
+  /* Berline et Van à prix fixe (Beauvais, puis ce que l'admin ajoute). Les
+     listes en vigueur viennent du serveur ; config.js est le repli. */
+  function trajetFixe(tarifs, depart, arrivee){
+    return trajetDe(tarifs.fixes || TRAJETS_FIXES, lieuEco(depart), lieuEco(arrivee));
+  }
+  function prixEco(tarifs, g, km, depart, arrivee){
+    var t = trajetDe(tarifs.eco || TRAJETS_ECO, lieuEco(depart), lieuEco(arrivee));
+    var p = t && t[g.cle];
+    return typeof p === "number" && p < prixSitePublic(tarifs, g, km, depart, arrivee) ? p : null;
   }
 
   /* ═══ LA GRILLE DU SERVEUR, ET SA SEULE PORTE ═══
@@ -205,8 +246,42 @@
     var acc = v.accueil_centimes;
     if(!(typeof acc === "number" && acc >= 0 && acc <= 10000 && Math.round(acc) === acc)) return null;
     sortie.accueil = acc / 100;
-    return sortie;
+    return trajetsValides(v.trajets, gammes, sortie) ? sortie : null;
   }
+  /* « trajets », FACULTATIF (une grille d'avant le 2/1/2027 n'en a pas : le
+     repli reste) : { "cdg-paris": { "berline_eco":6900, "van_eco":9000 },
+     "paris-beauvais": { "berline":17000, … } }. La clé est « de-vers » de
+     TRAJETS_ECO ; une clé inconnue est ignorée, un montant faux refuse tout.
+     Un montant absent ou null : pas d'Éco, ou le prix de la distance. */
+  function trajetsValides(t, gammes, sortie){
+    if(t === undefined || t === null){ sortie.eco = TRAJETS_ECO; sortie.fixes = TRAJETS_FIXES; return true; }
+    if(typeof t !== "object" || Array.isArray(t)) return false;
+    sortie.eco = []; sortie.fixes = [];
+    return TRAJETS_ECO.every(function(x){
+      var o = t[cleTrajet(x)];
+      if(o === undefined){
+        sortie.eco.push(x);
+        sortie.fixes = sortie.fixes.concat(TRAJETS_FIXES.filter(function(y){ return cleTrajet(y) === cleTrajet(x); }));
+        return true;
+      }
+      if(!o || typeof o !== "object") return false;
+      var juste = true;
+      [["eco", "_eco"], ["fixes", ""]].forEach(function(c){
+        var l = { de:x.de, vers:x.vers }, pris = false;
+        if(x.deuxSens) l.deuxSens = true;
+        gammes.forEach(function(g){
+          var m = o[g.cle + c[1]];
+          if(m === undefined || m === null) return;
+          var p = centimes(m, 1000000);
+          if(p === null){ juste = false; return; }
+          l[g.cle] = p; pris = true;
+        });
+        if(pris) sortie[c[0]].push(l);
+      });
+      return juste;
+    });
+  }
+  function cleTrajet(x){ return x.de + "-" + x.vers; }
   /* L'inverse, pour l'admin : les tarifs en vigueur dans le format du serveur. */
   function grilleEnCentimes(tarifs, gammes){
     var v = { tranches_km: tarifs.grille.berline.tranches.map(function(t){ return t.km; }),
@@ -219,6 +294,14 @@
     tarifs.forfaits.forEach(function(z){
       v.forfaits[z.cle] = {};
       gammes.forEach(function(g){ v.forfaits[z.cle][g.cle] = Math.round(z.prix[g.cle] * 100); });
+    });
+    v.trajets = {};
+    TRAJETS_ECO.forEach(function(x){
+      var o = v.trajets[cleTrajet(x)] = {};
+      [[tarifs.eco || TRAJETS_ECO, "_eco"], [tarifs.fixes || TRAJETS_FIXES, ""]].forEach(function(c){
+        var l = trajetDe(c[0], x.de, x.vers);
+        gammes.forEach(function(g){ if(l && typeof l[g.cle] === "number") o[g.cle + c[1]] = Math.round(l[g.cle] * 100); });
+      });
     });
     return v;
   }
@@ -263,6 +346,10 @@
     departGrandeGare: departGrandeGare,
     accueilAuDepart: accueilAuDepart,
     prixSitePublic: prixSitePublic,
+    prixEco: prixEco,
+    trajetDe: trajetDe,
+    trajetFixe: trajetFixe,
+    cleTrajet: cleTrajet,
     grilleValide: grilleValide,
     grilleEnCentimes: grilleEnCentimes,
     destDuPoint: destDuPoint

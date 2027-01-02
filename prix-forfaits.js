@@ -36,9 +36,18 @@
    montrée : sans serveur, la page garde ses montants, comme le formulaire.
    ===================================================================== */
 (function(){
-  var bloc = document.querySelector("[data-forfaits]");
-  if(!bloc || !window.fetch || !window.ELA_PRIX || !window.ELA_CONFIG) return;
-  var cle = bloc.getAttribute("data-forfaits");
+  /* Un bloc par page (CDG, Orly, Disneyland), une ligne par trajet sur la
+     page Gare : chaque [data-forfaits] porte sa propre clé.
+     [data-trajet="paris beauvais"] : le prix fixe du trajet s'il y en a un,
+     sinon celui de [data-km]. [data-eco="départ arrivée gamme"] : le prix
+     Éco, et [data-eco-min] le moins cher de tous (2 janvier 2027).
+     HORS FORFAIT (2 janvier 2027), une ligne porte [data-km] : la distance
+     mesurée par le calcul du moteur, ou deux (« 42.6 43.6 ») quand elle
+     dépend du terminal. Le montant vient du même prixTranches que le
+     formulaire, jamais d'une règle recopiée ici. */
+  var blocs = document.querySelectorAll("[data-forfaits],[data-km]");
+  var ecos = document.querySelectorAll("[data-eco],[data-eco-min]");
+  if((!blocs.length && !ecos.length) || !window.fetch || !window.ELA_PRIX || !window.ELA_CONFIG) return;
   var C = window.ELA_CONFIG;
 
   /* Les mêmes que dans le moteur (index.html) ; test-prix-pages.mjs les
@@ -49,9 +58,18 @@
   /* « 80 € », « 82,50 € » : l'ESPACE INSÉCABLE de la page (&nbsp;), écrite
      en clair pour qu'une relecture ne la remplace pas par une espace
      ordinaire — le texte différerait et serait réécrit à chaque fois. */
+  var EN = document.documentElement.lang === "en";
   function euros(n){
     var c = Math.round(n * 100);
+    /* « €80 » sur les pages anglaises (2 janvier 2027). */
+    if(EN) return "€" + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
     return (c % 100 ? (c / 100).toFixed(2).replace(".", ",") : String(c / 100)) + " €";
+  }
+
+  /* « 130 à 140 € » : deux montants seulement quand ils diffèrent. */
+  function fourchette(a, b){
+    if(a === b) return euros(a);
+    return EN ? euros(a) + "–" + euros(b) : euros(a).replace(/\s€$/, "") + " à " + euros(b);
   }
 
   var ctrl = window.AbortController ? new AbortController() : null;
@@ -62,13 +80,36 @@
     .then(function(lignes){
       var valeur = Array.isArray(lignes) && lignes[0] ? lignes[0].valeur : null;
       var s = window.ELA_PRIX.grilleValide(valeur, C.GAMMES, C.FORFAITS_PUBLICS);
-      if(!s || !s.forfaits[cle]) return;
-      var cases = bloc.querySelectorAll("[data-gamme]");
-      for(var i = 0; i < cases.length; i++){
-        var td = cases[i], g = td.getAttribute("data-gamme");
-        if(typeof s.forfaits[cle][g] !== "number") continue;
-        var texte = euros(s.forfaits[cle][g] + (td.hasAttribute("data-accueil") ? s.accueil : 0));
-        if(td.textContent !== texte) td.textContent = texte;
+      if(!s) return;
+      for(var b = 0; b < blocs.length; b++){
+        var cle = blocs[b].getAttribute("data-forfaits");
+        var kms = (blocs[b].getAttribute("data-km") || "").split(" ").map(Number);
+        if(cle && !s.forfaits[cle]) continue;
+        var tr = (blocs[b].getAttribute("data-trajet") || "").split(" ");
+        var fixe = window.ELA_PRIX.trajetDe(s.fixes, tr[0], tr[1]) || {};
+        var cases = blocs[b].querySelectorAll("[data-gamme]");
+        for(var i = 0; i < cases.length; i++){
+          var td = cases[i], g = td.getAttribute("data-gamme");
+          var acc = td.hasAttribute("data-accueil") ? s.accueil : 0, texte;
+          if(cle){
+            if(typeof s.forfaits[cle][g] !== "number") continue;
+            texte = euros(s.forfaits[cle][g] + acc);
+          }else if(typeof fixe[g] === "number"){
+            texte = euros(fixe[g] + acc);
+          }else{
+            if(!s.grille[g] || !(kms[0] > 0)) continue;
+            texte = fourchette(window.ELA_ROUTE.prixTranches(s.grille[g], kms[0]) + acc,
+                               window.ELA_ROUTE.prixTranches(s.grille[g], kms[kms.length - 1]) + acc);
+          }
+          if(td.textContent !== texte) td.textContent = texte;
+        }
+      }
+      for(var e = 0; e < ecos.length; e++){
+        var mini = ecos[e].getAttribute("data-eco-min"), q = (ecos[e].getAttribute("data-eco") || "").split(" "), p;
+        if(mini) p = Math.min.apply(null, s.eco.map(function(x){ return x[mini] || Infinity; }));
+        else p = (window.ELA_PRIX.trajetDe(s.eco, q[0], q[1]) || {})[q[2]];
+        var dit = typeof p === "number" && isFinite(p) ? euros(p) : "—";
+        if(ecos[e].textContent !== dit) ecos[e].textContent = dit;
       }
     })
     .catch(function(){ clearTimeout(minuterie); });

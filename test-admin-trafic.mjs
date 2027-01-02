@@ -249,6 +249,29 @@ async function ouvrir(p) {
     return (e.directLu > a.d || !!e.directErreur) && ((e.histoLu[e.periode] || 0) > a.h || !!e.histoErreur) && !e.chargement;
   }, avant);
 }
+/* Depuis le 2/1/2027 : quatre tuiles, et chaque bouton cliqué dans la carte
+   « Sur quoi ils cliquent ». */
+const bouton = (p, lib) => p.evaluate(l => {
+  const t = [...document.querySelectorAll('#trfZone .trf-cliques .trf-barres-l')].find(x => x.querySelector('.trf-barres-nom').textContent === l);
+  return t ? t.querySelector('.trf-barres-n').textContent.trim() : null;
+}, lib);
+/* TOUT CE QUE L'ÉCRAN PEUT DIRE : les volets ouverts, et chaque tableau tour
+   à tour (un seul s'affiche à la fois). */
+async function toutOuvrir(p) {
+  await p.evaluate(() => document.querySelectorAll('#trfZone .trf-volet-b').length);
+  for (const v of ['parcours', 'courses', 'tableaux', 'methode'])
+    if (await p.locator(`[data-volet="${v}"]:not(.ouvert) .trf-volet-b`).count()) await p.click(`[data-volet="${v}"] .trf-volet-b`);
+}
+async function toutLire(p) {
+  await toutOuvrir(p);
+  let z = await texte(p, '#trfZone');
+  for (const n of await p.locator('.trf-tableaux > .trf-puces .trf-puce').allTextContents()) {
+    await p.locator('.trf-tableaux > .trf-puces .trf-puce', { hasText: n }).first().click();
+    z += '\n' + await texte(p, '.trf-tableaux');
+  }
+  await p.locator('.trf-tableaux > .trf-puces .trf-puce').first().click();
+  return z;
+}
 const tuile = (p, lib) => p.evaluate(l => {
   const t = [...document.querySelectorAll('#trfZone .trf-tuile')].find(x => x.querySelector('.trf-tuile-lib').textContent === l);
   return t ? t.querySelector('.trf-tuile-n').textContent.trim() : null;
@@ -289,10 +312,31 @@ try {
       JSON.stringify({ d: srv.directs().length, h: srv.histos().map(r => r.corps.p_periode) }));
     /* ── 2. LES CHIFFRES ── */
     check('2 « 4 visiteurs en ligne maintenant », en vert', /4/.test(await texte(p, '.trf-direct-n')) && (await p.locator('.trf-direct-ok').count()) === 1);
-    check('2 visiteurs 127, pages vues 221, prix 39, réservations 8, appels 6, WhatsApp 12',
-      (await tuile(p, 'Visiteurs')) === '127' && (await tuile(p, 'Pages vues')) === '221' && (await tuile(p, 'Prix demandés')) === '39'
-      && (await tuile(p, 'Demandes')) === '8' && (await tuile(p, 'Clics appel')) === '6' && (await tuile(p, 'Clics WhatsApp')) === '12');
-    const zone = await texte(p, '#trfZone');
+    check('2 visiteurs 127, pages vues 221, clics 57 (39 prix, 6 appels, 12 WhatsApp), demandes 8',
+      (await tuile(p, 'Visiteurs')) === '127' && (await tuile(p, 'Pages vues')) === '221' && (await tuile(p, 'Clics')) === '57'
+      && (await bouton(p, 'Estimez le prix')) === '39' && (await tuile(p, 'Demandes')) === '8' && (await bouton(p, 'Appeler')) === '6' && (await bouton(p, 'WhatsApp')) === '12');
+    /* ── 2 bis. LA VUE D'ENSEMBLE (2/1/2027) ── courte, et juste. */
+    const court = await p.evaluate(() => ({ volets: document.querySelectorAll('#trfZone .trf-volet').length, ouverts: document.querySelectorAll('#trfZone .trf-volet.ouvert').length,
+      h: Math.round(document.getElementById('trfZone').getBoundingClientRect().height), tables: document.querySelectorAll('#trfZone table').length }));
+    check('2 bis à l\'ouverture, les détails sont repliés et aucun tableau ne s\'étale', court.volets === 4 && court.ouverts === 0 && court.tables === 0, JSON.stringify(court));
+    const rond = () => p.evaluate(() => ({ centre: document.querySelector('.trf-rond-n').textContent, lib: document.querySelector('.trf-rond-lib').textContent,
+      l: [...document.querySelectorAll('.trf-legende-l')].map(b => [b.querySelector('.trf-legende-nom').textContent, b.querySelector('.trf-legende-n').textContent, b.querySelector('.trf-legende-pct').textContent].join(' ')),
+      arcs: [...document.querySelectorAll('.trf-part')].map(c => +c.getAttribute('stroke-dasharray').split(' ')[0]) }));
+    let d = await rond();
+    /* 61 + 29 + 21 + 3 = 114 sur 127 : les 13 sans source vont dans « Autres ». */
+    check('2 bis le rond des sources : Google 48 %, et ce qui manque est dit « Autres »',
+      d.centre === '127' && d.l.join('|') === "Google 61 48 %|Direct 29 23 %|Lien d'un partenaire 21 17 %|Autre site 3 2,4 %|Tous les autres 13 10 %", JSON.stringify(d));
+    check('2 bis chaque part du rond a la taille de son pourcentage', Math.abs(d.arcs[0] / (2 * Math.PI * 42) - 61 / 127) < 0.01 && d.arcs.length === 5, JSON.stringify(d.arcs));
+    await p.locator('.trf-legende-l', { hasText: 'Google' }).click(); d = await rond();
+    check('2 bis toucher une ligne l\'écrit au centre', d.centre === '48 %' && d.lib === 'Google', JSON.stringify(d));
+    await p.locator('.trf-origine .trf-puce', { hasText: 'Pays' }).click(); d = await rond();
+    check('2 bis par pays : France 63 %', /^France 80 63 %/.test(d.l[0]) && /États-Unis 20/.test(d.l[1]), JSON.stringify(d.l));
+    await p.locator('.trf-origine .trf-puce', { hasText: 'Source' }).click();
+    await p.locator('.trf-mesure .trf-puce', { hasText: 'Demandes' }).click(); d = await rond();
+    check('2 bis « Demandes » : le rond et les pages changent ensemble', /^Google 5 /.test(d.l[0]) && /^demandes$/.test(d.lib)
+      && /CDG → Paris/.test(await texte(p, '.trf-vue .trf-barres-l')) && (await p.locator('.trf-vue .trf-barres-n').first().textContent()) === '3', JSON.stringify(d));
+    await p.locator('.trf-mesure .trf-puce', { hasText: 'Visiteurs' }).click();
+    const zone = await toutLire(p);
     check('2 le visiteur est dit « estimation, comptée une fois par jour », les visites sont distinguées des pages vues', /comptés par jour/.test(zone) && /estimation, comptée une fois par jour/.test(zone) && /140 visites/.test(zone));
     check('2 la conversion est calculée sur les visiteurs : 8 / 127 = 6,3 %', /6,3 %/.test(zone));
     check('2 le funnel : 127 → 45 → 39 → 8', /Formulaire commencé\s*45 · 35 %/.test(zone.replace(/\n/g, ' ')) && /Prix demandé\s*39 · 31 %/.test(zone.replace(/\n/g, ' ')) && /Demande enregistrée\s*8 · 6,3 %/.test(zone.replace(/\n/g, ' ')));
@@ -314,13 +358,14 @@ try {
     /* ── 3. LE TEMPS RÉEL ── */
     srv.whatsapp = 13; srv.enLigne = 5;
     await p.waitForFunction(() => {
-      const t = [...document.querySelectorAll('#trfZone .trf-tuile')].find(x => x.querySelector('.trf-tuile-lib').textContent === 'Clics WhatsApp');
-      return t && t.querySelector('.trf-tuile-n').textContent.trim() === '13';
+      const t = [...document.querySelectorAll('#trfZone .trf-cliques .trf-barres-l')].find(x => x.querySelector('.trf-barres-nom').textContent === 'WhatsApp');
+      return t && t.querySelector('.trf-barres-n').textContent.trim() === '13';
     }, null, { timeout: 15000 }).catch(() => {});
-    check('3 un client appuie sur WhatsApp : l\'écran passe de 12 à 13 en moins de 15 s, sans rafraîchir', (await tuile(p, 'Clics WhatsApp')) === '13', String(await tuile(p, 'Clics WhatsApp')));
+    check('3 un client appuie sur WhatsApp : l\'écran passe de 12 à 13 en moins de 15 s, sans rafraîchir', (await bouton(p, 'WhatsApp')) === '13', String(await bouton(p, 'WhatsApp')));
     check('3 …et le direct passe à 5', /5/.test(await texte(p, '.trf-direct-n')));
     check('3 …et les totaux venus du direct disent encore les courses confirmées et réalisées',
       /5 confirmée\(s\) et 2 réalisée\(s\)/.test(await texte(p, '#trfZone')));
+    check('3 …et les volets ouverts le restent quand la sonde redessine', (await p.locator('.trf-volet.ouvert').count()) === 4);
     check('3 la sonde n\'a relu QUE le direct, pas l\'historique', srv.histos().length === 1 && srv.directs().length >= 2, JSON.stringify({ d: srv.directs().length, h: srv.histos().length }));
     /* ── 4. LA SONDE S'ARRÊTE ── */
     await p.click('#btnRetourTrafic'); await p.waitForTimeout(300);
@@ -343,7 +388,8 @@ try {
     check('5 « En direct » liste les actifs : page, pays, langue, appareil, source, dernier geste', /CDG → Paris/.test(direct) && /États-Unis · EN · Téléphone · Google/.test(direct) && /prix demandé/.test(direct));
     check('8 la liste en direct n\'écrit ni identifiant ni référence', !/[a-z0-9]{16}/.test(direct.replace(/[A-Za-zÀ-ÿ'’ ·\n→:0-9%(),.-]/g, 'x').replace(/x+/g, '')) && !/ELA-/.test(direct));
     await p.locator('.trf-filtre', { hasText: "Aujourd'hui" }).click();
-    await attendre(p, () => !window.ELA_TRAFIC._etat.chargement && !!document.querySelector('#trfZone .trf-tri-b'));
+    await attendre(p, () => !window.ELA_TRAFIC._etat.chargement && !!document.querySelector('#trfZone .trf-vue'));
+    await toutOuvrir(p);
     await p.locator('.trf-tri-b', { hasText: 'convertissent' }).click(); await p.waitForTimeout(200);
     const premiere = await p.evaluate(() => document.querySelector('#trfZone .trf-table td.trf-c-nom').textContent);
     check('5 « qui convertissent le mieux » met la landing à 2/11 devant CDG à 8/51', premiere === 'fr-nouvelle-page', premiere);
@@ -400,7 +446,7 @@ try {
   await partie('11', async () => {
     const srv = fauxServeur();
     const { ctx, p, erreurs } = await contexte(nav, { srv });
-    await ouvrir(p);
+    await ouvrir(p); await toutOuvrir(p);
     const pas = await p.$$eval('.trf-funnel .trf-etape', l => l.map(e => (e.querySelector('.trf-etape-pas') || {}).textContent || ''));
     check('11 chaque étape dit son taux sur l\'étape d\'avant, et combien s\'arrêtent',
       pas[0] === '' && pas[1] === '35 % de l\'étape d\'avant · 82 de moins' && pas[2] === '87 % de l\'étape d\'avant · 6 de moins'
@@ -420,6 +466,7 @@ try {
     check('11 la première ligne dit réalisées, confirmées, réservations, et la conversion sur les prix vus',
       /2 réalisée\(s\) · 3 confirmée\(s\) · 4 demande\(s\)/.test(tete) && /sur 21 visiteur\(s\)/.test(tete) && /67 % des prix vus/.test(tete), tete);
     check('11 l\'écran dit que les hôtels et le téléphone sont comptés au Centre de contrôle', /comptées par canal au Centre de contrôle/.test(zone));
+    await p.locator('.trf-tableaux > .trf-puces .trf-puce', { hasText: 'Sources' }).click();
     const colonnes = await p.evaluate(() => {
       const t = [...document.querySelectorAll('#trfZone .trf-bloc')].find(b => (b.querySelector('.trf-h2') || {}).textContent === 'Sources');
       const ligne = t && [...t.querySelectorAll('tbody tr')].find(tr => tr.querySelector('.trf-c-nom').textContent === "Lien d'un partenaire");
@@ -450,6 +497,10 @@ try {
     const srv = fauxServeur();
     const { ctx, p } = await contexte(nav, { srv, largeur: l, hauteur: h });
     await ouvrir(p);
+    const replie = await deborde(p);
+    check(`9 à ${l} px rien ne déborde, volets fermés`, replie.length === 0, replie.join(' · '));
+    if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/trafic-${l}.png`, fullPage: true });
+    await toutOuvrir(p);
     const f = await deborde(p);
     check(`9 à ${l} px rien ne déborde`, f.length === 0, f.join(' · '));
     const collees = await p.evaluate(() => {
@@ -461,7 +512,7 @@ try {
     check(`9 à ${l} px tout bouton se touche (≥ 36 px)`, pb.length === 0, pb.join(' · '));
     if (l === 390) {
       const y = await p.evaluate(() => document.querySelector('#trfZone .trf-tuiles').getBoundingClientRect().bottom);
-      check('9 à 390 px, le direct et les six chiffres du jour tiennent dans l\'écran', y <= 844, String(Math.round(y)));
+      check('9 à 390 px, le direct et les chiffres du jour tiennent dans l\'écran', y <= 844, String(Math.round(y)));
     }
     if (l >= 900) check(`9 à ${l} px les tableaux ont de vraies colonnes`, await p.evaluate(() => getComputedStyle(document.querySelector('#trfZone .trf-table thead')).display !== 'none'));
     await ctx.close();
@@ -495,8 +546,8 @@ try {
       check(`10 ${nom} : c'est bien l'ordre obtenu`, retenu === 'direct' ? ecart > 0 : ecart < 0, `direct − jour = ${ecart} ms`);
     }
     const chiffres = [];
-    for (const l of ['Visiteurs', 'Pages vues', 'Prix demandés', 'Demandes', 'Clics appel', 'Clics WhatsApp']) chiffres.push(await tuile(p, l));
-    check(`10 ${nom} : les six chiffres du jour sont ceux du serveur`, chiffres.join(' ') === '127 221 39 8 6 12', chiffres.join(' '));
+    for (const l of ['Visiteurs', 'Pages vues', 'Clics', 'Demandes']) chiffres.push(await tuile(p, l));
+    check(`10 ${nom} : les chiffres du jour sont ceux du serveur`, chiffres.join(' ') === '127 221 57 8', chiffres.join(' '));
     check(`10 ${nom} : les courses confirmées et réalisées sont dites`, /5 confirmée\(s\) et 2 réalisée\(s\)/.test(await texte(p, '#trfZone')));
     await ctx.close();
   });
@@ -616,13 +667,13 @@ try {
 
   /* ── 13. CE QUE LES CHIFFRES VEULENT DIRE (9 décembre 2026) ──
      La période et son fuseau, la date du changement de mesure, les petits
-     volumes, ce qui arrive après « Voir mon prix », la qualité du trafic, et
+     volumes, ce qui arrive après « Estimez le prix », la qualité du trafic, et
      les demandes que le SERVEUR a reçues — puis l'écran d'un serveur pas
      encore mis à jour (« hier »), qui ne doit afficher aucun faux zéro. */
   await partie('13', async () => {
     const srv = fauxServeur();
     const { ctx, p, erreurs } = await contexte(nav, { srv });
-    await ouvrir(p);
+    await ouvrir(p); await toutOuvrir(p);
     const z = (await texte(p, '#trfZone')).replace(/\s+/g, ' ');
     check('13 la période est écrite, en heure de Paris', /Période : du 15 oct\. 2026[^,]*, ?00:00 au 15 oct\. 2026[^,]*, ?14:00, heure de Paris\./.test(z), (z.match(/Période[^.]*\./) || [''])[0]);
     check('13 le changement de mesure dans la période est signalé', /La mesure a changé le 15 oct\. 2026/.test(z) && /ne pas la comparer telle quelle/.test(z));
@@ -632,7 +683,7 @@ try {
       const li = b && [...b.querySelectorAll('.trf-ligne')].find(x => x.querySelector('.trf-ligne-lib').textContent === l);
       return li ? li.querySelector('.trf-ligne-n').textContent : null;
     }, [titre, lib]);
-    const AP = 'Après « Voir mon prix »';
+    const AP = 'Après « Estimez le prix »';
     check('13 après l\'appui : 39 appuis, 7 arrêtés, 1 échec, 35 écrans, 31 avec montant, 4 à confirmer',
       [await ligne(AP, 'Visites qui ont appuyé'), await ligne(AP, 'Arrêtées par le formulaire'), await ligne(AP, 'Calcul en échec'),
        await ligne(AP, 'Écran des prix ouvert'), await ligne(AP, 'dont avec un montant')].join() === '39,7,1,35,31'
@@ -649,7 +700,7 @@ try {
     const S = 'Demandes reçues du site public';
     check('13 le serveur : 10 demandes, 8 vues par la mesure, et les 2 autres sont dites',
       (await ligne(S, 'Demandes enregistrées sur le serveur')) === '10' && (await ligne(S, 'vues par la mesure')) === '8' && /2 demande\(s\) sans geste de mesure/.test(z) && /Le Registre fait foi/.test(z));
-    check('13 un clic n\'est ni un appel ni un message', /un appui, pas un appel/.test(z) && /un appui, pas un message/.test(z));
+    check('13 un clic n\'est ni un appel ni un message', /un appui, pas un appel passé ni un message envoyé/.test(z));
     /* Un serveur pas encore mis à jour, sur une petite journée. */
     await p.locator('.trf-filtre', { hasText: 'Hier' }).click();
     await attendre(p, () => { const e = window.ELA_TRAFIC._etat; return !!e.histo.hier && !e.chargement; });

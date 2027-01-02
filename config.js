@@ -49,13 +49,86 @@
     berline: { tranches:[{km:12,prix:35},{km:22,prix:50},{km:27,prix:60},{km:32,prix:70},{km:42,prix:90}], auDela:2.50 },
     van:     { tranches:[{km:12,prix:50},{km:22,prix:80},{km:27,prix:95},{km:32,prix:110},{km:42,prix:130}], auDela:3.80 }
   };
+  /* LE REPLI SUIT LE SERVEUR (15 décembre 2026). Le serveur portait
+     Orly 70 € et CDG 80 € en berline (Réglages → Tarifs) quand ce fichier
+     et les pages disaient encore 55 € et 70 € : la page CDG annonçait 80 €,
+     le formulaire calculait 90 €. Le monitoring compare désormais les deux
+     (verifier-production.mjs, repli-grille.mjs). */
   var FORFAITS_PUBLICS = [
-    { cle:"orly",   nom:"Orly",             aeroport:"orly", prix:{ berline:55, van:80 } },
-    { cle:"cdg",    nom:"Roissy-CDG",       aeroport:"cdg",  prix:{ berline:70, van:110 } },
+    { cle:"orly",   nom:"Orly",             aeroport:"orly", prix:{ berline:70, van:90 } },
+    { cle:"cdg",    nom:"Roissy-CDG",       aeroport:"cdg",  prix:{ berline:80, van:110 } },
     { cle:"disney", nom:"Disneyland Paris", lat:48.8722, lon:2.7758, rayonKm:3,
       prix:{ berline:90, van:130 } }
   ];
-  var ACCUEIL_EUR = 10;
+  /* ═══ BERLINE ÉCO ET VAN ÉCO (2 janvier 2027) ═══
+     Deux catégories de plus, demandées par Barbaros : « tu fais exactement
+     les mêmes prix que chez Odyssée Transfer », relevés ce jour-là sur leur
+     page de tarifs. Les prix de « Berline » et « Van » ne bougent pas.
+     CE SONT DES PRIX PAR TRAJET, rien d'autre : il n'existe pas de grille
+     Éco au kilomètre, donc un trajet absent d'ici n'a pas d'Éco. Et une Éco
+     qui ne serait pas MOINS chère que la catégorie normale n'est pas
+     proposée (« prixEco », prix.js). Péages compris : le prix est fixe.
+     LA CLÉ RESTE « berline » OU « van » (l'historique, la commission et les
+     chiffres en dépendent) ; c'est « eco » et le nom qui distinguent.
+     « vers » est un sens ; « deuxSens » vaut pour les deux. */
+  var GAMMES_ECO = [
+    { cle:"berline", eco:true, nom:"Berline Éco", places:4 },
+    { cle:"van",     eco:true, nom:"Van Éco",     places:7 }
+  ];
+  /* « paris » est la commune ; un aéroport se reconnaît à ses terminaux,
+     Disneyland à un point, une ville à son nom ET à son département. */
+  var LIEUX_ECO = {
+    paris:{ paris:true }, cdg:{ aeroport:"cdg" }, orly:{ aeroport:"orly" }, beauvais:{ aeroport:"beauvais" },
+    disney:{ lat:48.8722, lon:2.7758, rayonKm:3 },
+    versailles:{ ville:"versailles", dep:"78" }, cergy:{ ville:"cergy", dep:"95" }, clamart:{ ville:"clamart", dep:"92" },
+    courbevoie:{ ville:"courbevoie", dep:"92" }, asnieres:{ ville:"asnieres-sur-seine", dep:"92" },
+    puteaux:{ ville:"puteaux", dep:"92" }, montrouge:{ ville:"montrouge", dep:"92" },
+    neuillymarne:{ ville:"neuilly-sur-marne", dep:"93" }, saintdenis:{ ville:"saint-denis", dep:"93" },
+    noisy:{ ville:"noisy-le-grand", dep:"93" }, villeparisis:{ ville:"villeparisis", dep:"77" }, plailly:{ ville:"plailly", dep:"60" }
+  };
+  var TRAJETS_ECO = [
+    { de:"paris", vers:"paris", berline:40, van:55 },
+    { de:"paris", vers:"orly", deuxSens:true, berline:55, van:80 },
+    { de:"cdg", vers:"paris", deuxSens:true, berline:69, van:90 },
+    { de:"paris", vers:"disney", deuxSens:true, berline:75, van:110 },
+    { de:"paris", vers:"beauvais", deuxSens:true, berline:139, van:190 },
+    { de:"cdg", vers:"orly", deuxSens:true, berline:75, van:110 },
+    { de:"cdg", vers:"disney", deuxSens:true, berline:69, van:95 },
+    { de:"orly", vers:"disney", deuxSens:true, berline:79, van:119 },
+    { de:"cdg", vers:"beauvais", deuxSens:true, berline:139, van:190 },
+    { de:"beauvais", vers:"disney", deuxSens:true, berline:169, van:209 },
+    { de:"orly", vers:"beauvais", deuxSens:true, berline:179 },
+    { de:"paris", vers:"versailles", deuxSens:true, berline:60, van:85 },
+    { de:"paris", vers:"cergy", deuxSens:true, berline:70, van:90 },
+    { de:"paris", vers:"plailly", deuxSens:true, berline:75, van:110 },
+    { de:"cdg", vers:"cergy", berline:80, van:120 },
+    { de:"cergy", vers:"cdg", berline:80 },
+    { de:"cdg", vers:"plailly", deuxSens:true, berline:55, van:70 },
+    { de:"saintdenis", vers:"cdg", berline:50 },
+    { de:"noisy", vers:"cdg", berline:65 },
+    { de:"orly", vers:"clamart", berline:50, van:65 },
+    { de:"orly", vers:"montrouge", deuxSens:true, berline:50 },
+    { de:"orly", vers:"puteaux", berline:60 },
+    { de:"orly", vers:"courbevoie", deuxSens:true, berline:60, van:80 },
+    { de:"orly", vers:"asnieres", deuxSens:true, berline:60, van:85 },
+    { de:"orly", vers:"neuillymarne", deuxSens:true, berline:60, van:80 },
+    { de:"orly", vers:"villeparisis", deuxSens:true, berline:85, van:135 }
+  ];
+  /* ═══ BERLINE ET VAN À PRIX FIXE HORS PARIS (2 janvier 2027) ═══
+     Au kilomètre, Beauvais sortait bien plus cher que chez Odyssée et Blue
+     Van. Mêmes règles que les Éco : un prix par trajet, péages compris.
+     Comme tout ce fichier, c'est le REPLI : Réglages → Prix les change
+     (« trajets » de grille_publique), et peut donner un prix fixe à tout
+     trajet de TRAJETS_ECO. Une gamme absente suit la distance. */
+  var TRAJETS_FIXES = [
+    { de:"paris", vers:"beauvais", deuxSens:true, berline:170, van:230 },
+    { de:"cdg", vers:"beauvais", deuxSens:true, berline:170, van:230 },
+    { de:"beauvais", vers:"disney", deuxSens:true, berline:200, van:260 }
+  ];
+  /* L'ACCUEIL EST COMPRIS, SANS SUPPLÉMENT (16 décembre 2026, Barbaros :
+     « supprime les 10 € de la pancarte, c'est inclus dans le prix »),
+     aéroports et grandes gares, berline et van. La pancarte reste. */
+  var ACCUEIL_EUR = 0;
   var LE_BOURGET = { lat:48.9694, lon:2.4414 };
   var RAYON_AEROPORT_ACCUEIL_KM = 3, RAYON_GARE_KM = 0.4;
   var GRANDES_GARES = [
@@ -81,6 +154,10 @@
     GAMMES: GAMMES,
     GRILLE_PUBLIQUE: GRILLE_PUBLIQUE,
     FORFAITS_PUBLICS: FORFAITS_PUBLICS,
+    GAMMES_ECO: GAMMES_ECO,
+    LIEUX_ECO: LIEUX_ECO,
+    TRAJETS_ECO: TRAJETS_ECO,
+    TRAJETS_FIXES: TRAJETS_FIXES,
     ACCUEIL_EUR: ACCUEIL_EUR,
     LE_BOURGET: LE_BOURGET,
     RAYON_AEROPORT_ACCUEIL_KM: RAYON_AEROPORT_ACCUEIL_KM,

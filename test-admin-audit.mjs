@@ -70,7 +70,7 @@ async function ouvrir({ largeur = 390, local = JEU, carnet = CARNET, extra = {} 
   await ctx.addInitScript(({ local, carnet, extra }) => {
     if (sessionStorage.getItem('__pose')) return;
     sessionStorage.setItem('__pose', '1');
-    localStorage.setItem('ela_nuage_session', JSON.stringify({ access_token: 'JETON', refresh_token: 'R', user: { id: 'u-barbaros' } }));
+    localStorage.setItem('ela_cartes', 'toutes'); localStorage.setItem('ela_nuage_session', JSON.stringify({ access_token: 'JETON', refresh_token: 'R', user: { id: 'u-barbaros' } }));
     localStorage.setItem('ela_bookings', JSON.stringify(local));
     localStorage.setItem('ela_chauffeurs', JSON.stringify(carnet));
     for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);

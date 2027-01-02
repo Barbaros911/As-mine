@@ -250,7 +250,7 @@ partenaire sa page, son QR code et son espace réception (B2B). **Depuis le
   « canal »** ; « suivi » = humain. **« Prix annoncé à l'avance » pour vendre** ;
   « ferme » reste au contrat (bon confirmé, « Confirmer », CGV). Rien sous le logo.
 - Le chauffeur est « professionnel indépendant, sous sa propre carte
-  professionnelle et son assurance » (CGV art. 8) : jamais « taxi » ni « VTC »,
+  professionnelle et son assurance » (CGV art. 8) : jamais « taxi » (« VTC » permis depuis le 29/12/2026),
   aucun contrôle de papiers promis, jamais « WhatsApp ou SMS ».
 - **Accueil** : aucun bouton dans le bandeau ; le menu « Professionnels » et la
   ligne `.pro-bloc` mènent à `/professionnels/` ; `#modele` n'est qu'une

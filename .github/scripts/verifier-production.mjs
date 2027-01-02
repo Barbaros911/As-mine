@@ -34,7 +34,7 @@
       parfaitement et ne fait plus rien au clic.
 
    4. CE QUI PERMET DE RÉSERVER EST BIEN LÀ. Deux adresses et le bouton
-      « Voir mon prix ». Sans eux la page est en ligne et ne sert à rien
+      « Estimez le prix ». Sans eux la page est en ligne et ne sert à rien
       — et c'est exactement ce qu'un contrôle de code HTTP ne voit pas.
 
    5. LA DÉMO DES PROFESSIONNELS RESTE FERMÉE. Sans session, elle renvoie
@@ -71,6 +71,10 @@ import { writeFileSync } from "node:fs";
 import { chercher, exempte } from "./textes-interdits.mjs";
 import { auditerIndexation, lecteurHttp } from "./seo-indexation.mjs";
 import { sonderReservation, relancerErreurTechnique } from "./sonde-reservation.mjs";
+import { ecartsRepli } from "./repli-grille.mjs";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import { chargerLangues, chemin as cheminLangue, PAGES as PAGES_LANGUES } from "./construire-langues.mjs";
 
 const args = process.argv.slice(2);
 const BASE = (args.find((a) => !a.startsWith("--")) || "https://elatransfer.com/").replace(/\/*$/, "/");
@@ -142,11 +146,22 @@ const PAGES = [
      l'accueil (le repli « adresse inconnue » de Cloudflare jusqu'au 18/10) répondrait 200
      avec la marque dans le titre. Les pages françaises sont visées à
      l'adresse que Cloudflare sert, sans « .html ». */
-  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-orly-transfer/"]
+  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "paris-transfer-rates/", "paris-airport-guide/", "cdg-to-disneyland-paris-transfer/", "orly-to-disneyland-paris-transfer/", "paris-to-disneyland-paris-transfer/", "beauvais-to-disneyland-paris-transfer/", "gare-du-nord-to-disneyland-paris-transfer/", "cdg-orly-transfer/", "beauvais-airport-transfer-paris/", "paris-train-station-transfer/", "paris-private-driver/"]
     .map((c) => ({ chemin: "en/" + c, quoi: `la page anglaise /en/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/en/${c}">`, robots: "index" })),
-  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "chauffeur-prive-paris"]
+  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "tarifs-transferts-paris", "guide-aeroport-paris-disneyland", "transfert-cdg-disneyland", "transfert-orly-disneyland", "transfert-paris-disneyland", "transfert-beauvais-disneyland", "transfert-gare-du-nord-disneyland", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris", "vtc-autour-de-moi"]
     .map((c) => ({ chemin: c, quoi: `la page fran\u00e7aise /${c}`, titre: "Elatransfer",
+      marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
+  ...["", "traslado-aeropuerto-cdg-paris/", "traslado-aeropuerto-orly-paris/", "traslado-aeropuerto-beauvais-paris/", "traslado-disneyland-paris/"]
+    .map((c) => ({ chemin: "es/" + c, quoi: `la page espagnole /es/${c}`, titre: "Elatransfer",
+      marqueur: `<link rel="canonical" href="https://elatransfer.com/es/${c}">`, robots: "index" })),
+  /* Fabriquées à la construction par construire-grand-public.mjs. */
+  ...["trajets/", "vehicules/", "guides/arrivee-aeroport-paris/", "guides/disneyland-enfants-bagages/", "en/routes/", "en/vehicles/", "en/guides/paris-airport-arrival/", "en/guides/disneyland-with-children/"]
+    .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",
+      marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
+  /* LES PAGES EN HUIT LANGUES (29 décembre 2026) : la liste vient de langues/. */
+  ...(await chargerLangues(fileURLToPath(new URL("../../", import.meta.url)))).flatMap((L) => PAGES_LANGUES.map((p) => cheminLangue(L, p).slice(1)))
+    .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
   { chemin: "demo/hotel/", quoi: "la d\u00e9mo h\u00f4tel (vue client)", titre: "D\u00e9monstration", espace: "demo",
     marqueur: "html.demo-attente body{visibility:hidden}", robots: "noindex" },
@@ -167,7 +182,7 @@ function indexable(html, entete) {
 const INDISPENSABLES = [
   { sel: "#depart", quoi: "le champ de départ" },
   { sel: "#arrivee", quoi: "le champ d'arrivée" },
-  { sel: '[data-t="btn_prix"]', quoi: "le bouton « Voir mon prix »" },
+  { sel: '[data-t="btn_prix"]', quoi: "le bouton « Estimez le prix »" },
 ];
 
 const origine = new URL(BASE).origin;
@@ -290,6 +305,62 @@ try {
 } catch (e) {
   relancerErreurTechnique(e);
   ko(`contr\u00f4le d'indexation impossible : ${e.message}`);
+}
+
+/* ---- 1 quinquies. Le prix écrit sur les pages est celui du serveur ----
+   15 décembre 2026 (repli-grille.mjs). Les pages CDG, Orly et Disneyland
+   écrivent en dur le repli de config.js ; le formulaire calcule avec la
+   grille du serveur. Le serveur portait CDG 80 € quand la page disait
+   70 € + accueil : on compare le config.js SERVI à la grille du serveur,
+   en lecture seule (la vue publique que lit déjà chaque page). Appelle le
+   vrai serveur : sauté avec « --sans-sonde », comme la sonde. */
+/* ---- 1 quinquies bis. LE CALCUL DES DISTANCES RÉPOND ------------------
+   2 janvier 2027 : OpenRouteService avait fermé son ancienne adresse depuis
+   cinq semaines sans que rien ne le dise. Le site tournait sur le serveur
+   de démonstration d'OSRM et ne voyait plus les péages. On appelle le
+   service que la page SERVIE appelle, avec sa clé, sur Roissy → Châtelet. */
+if (!SANS_SONDE) {
+  console.log("\nLe calcul des distances (premier service de la chaîne) :");
+  try {
+    const src = await (await fetch(BASE + "itineraire-partage.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const adr = (src.match(/var ADRESSE_ORS = "([^"]+)"/) || [])[1], cle = (src.match(/var CLE_ORS = "([^"]+)"/) || [])[1];
+    if (!adr || !cle) ko("adresse ou clé d'OpenRouteService absente de /itineraire-partage.js");
+    else {
+      const r = await fetch(adr + "/v2/directions/driving-car/geojson?api_key=" + encodeURIComponent(cle), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coordinates: [[2.5717, 49.004], [2.347, 48.859]], instructions: false, extra_info: ["tollways"] }) });
+      const d = await r.json().catch(() => null), p = d && d.features && d.features[0] && d.features[0].properties;
+      const km = p && p.summary ? p.summary.distance / 1000 : 0;
+      if (!r.ok || !(km > 20 && km < 60)) ko(`OpenRouteService répond ${r.status} (${km.toFixed(1)} km) — le site se rabat sur OSRM, sans détecter les péages`);
+      else if (!(p.extras && p.extras.tollways)) ko("OpenRouteService ne dit plus rien des péages");
+      else ok(`OpenRouteService répond — Roissy → Châtelet, ${km.toFixed(1)} km, péages lus`);
+    }
+  } catch (e) {
+    relancerErreurTechnique(e);
+    ko(`OpenRouteService injoignable : ${e.message}`);
+  }
+}
+
+if (!SANS_SONDE) {
+  console.log("\nLe prix de repli (config.js, pages CDG/Orly/Disney) et la grille du serveur :");
+  try {
+    const bac = { window: {} };
+    const rc = await fetch(BASE + "config.js?t=" + Date.now(), { cache: "no-store" });
+    vm.runInNewContext(await rc.text(), bac);
+    /* Le serveur et la clé publique sont lus dans prix-forfaits.js SERVI :
+       la porte même qu'emprunte la page, et aucune clé écrite ici. */
+    const pf = await (await fetch(BASE + "prix-forfaits.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const url = (pf.match(/SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1], cle = (pf.match(/SUPABASE_CLE\s*=\s*"([^"]+)"/) || [])[1];
+    if (!url || !cle) throw new Error("serveur ou clé publique introuvables dans /prix-forfaits.js");
+    const rg = await fetch(url + "/rest/v1/grille_publique?select=valeur", { headers: { apikey: cle } });
+    const lignes = rg.ok ? await rg.json() : null;
+    const ecarts = ecartsRepli(bac.window.ELA_CONFIG, Array.isArray(lignes) && lignes[0] ? lignes[0].valeur : null);
+    if (!ecarts.length) ok("le repli de config.js (et donc le prix écrit sur les pages) est la grille du serveur");
+    else for (const x of ecarts) ko(`prix écrit ≠ prix calculé \u2014 ${x} : aligner config.js et les pages, ou corriger Réglages → Tarifs`);
+  } catch (e) {
+    relancerErreurTechnique(e);
+    ko(`comparaison du repli et de la grille du serveur impossible : ${e.message}`);
+  }
 }
 
 /* ---- 1 ter. L'ancienne règle de paiement n'est pas en ligne ----------
