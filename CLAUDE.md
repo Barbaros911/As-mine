@@ -14,10 +14,8 @@ Ce fichier est lu automatiquement au début de chaque session sur ce dépôt.
 > `memoire/`, un fichier par sujet, cité au bout de chaque section. On ne
 > l'ouvre que si le sujet revient.
 >
-> **CE FICHIER A UN PLAFOND, et il ne monte jamais.** Il a fait 455 Ko le
-> 4 octobre 2026, encore 285 Ko le 21, lus en entier avant chaque réponse ;
-> le rangement du 22 octobre l'a ramené à moins de 60 Ko (Barbaros : « comme
-> un expert »). `test-doc.mjs` refuse qu'il regrossisse : pour y écrire, on
+> **CE FICHIER A UN PLAFOND, et il ne monte jamais.** Il a fait 455 Ko ; le
+> rangement du 22/10/2026 l'a ramené sous 60. `test-doc.mjs` refuse qu'il regrossisse : pour y écrire, on
 > range d'abord le sujet qu'on touche, **dans la même PR**. Une règle tient en
 > une à trois lignes ; ce qui dépasse est de l'histoire.
 >
@@ -66,8 +64,7 @@ Histoire : `memoire/methode-de-travail.md`.
 - **Une tâche = une branche courte partie du dernier `main`**, PR vers `main`
   (`TEAM_RULES.md` §2). Plus d'`ai-dev`, ni d'aucune branche d'intégration.
 - **Une fusion se juge sur `git diff main...branche`, jamais sur un compte de
-  commits** (« deux commits d'avance » cachait une branche qui aurait effacé le
-  site). Toute branche nommée ici doit exister. `memoire/branches.md`.
+  commits**. Toute branche nommée ici doit exister. `memoire/branches.md`.
 - `main` est protégée par un ruleset dont `.github/ruleset-main.json` est la
   cible ; `protections-main.yml` compare chaque jour. Compter ~15 min de CI.
 - Vérifier `git branch --show-current` avant `git push`. **Ne jamais committer
@@ -88,8 +85,7 @@ Histoire : `memoire/methode-de-travail.md`.
   modules de Node : `pages.yml` n'installe rien avant `construire.sh`.
 - **Cloudflare sert le site** (`wrangler.jsonc`, branche `main`,
   `sh construire.sh`, dossier `site`) : `CLOUDFLARE.md`. `_headers` et
-  `_redirects` n'agissent que là. Cloudflare tombe aussi : ne pas le vendre
-  comme une immunité.
+  `_redirects` n'agissent que là.
 - **Le domaine est chez Cloudflare ; le courrier reste chez IONOS** (MX
   `mx00`/`mx01.ionos.fr`, SPF) : **ne jamais toucher ces lignes**, ni
   `google-site-verification`. `memoire/cloudflare-dns.md`.
@@ -186,7 +182,7 @@ groupe WhatsApp de plus de 800 chauffeurs. Ne plus lui redemander.
 - **Ce qui bloque et ne se code pas** : SIRET, RC Pro de la centrale,
   déclaration d'activité (L3142-2), papiers des chauffeurs versés au carnet,
   médiateur de la consommation, informations de l'éditeur dans les mentions.
-- L'ancien site (août–septembre 2026) : `memoire/ancien-site.md`. Les règles
+- L'ancien site (2026) : `memoire/ancien-site.md`. Les règles
   générales telles qu'écrites avant le rangement : `memoire/regles-generales.md`.
 
 ---
@@ -237,7 +233,10 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 - TVA 10 % incluse. Le prix est **annoncé avant**, **ferme à la confirmation**.
 - **TOUCHER AU PRIX VEUT DIRE TOUCHER AUX CGV**, dans les deux langues, **sans
   y écrire un chiffre**, et leur date change avec elles.
-- **Plus de prix par page** (`prix_pages`) : une page ne change pas le prix.
+- **Plus de prix par page** : une page ne change pas le prix.
+- **Berline Éco, Van Éco** (2/1/2027) : prix fixes par trajet, ceux d'Odyssée
+  (`TRAJETS_ECO`), péages compris, proposées si moins chères, jamais aux
+  hôtels ; même clé, plus `eco`. `test-eco.mjs`, `memoire/gammes-eco.md`.
 - **Les règles du prix vivent dans `prix.js`**, sans état : le moteur lui
   passe les tarifs en vigueur ; `test-prix.mjs` les éprouve sans navigateur.
   `prixSitePublic()` sert le client ET « Saisir par téléphone » ; l'étiquette
@@ -266,8 +265,7 @@ Histoire : `memoire/prix-toutes-distances.md`.
 
 ## Le tunnel du client
 
-- **Deux gammes**, `berline` et `van` : ces clés ne changent jamais
-  (historique). **Deux langues**, écrites à la main, jamais de
+- **Deux clés**, `berline` et `van`, ne changent jamais (historique). **Deux langues**, écrites à la main, jamais de
   traduction automatique sur un site où le prix engage ; `data-t` et
   `data-t-aria` se traduisent tous les deux. **Le dictionnaire vit dans
   `textes.js`**, données seules, avant le moteur ; `test-textes.mjs` exige
@@ -287,6 +285,8 @@ Histoire : `memoire/prix-toutes-distances.md`.
   ou d'une grande gare, sans case à cocher. **Pages des hôtels : LA PANCARTE
   EST UNE OPTION À 10 €** (`OPTION_PANCARTE_EUR`), jamais cochée d'avance
   (L224-76). Les deux dans `jugerPancarte()`.
+- **`?de=` et `?vers=`** (liste fermée : aéroports, gares, Paris, Disneyland)
+  pré-remplissent. `test-public-prefill.mjs`.
 - **Un seul champ pour le vol ou le train**, dont le libellé change ;
   `estGare()` lit le type du lieu (`railway=station`), jamais le mot « gare »
   dans l'adresse. La course porte `train`.
@@ -797,7 +797,7 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   `/professionnels/`. Le titre dit le métier ; jamais « solution »,
   « mobilité », « plateforme », « conciergerie », « canal » ; « Prix annoncé à
   l'avance » pour vendre ; le chauffeur, « professionnel indépendant, sous sa
-  propre carte professionnelle et son assurance », jamais « taxi »,
+  propre carte professionnelle et son assurance », jamais un taxi,
   **sans contrôle de papiers promis** ; aucun client cité ; « Mise en place
   gratuite » tant qu'aucun hôtel ne paie ; ni « Elatransfer Pro » ni sélecteur
   sans compte pro. `test-public-textes.mjs`. `memoire/textes-publics.md`,
@@ -834,8 +834,8 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   `memoire/seo-indexation.md`.
 - **Pages FR** : liens légaux, barre du pouce, sans commentaire HTML ;
   forfaits serveur (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
-- **Mots-clés** : « VTC » permis en français, espagnol ; jamais
-  « taxi » ni « cab » (DGCCRF). Siège enfant : par WhatsApp, téléphone.
+- **Mots-clés** : « VTC » permis en français, espagnol ; « taxi »
+  pour comparer, jamais en titre, adresse ni H1. Siège enfant : par WhatsApp, téléphone.
   `/es/` : formulaire anglais. `memoire/mots-cles.md`.
 
 ## Les outils internes : pilotage, démo, trafic

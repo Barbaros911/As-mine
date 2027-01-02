@@ -190,6 +190,20 @@ for (const page of ['tarifs-transferts-paris.html', 'en/paris-transfer-rates/ind
   if (/tarifs|rates/.test(page)) check(`${page} : toutes les tranches de la grille`,
     CONFIG.GRILLE_PUBLIQUE[GAMMES[0]].tranches.every(t => html.includes(`<tr data-km="${t.km}">`)));
 }
+/* LES PRIX ÉCO ÉCRITS DANS LES PAGES (2 janvier 2027) : chacun est marqué
+   « data-eco="départ arrivée gamme" » et vaut celui de config.js. Un prix
+   Éco sans sa marque serait un chiffre que personne ne relit. */
+{
+  const eco = (a, b, g) => { const x = CONFIG.TRAJETS_ECO.find(t => (t.de === a && t.vers === b) || (t.deuxSens && t.de === b && t.vers === a)); return x && x[g]; };
+  let vus = 0;
+  for (const page of [...fs.readdirSync('.').filter(f => f.endsWith('.html')), ...fs.readdirSync('en').map(d => `en/${d}/index.html`).filter(f => fs.existsSync(f))]) {
+    const html = fs.readFileSync(page, 'utf8'), f = page.startsWith('en/') ? eurosEn : euros;
+    const marques = [...html.matchAll(/data-eco="(\w+) (\w+) (berline|van)">([^<]*)</g)]; vus += marques.length;
+    const faux = marques.filter(([, a, b, g, lu]) => lu.replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') !== f(eco(a, b, g)).replace(/\s/g, ' '));
+    if (marques.length) check(`${page} : chaque prix Éco est celui de config.js`, !faux.length, faux.map(x => x[0]).join(' '));
+  }
+  check('les pages annoncent bien des prix Éco', vus >= 50, String(vus));
+}
 /* L'ACCUEIL À 0 € N'EST JAMAIS UN SUPPLÉMENT (2 janvier 2027) : la page
    Disneyland disait encore « s'ajoute au forfait » après le 16 décembre,
    quand la page Gare et le formulaire le comptaient compris. */

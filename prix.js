@@ -151,6 +151,37 @@
     return base + (accueilAuDepart(depart) ? tarifs.accueil : 0);
   }
 
+  /* ═══ BERLINE ÉCO ET VAN ÉCO ═══
+     Un prix fixe par trajet (TRAJETS_ECO, config.js), jamais un calcul.
+     Rend null — et la catégorie ne se montre pas — quand le trajet n'est pas
+     dans la table, ou quand l'Éco ne serait pas moins chère que la même
+     catégorie au prix normal : personne ne comprendrait une « Éco » plus
+     chère. Les aéroports et Disneyland se jugent avant la commune. */
+  function lieuEco(l){
+    if(!l || typeof l.lat !== "number" || typeof l.lon !== "number" || (l.pays || "FR") !== "FR") return "";
+    var L = C.LIEUX_ECO, cles = Object.keys(L), i, k, z;
+    for(i = 0; i < cles.length; i++){
+      k = cles[i]; z = L[k];
+      if((z.aeroport || z.rayonKm) && zoneForfait([z], l)) return k;
+    }
+    if(estParis(l)) return "paris";
+    var ville = sansAccents(l.ville).replace(/[\s']+/g, "-"), cp = String(l.codePostal || "");
+    for(i = 0; i < cles.length; i++){
+      z = L[cles[i]];
+      if(z.ville && ville === z.ville && cp.slice(0, 2) === z.dep) return cles[i];
+    }
+    return "";
+  }
+  function prixEco(tarifs, g, km, depart, arrivee){
+    var a = lieuEco(depart), b = lieuEco(arrivee);
+    if(!a || !b) return null;
+    var t = C.TRAJETS_ECO.filter(function(x){
+      return (x.de === a && x.vers === b) || (x.deuxSens && x.de === b && x.vers === a);
+    })[0];
+    var p = t && t[g.cle];
+    return typeof p === "number" && p < prixSitePublic(tarifs, g, km, depart, arrivee) ? p : null;
+  }
+
   /* ═══ LA GRILLE DU SERVEUR, ET SA SEULE PORTE ═══
      Format de la ligne « grille_publique » (centimes, entiers) :
        { "tranches_km":[12,22,27,32,42],
@@ -263,6 +294,7 @@
     departGrandeGare: departGrandeGare,
     accueilAuDepart: accueilAuDepart,
     prixSitePublic: prixSitePublic,
+    prixEco: prixEco,
     grilleValide: grilleValide,
     grilleEnCentimes: grilleEnCentimes,
     destDuPoint: destDuPoint

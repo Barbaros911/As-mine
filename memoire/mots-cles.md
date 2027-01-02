@@ -11,7 +11,18 @@ relevées depuis cette session. Elles prouvent qu'une formulation **est tapée**
 elles ne donnent **ni volume, ni position**. Le volume demande Search Console ou
 l'outil de mots-clés de Google Ads.
 
-## « Taxi » et « cab » : analysés, jamais ciblés
+## « Taxi » : pour comparer, jamais pour se nommer (2 janvier 2027)
+
+Barbaros : « Utilise taxi, c'est pas grave. » Sept pages françaises et sept
+anglaises ont un encart « Taxi ou VTC : ce qui change ». Ce qui reste interdit, et
+pourquoi : le mot dans le titre, la description, l'adresse, le H1, les données
+structurées ou une annonce, parce que c'est exactement ce que l'enquête
+ci-dessous visait. Une page qui écrit « taxi » dit aussi « Elatransfer n'est pas
+une compagnie de taxis » (`test-nouveau-bascule.mjs`). Aucun montant de taxi
+n'est écrit : les forfaits de l'État changent par arrêté. Les pages espagnoles,
+des huit autres langues et l'espace Professionnels n'ont pas bougé.
+
+## « Taxi » et « cab » : ce qu'avait dit l'analyse de décembre
 
 - La DGCCRF a contrôlé en 2022 les opérateurs « se référençant sur les moteurs
   de recherches par des mots clefs génériques de taxi » sans autorisation, et
@@ -20,7 +31,7 @@ l'outil de mots-clés de Google Ads.
   vu dans un seul extrait Légifrance, non recoupé, ne pas le citer. Le tout lu
   dans des extraits de recherche, pages non ouvertes (réseau).
 - Donc : ni titre, ni adresse, ni balise, ni texte alternatif, ni page
-  « taxi ou chauffeur », ni mot-clé d'annonce. La règle du site ne bouge pas.
+  « taxi ou chauffeur », ni mot-clé d'annonce.
 - La même intention se prend par ses équivalents exacts : lieu + trajet,
   prix annoncé, van, « airport pickup », « car service », « private driver ».
 
