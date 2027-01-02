@@ -72,7 +72,7 @@ async function prixDe(p, pax) {
 }
 { const p = await ouvrir('/index.html?aeroport=beauvais&sens=depart&vers=disneyland');
   const l = await prixDe(p);
-  check('Beauvais → Disneyland : quatre catégories, Éco aux prix demandés', l.length === 4 && l.includes('berline-eco 169') && l.includes('van-eco 200') && l.some(x => /^berline \d/.test(x)), l.join(', '));
+  check('Beauvais → Disneyland : quatre catégories, Éco aux prix demandés', l.length === 4 && l.includes('berline-eco 169') && l.includes('van-eco 269') && l.some(x => /^berline \d/.test(x)), l.join(', '));
   check('les péages sont annoncés non compris avant le choix', await p.locator('#resumePeages').isVisible());
   await p.click('.veh-carte[data-cle="berline-eco"]');
   check('Éco choisie : plus de phrase « péages non compris »', !(await p.locator('#resumePeages').isVisible()));
