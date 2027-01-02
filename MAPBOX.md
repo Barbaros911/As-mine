@@ -7,14 +7,15 @@ seule de ce que le client paie — et **le prix est ferme** : annoncé,
 accepté, encaissé tel quel. Une distance fausse n'est pas une gêne
 d'affichage, c'est une course à perte ou un prix dont il faut se dédire.
 
-## Les quatre niveaux, dans l'ordre
+## Les cinq niveaux, dans l'ordre
 
 | | Service | Quand il sert | Quota gratuit |
 |---|---|---|---|
 | 1 | **Mapbox** | si `CLE_MAPBOX` est remplie | 100 000 / mois |
 | 2 | **OpenRouteService** | si `CLE_ORS` est remplie | 2 000 / jour |
 | 3 | **OSRM** | sinon, ou si les précédents refusent | serveur de démo |
-| 4 | **Vol d'oiseau × 1,3** | les trois à terre, course marquée « ≈ » | — |
+| 4 | **IGN (Géoplateforme)** | les trois précédents refusent, France seulement | service public, sans clé |
+| 5 | **Vol d'oiseau × 1,3** | les quatre à terre, course marquée « ≈ » | — |
 
 **Chaque niveau rattrape le précédent, et c'est tout l'intérêt.** Trois
 serveurs indépendants qui tombent le même jour, c'est autrement moins
@@ -43,7 +44,7 @@ restreint pas** — c'est un identifiant de compte.
 
 **Ce qu'il faut savoir, donc :** si le quota se vide sans raison, c'est
 qu'elle a été reprise par quelqu'un. La manœuvre est simple — en
-régénérer une sur openrouteservice.org et la remplacer dans `index.html`.
+régénérer une sur account.heigit.org et la remplacer dans `index.html`.
 Le site continue de fonctionner entre-temps : OSRM prend le relais.
 
 ## Le trafic en temps réel — ce qui est possible, ce qui ne l'est pas
@@ -102,7 +103,7 @@ où on le voudra des **tuiles de carte** dont l'usage commercial est permis
 - **Ne pas retirer le « ≈ ».** Il est sur la mesure *et* sur le prix, et
   c'est sur le prix qu'il compte — c'est le montant que le client regarde.
 - **Ne pas mettre une réponse d'itinéraire en cache.** `api.mapbox.com` et
-  `api.openrouteservice.org` sont dans les hôtes exclus de `sw.js` : une
+  `api.heigit.org` sont dans les hôtes exclus de `sw.js` : une
   réponse gardée resservirait la distance d'une course à une autre.
 - **Ne pas inverser les coordonnées d'ORS.** Il prend `lon,lat`, l'ordre
   inverse de l'habitude, dans deux paramètres séparés. Inversé, la course
@@ -112,7 +113,7 @@ où on le voudra des **tuiles de carte** dont l'usage commercial est permis
   `lireRouteORS()` lève une erreur : un zéro passerait pour une course de
   0 km et sortirait au prix plancher sur un Paris → Roissy.
 - **Toute nouvelle suite de tests qui simule OSRM doit couper ORS**
-  (`route('**://api.openrouteservice.org/**', r => r.abort())`). Sinon
+  (`route('**://api.heigit.org/**', r => r.abort())`). Sinon
   elle dépend du fait qu'ORS soit injoignable, et sur un poste relié à
   Internet elle interroge le vrai service — les prix vérifiés au centime
   tombent alors à côté.

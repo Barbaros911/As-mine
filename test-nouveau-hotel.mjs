@@ -97,7 +97,8 @@ await ctx.route('**://router.project-osrm.org/**', r => {
   return r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})});
 });
-await ctx.route('**://api.openrouteservice.org/**', r => r.abort());
+await ctx.route('**://api.heigit.org/**', r => r.abort());
+await ctx.route('**://data.geopf.fr/**', r => r.abort());
 /* L'admin (plus bas) entre par le banc partagé ; Supabase est coupé pour le reste. */
 await routerAuth(ctx, r => r.abort());
 

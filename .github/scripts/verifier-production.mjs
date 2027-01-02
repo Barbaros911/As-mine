@@ -310,6 +310,33 @@ try {
    70 € + accueil : on compare le config.js SERVI à la grille du serveur,
    en lecture seule (la vue publique que lit déjà chaque page). Appelle le
    vrai serveur : sauté avec « --sans-sonde », comme la sonde. */
+/* ---- 1 quinquies bis. LE CALCUL DES DISTANCES RÉPOND ------------------
+   2 janvier 2027 : OpenRouteService avait fermé son ancienne adresse depuis
+   cinq semaines sans que rien ne le dise. Le site tournait sur le serveur
+   de démonstration d'OSRM et ne voyait plus les péages. On appelle le
+   service que la page SERVIE appelle, avec sa clé, sur Roissy → Châtelet. */
+if (!SANS_SONDE) {
+  console.log("\nLe calcul des distances (premier service de la chaîne) :");
+  try {
+    const src = await (await fetch(BASE + "itineraire-partage.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const adr = (src.match(/var ADRESSE_ORS = "([^"]+)"/) || [])[1], cle = (src.match(/var CLE_ORS = "([^"]+)"/) || [])[1];
+    if (!adr || !cle) ko("adresse ou clé d'OpenRouteService absente de /itineraire-partage.js");
+    else {
+      const r = await fetch(adr + "/v2/directions/driving-car/geojson?api_key=" + encodeURIComponent(cle), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coordinates: [[2.5717, 49.004], [2.347, 48.859]], instructions: false, extra_info: ["tollways"] }) });
+      const d = await r.json().catch(() => null), p = d && d.features && d.features[0] && d.features[0].properties;
+      const km = p && p.summary ? p.summary.distance / 1000 : 0;
+      if (!r.ok || !(km > 20 && km < 60)) ko(`OpenRouteService répond ${r.status} (${km.toFixed(1)} km) — le site se rabat sur OSRM, sans détecter les péages`);
+      else if (!(p.extras && p.extras.tollways)) ko("OpenRouteService ne dit plus rien des péages");
+      else ok(`OpenRouteService répond — Roissy → Châtelet, ${km.toFixed(1)} km, péages lus`);
+    }
+  } catch (e) {
+    relancerErreurTechnique(e);
+    ko(`OpenRouteService injoignable : ${e.message}`);
+  }
+}
+
 if (!SANS_SONDE) {
   console.log("\nLe prix de repli (config.js, pages CDG/Orly/Disney) et la grille du serveur :");
   try {

@@ -34,7 +34,8 @@ await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'a
    d'ici — et sur une machine reliée à Internet elle interrogerait le vrai
    service, avec une vraie distance, et les prix vérifiés plus bas ne
    tomberaient plus juste. On le coupe donc explicitement. */
-await p.route('**://api.openrouteservice.org/**', r => r.abort());
+await p.route('**://api.heigit.org/**', r => r.abort());
+await p.route('**://data.geopf.fr/**', r => r.abort());
 /* Le tarif se lit sur le vrai serveur au chargement. Sans cette coupure, la
    suite comparerait les prix de la production — que Barbaros change depuis
    l'admin — aux valeurs calculées ici sur le repli GAMMES. */

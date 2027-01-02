@@ -41,7 +41,8 @@ await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'a
    d'ici — et sur une machine reliée à Internet elle interrogerait le vrai
    service, avec une vraie distance, et les prix vérifiés plus bas ne
    tomberaient plus juste. On le coupe donc explicitement. */
-await p.route('**://api.openrouteservice.org/**', r => r.abort());
+await p.route('**://api.heigit.org/**', r => r.abort());
+await p.route('**://data.geopf.fr/**', r => r.abort());
 /* LE SERVEUR EST SIMULÉ (16 décembre 2026) : sans cela, la demande partait
    vers la vraie fonction de dépôt, qui la refuse (origine 127.0.0.1) ; la
    course restait « Envoi à vérifier », jamais demandée à « etat-course »,
