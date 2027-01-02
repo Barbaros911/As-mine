@@ -103,8 +103,7 @@ Histoire : `memoire/methode-de-travail.md`.
   étape ; toute page ou script publié ajouté entre dans sa liste.
   `memoire/commentaires-en-ligne.md`.
 - **Toujours construire avant de capturer** : `index.html` seul n'a pas la
-  façade (`application-facade.css`) et ressemble à un autre site. Ce qu'on
-  montre est fabriqué au moment où on le montre.
+  façade (`application-facade.css`) et ressemble à un autre site.
 - **Incrémenter `CACHE` dans `sw.js` à chaque changement visible** : les
   téléphones qui ont installé l'application gardent le reste (la CI le vérifie
   pour les fichiers « cache d'abord »). `NOS_DOSSIERS` y liste nos
