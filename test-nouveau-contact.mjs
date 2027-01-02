@@ -227,7 +227,7 @@ for (const largeur of [320, 390]) {
              vehicule:'Berline', vehiculeCle:'berline', passagers:'2 passagers' },
     client:{ nom, telephone:tel }, contact, prix:{ total:60, ht:54.55, tva:5.45 }, paiement:'carte', paiementNom:'Carte bancaire' });
   await ctx.addInitScript((l)=>{
-    localStorage.setItem('ela_bookings', JSON.stringify(l));
+    localStorage.setItem('ela_cartes', 'toutes'); localStorage.setItem('ela_bookings', JSON.stringify(l));
     window.__ouverts = []; window.open = (u)=>{ window.__ouverts.push(u); return null; };
   }, [bon('ELA-26-10-TGTGT','Anna Smith','+44 7700 900123',{envoi:'site',prefere:'telegram'}),
       bon('ELA-26-10-SMSMS','John Doe','06 98 76 54 32',{envoi:'site',prefere:'telephone'}),

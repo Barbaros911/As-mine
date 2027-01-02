@@ -700,7 +700,7 @@ try {
     const S = 'Demandes reçues du site public';
     check('13 le serveur : 10 demandes, 8 vues par la mesure, et les 2 autres sont dites',
       (await ligne(S, 'Demandes enregistrées sur le serveur')) === '10' && (await ligne(S, 'vues par la mesure')) === '8' && /2 demande\(s\) sans geste de mesure/.test(z) && /Le Registre fait foi/.test(z));
-    check('13 un clic n\'est ni un appel ni un message', /un appui, pas un appel/.test(z) && /un appui, pas un message/.test(z));
+    check('13 un clic n\'est ni un appel ni un message', /un appui, pas un appel passé ni un message envoyé/.test(z));
     /* Un serveur pas encore mis à jour, sur une petite journée. */
     await p.locator('.trf-filtre', { hasText: 'Hier' }).click();
     await attendre(p, () => { const e = window.ELA_TRAFIC._etat; return !!e.histo.hier && !e.chargement; });

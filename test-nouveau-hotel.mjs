@@ -610,7 +610,7 @@ const faux = (ref, extra) => Object.assign({
   client:{nom:'M. Dupont', telephone:'0612345678'},
   paiement:'especes', paiementNom:'Espèces',
   prix:{total:100, ht:90.9, tva:9.1, majoration:false}}, extra);
-await ctx.addInitScript(([x,y,z]) => localStorage.setItem('ela_bookings', JSON.stringify([x,y,z])),
+await ctx.addInitScript(([x,y,z]) => { localStorage.setItem('ela_cartes', 'toutes'); localStorage.setItem('ela_bookings', JSON.stringify([x,y,z])); },
  [ faux('ELA-26-09-0050',{provenanceCle:'easyhotel-aeroville', provenance:'easyHotel Aéroville', parReception:true}),
    faux('ELA-26-09-0051',{provenanceCle:'easyhotel-aeroville', provenance:'easyHotel Aéroville', parReception:false}),
    faux('ELA-26-09-0052',{course:{type:'Trajet simple', depart:'12 rue de Rivoli, Paris',

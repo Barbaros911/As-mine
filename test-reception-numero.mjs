@@ -231,7 +231,7 @@ try {
        comparait que les hauts : il est passé au vert sur un téléphone où la
        référence et le prix (« 35,00 / € ») se coupaient en deux lignes. */
     const ligneHaut = await carte.locator('.d-haut').evaluate(h => {
-      const vis = [...h.children].filter(x => x.getBoundingClientRect().width);
+      const vis = [...h.children].filter(x => x.getBoundingClientRect().width && !x.matches('.d-plier')); // la flèche est une cible du doigt (44 px), pas un texte
       const ys = vis.map(x => Math.round(x.getBoundingClientRect().top));
       const coupes = vis.filter(x => x.getBoundingClientRect().height > parseFloat(getComputedStyle(x).fontSize) * 1.7).map(x => x.className);
       const mesures = vis.map(x => x.className + ' : ' + Math.round(x.getBoundingClientRect().height) + ' px de haut');

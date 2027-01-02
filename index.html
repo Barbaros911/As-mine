@@ -825,7 +825,7 @@ button.d-chauf-b{cursor:pointer;}
 .d-annuler{background:var(--carte);border:1px solid var(--filet);color:var(--encre);}
 @media (min-width:640px){ .d-edit{grid-template-columns:repeat(2,minmax(0,1fr));} .d-edit p,.d-edit-b{grid-column:1 / -1;} }
 /* OUVRIR, FERMER (2/1/2027). La flèche fait 44 px sans épaissir l'en-tête. */
-.d-haut > .d-prix{margin-left:auto;}
+.d-haut > .d-prix{margin-left:auto;flex:none;white-space:nowrap;}
 .d-plier{flex:none;width:44px;height:44px;margin:-12px -10px -12px -4px;padding:0;border:0;background:none;color:inherit;cursor:pointer;}
 .d-plier::before{content:"";display:block;width:9px;height:9px;margin:5px auto 0;border:solid currentColor;border-width:0 2.5px 2.5px 0;
   transform:rotate(225deg);}
