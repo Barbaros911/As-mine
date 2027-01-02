@@ -190,6 +190,8 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
     await trajet(g, 25, JUVISY, VERSAILLES);
     const pv = () => g.p.locator('.veh-carte[data-cle="van_eco"] .veh-prix').innerText().then(nombre);
     check('les deux écos : quatre gammes dans l\'ordre', (await noms(g.p)).join() === 'Berline Éco,Berline,Van Éco,Van', (await noms(g.p)).join());
+    check('chaque éco a sa photo, chargée, et son auteur est cité (CC BY)', await g.p.evaluate(async () => { const l = [...document.querySelectorAll('.veh-carte[data-cle$="eco"] img')]; await Promise.all(l.map(i => i.decode().catch(() => {})));
+      return l.length === 2 && l.every(i => i.naturalWidth === 288) && /CC BY 2\.0/.test(document.getElementById('listeVehicules').textContent); }));
     check('Van Éco : 81 €', (await pv()) === 81);
     await trajet(g, 21, OPERA, ORLY1);
     check('Van Éco : forfait vide, pas vendu vers Orly, même si la distance a un prix', (await noms(g.p)).join() === 'Berline Éco,Berline,Van', (await noms(g.p)).join());
@@ -208,6 +210,7 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
   for (const [g, n] of [[avec(), 1], [GRILLE, 0]]) {
     const v = await client(g, '/vehicules/');
     check(`page des véhicules, éco ${n ? 'active' : 'absente'}`, await v.p.locator('[data-eco]').count() === n);
+    check(`page des véhicules, éco ${n ? 'active : auteur, source et licence cités' : 'absente : aucun crédit'}`, n ? await v.p.evaluate(() => document.querySelectorAll('#credits a').length === 2) : await v.p.locator('#credits').count() === 0);
     if (n) check('… « à partir de » 31 €, trois places', /Jusqu’à 3 passagers[\s\S]*31/.test(await v.p.locator('[data-eco]').innerText()));
     await v.ctx.close();
   }

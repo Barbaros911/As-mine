@@ -84,7 +84,25 @@
      ["p", "", (EN ? "From " : "À partir de ") + euros(Math.min.apply(null, eco.grille.tranches.map(function(t){ return t.prix; }).concat(Object.keys(eco.forfaits).map(function(k){ return eco.forfaits[k]; })).filter(Boolean)))]].forEach(function(x){
       var e = document.createElement(x[0]); if(x[1]) e.className = x[1]; e.textContent = x[2]; d.appendChild(e);
     });
-    a.appendChild(d); zone.appendChild(a);
+    var img = document.createElement("img");
+    img.src = van ? "/photos/vehicule-van-eco.webp" : "/photos/vehicule-berline-eco.webp";
+    img.alt = EN ? (van ? "Dark van, illustrative photo" : "Dark estate car, illustrative photo")
+                 : (van ? "Van sombre, photo d’illustration" : "Voiture break sombre, photo d’illustration");
+    img.width = 480; img.height = 320;
+    a.appendChild(img); a.appendChild(d); zone.appendChild(a);
+    /* LICENCE CC BY : auteur, source, licence et modification, là où la photo se voit. */
+    var c = document.getElementById("credits");
+    if(!c){
+      c = document.createElement("p"); c.id = "credits"; c.className = "petit";
+      zone.parentNode.insertBefore(c, zone.nextSibling ? zone.nextSibling.nextSibling : null);
+    }
+    c.appendChild(document.createTextNode(c.firstChild ? " · " : (EN ? "Eco photos by M 93, cropped and recoloured: " : "Photos éco de M 93, détourées et recolorées : ")));
+    var l = document.createElement("a");
+    l.href = "https://www.flickr.com/photos/55391407@N03/" + (van ? "9653172037" : "9023892735");
+    l.rel = "noopener"; l.textContent = van ? "van" : (EN ? "estate car" : "break"); c.appendChild(l);
+    c.appendChild(document.createTextNode(" ("));
+    var q = document.createElement("a"); q.href = "https://creativecommons.org/licenses/by/2.0/"; q.rel = "license noopener"; q.textContent = "CC BY 2.0";
+    c.appendChild(q); c.appendChild(document.createTextNode(")"));
   }
 
   var ctrl = window.AbortController ? new AbortController() : null;

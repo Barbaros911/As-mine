@@ -9753,7 +9753,8 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
   }
   /* Chemins écrits EN ENTIER : test-routage vérifie que chaque fichier
      nommé par la page existe dans le site construit. */
-  var PHOTOS_GAMMES = { berline:"photos/vehicule-berline.webp", van:"photos/vehicule-van.webp" };
+  var PHOTOS_GAMMES = { berline:"photos/vehicule-berline.webp", van:"photos/vehicule-van.webp",
+    eco:"photos/vehicule-berline-eco.webp", van_eco:"photos/vehicule-van-eco.webp" };
   function dessinerGammes(){
     var liste = document.getElementById("listeVehicules");
     var pax = Math.max(1, parseInt(champPax.value, 10) || 1);
@@ -9868,6 +9869,16 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       note.className = "veh-photo-note"; note.setAttribute("data-t", "photo_non_contractuelle");
       note.textContent = texteNote;
       liste.appendChild(note);
+      /* Les deux photos éco sont sous licence CC BY : l'auteur est nommé
+         là où elles se voient. memoire/categorie-eco.md */
+      if(liste.querySelector('[data-cle$="eco"]')){
+        var credit = document.createElement("a");
+        credit.className = "veh-photo-note"; credit.style.display = "block";
+        credit.target = "_blank"; credit.rel = "noopener";
+        credit.href = LANGUE === "en" ? "/en/vehicles/#credits" : "/vehicules/#credits";
+        credit.setAttribute("data-t", "photo_credit_eco"); credit.textContent = T("photo_credit_eco");
+        liste.appendChild(credit);
+      }
     }
   }
   /* Le bouton se NOMME — « Continuer · Ela One » — parce qu'on ne confirme
