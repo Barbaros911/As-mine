@@ -134,7 +134,7 @@ async function reserver(reglages = {}){
   check('l\'écran des prix s\'affiche même sans la bibliothèque de carte',
     await p.locator('#ecran-vehicules').isVisible());
   check('les prix sont là — la carte ne conditionne rien',
-    (await p.locator('.veh-prix').count()) === 2,
+    (await p.locator('.veh-prix').count()) >= 2,
     String(await p.locator('.veh-prix').count()));
   check('le cadre de la carte reste CACHÉ plutôt que vide',
     !(await p.locator('#carteTrajet').isVisible()));

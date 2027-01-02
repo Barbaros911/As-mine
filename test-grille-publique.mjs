@@ -121,7 +121,7 @@ async function trajet(c, km, dep, arr) {
     prix[(await carte.locator('.veh-nom').innerText()).trim()] = nombre(await carte.locator('.veh-prix').innerText());
   const lire = async id => (await c.p.locator(id).isVisible()) ? (await c.p.locator(id).innerText()).trim() : '';
   return { berline: prix.Berline, van: prix.Van, forfait: await lire('#resumeForfait'), accueil: await lire('#resumeAccueil'),
-           option: await c.p.locator('.veh-option').isVisible(), plus: await lire('.veh-carte .veh-plus') };
+           option: await c.p.locator('.veh-option').isVisible(), plus: await lire('.veh-carte[data-cle="berline"] .veh-plus') };
 }
 const OPERA = ['opera', 'Opéra'], ORLY1 = ['orly', 'Orly 1'], T2E = ['cdg', 'Terminal 2E'];
 
@@ -179,7 +179,7 @@ try {
 
     /* 3. LA DEMANDE : Gare de Lyon → Versailles, jusqu'au bout. */
     r = await trajet(c, 25, ['gare de lyon', 'Gare de Lyon'], ['versailles', 'Versailles']);
-    await c.p.locator('.veh-carte').first().click();
+    await c.p.locator('.veh-carte[data-cle="berline"]').first().click();
     await c.p.locator('#btnContinuer').click(); await c.p.waitForTimeout(350);
     check('récapitulatif : total 60 € (accueil compris, sans supplément)', nombre(await c.p.locator('#recapTotal').innerText()) === 60, await c.p.locator('#recapTotal').innerText());
     check('récapitulatif : la phrase « accueil compris » remplace la case à cocher',
