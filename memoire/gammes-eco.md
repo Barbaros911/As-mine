@@ -19,8 +19,8 @@ doivent pas changer. »
 - La clé de la course reste `berline` ou `van` : l'historique, la commission, les
   statistiques et le serveur ne connaissent qu'elles. Le nom (« Berline Éco ») et
   `course.eco` distinguent ; `courseEco()` lit les deux.
-- **Quatre passagers en Berline Éco** : trois chez Odyssée, quatre demandés par
-  Barbaros ; sept en Van Éco (la leur est de huit).
+- **Quatre passagers en Berline Éco** (Barbaros, 2/1/2027 ; Odyssée en prend trois), sept en Van Éco (la
+  nôtre ; la leur est de huit).
 - Péages compris, comme chez eux et comme nos forfaits : sur Beauvais, le péage
   est donc pour le chauffeur ou pour la marge. À redire si un chauffeur refuse.
 - Une photo à elles, jamais celle de la gamme normale (plus bas).
