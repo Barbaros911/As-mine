@@ -79,7 +79,7 @@ async function client(grille = null) {
       const k = Object.keys(LIEUX).find(k => q.includes(k.slice(0, 5)));
       return route.fulfill(J({ features: k ? [LIEUX[k]] : [] }));
     }
-    if (d.includes('api.openrouteservice.org')) return route.abort();
+    if (d.includes('api.heigit.org')) return route.abort();
     if (d.includes('router.project-osrm.org')) return route.fulfill(J({ routes:[{ distance:km.m * 1000, duration:km.m * 60 }] }));
     if (u.includes('/rest/v1/grille_publique')) return route.fulfill(J(grille ? [{ valeur: grille }] : []));
     if (u.includes('supabase.co') && req.method() === 'POST') {

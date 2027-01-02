@@ -50,7 +50,8 @@ async function ouvrir(photon){
   /* ORS coupé, OSRM simulé : sans ça, la suite interrogerait le vrai
      service, avec une vraie distance, et les prix vérifiés au centime
      tomberaient à côté. 24,3 km : la tranche « jusqu'à 27 km », 60 €. */
-  await p.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await p.route('**://api.heigit.org/**', r=>r.abort());
+  await p.route('**://data.geopf.fr/**', r=>r.abort());
   await p.route('**://router.project-osrm.org/**', r=>r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
   /* LE SERVEUR EST SIMULÉ AUSSI (16 décembre 2026). Sans cette ligne, la
@@ -177,7 +178,8 @@ let avec = 0;
     body:JSON.stringify(/lyon|gare/i.test(decodeURIComponent(r.request().url())) ? GARE : {features:[]})}));
   await p.route('**://api-adresse.data.gouv.fr/**', r=>r.fulfill({contentType:'application/json',
     body:JSON.stringify(/lyon|gare/i.test(decodeURIComponent(r.request().url())) ? {features:[]} : VERSAILLES)}));
-  await p.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await p.route('**://api.heigit.org/**', r=>r.abort());
+  await p.route('**://data.geopf.fr/**', r=>r.abort());
   await p.route('**://router.project-osrm.org/**', r=>r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
   await p.route('**://*.supabase.co/**', r=>r.fulfill({contentType:'application/json',body:'[]'}));

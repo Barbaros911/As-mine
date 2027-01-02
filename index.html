@@ -11233,6 +11233,15 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "es-beauvais":   "Site espagnol · Beauvais ↔ Paris",
     "es-disneyland": "Site espagnol · Disneyland"
   };
+  /* Les pages en huit langues (langues/, 29/12/2026) : la même clé partout,
+     « <code>-<page> ». La liste reste fermée. */
+  [["pt","portugais"],["de","allemand"],["it","italien"],["nl","néerlandais"],
+   ["pl","polonais"],["ru","russe"],["tr","turc"],["zh","chinois"]].forEach(function(l){
+    [["accueil","Transferts aéroport"],["cdg","CDG ↔ Paris"],["orly","Orly ↔ Paris"],
+     ["disneyland","Disneyland"],["beauvais","Beauvais ↔ Paris"]].forEach(function(p){
+      ORIGINES[l[0] + "-" + p[0]] = "Site " + l[1] + " · " + p[1];
+    });
+  });
   var origineVisite = "", viaVisite = "", aeroportVisite = "";
   /* Ce qui accompagne un geste du moteur, lu sur la page et jamais gardé —
      le même que mesure.js. */
