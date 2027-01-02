@@ -267,7 +267,7 @@ Histoire : `memoire/prix-toutes-distances.md`.
 ## Le tunnel du client
 
 - **Deux gammes**, `berline` et `van` : ces clés ne changent jamais.
-  **« Berline Éco » (`eco`), prête mais ÉTEINTE** : aucun prix sans lui,
+  **« Berline Éco » et « Van Éco », ÉTEINTES** : aucun prix sans lui,
   jamais chez un hôtel (`memoire/categorie-eco.md`). **Deux langues**, écrites à la main, jamais de
   traduction automatique sur un site où le prix engage ; `data-t` et
   `data-t-aria` se traduisent tous les deux. **Le dictionnaire vit dans

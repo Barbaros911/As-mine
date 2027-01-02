@@ -5,8 +5,8 @@ moins chère que les catégories existantes, avec tarif configurable. N'invente
 aucun prix, ne publie rien sans validation. »
 
 **Elle n'existe pour personne tant qu'il ne l'a pas réglée** dans Réglages →
-Tarifs (« Vendre la Berline Éco sur le site »). Le nom « Berline Éco » est un
-nom de travail (`NOM_ECO`, `prix.js`).
+Tarifs (« Vendre la Berline Éco sur le site »). Noms et plafonds : `ECOS`,
+`prix.js`.
 
 ## Comment elle se pose
 
@@ -15,7 +15,7 @@ nom de travail (`NOM_ECO`, `prix.js`).
 colonne est du JSON et la vue la rend déjà. Décochée, elle n'est pas envoyée
 du tout : la vue est lisible par tous, un brouillon le serait aussi.
 
-**Une distance peut rester vide (`null`) : l'éco n'y est pas proposée.** Jamais
+**Une distance ou un forfait peut rester vide (`null`) : l'éco n'y est pas proposée.** Jamais
 la dernière.
 
 `ecoValide()` (`prix.js`) la refuse si une autre case manque, ou si UN prix n'est pas
@@ -63,9 +63,18 @@ Beauvais 120, Beauvais–Disneyland 169, Paris–Paris 40.
 | Au-delà, par km | 1,35 | Beauvais 120, Beauvais–Disneyland 170, Orly–Disneyland 80 |
 | Paris ↔ Orly / CDG / Disneyland | 50 / 60 / 75 | les leurs |
 
-**Jamais écrits dans le code ni sur le serveur par nous** : il les pose. « Van
-Éco » a été évoqué, pas construit : leur van éco vers Orly est à 80, comme le
-nôtre.
+**Jamais écrits dans le code ni sur le serveur par nous** : il les pose. 
+**Van Éco** (« tu fais pareil », ils ont Éco et Premium) : `options.van_eco`,
+sous notre van, qui garde son prix et son nom. 7 places, 8 bagages.
+
+| Case de l'admin | À écrire | Ce que ça donne |
+|---|---|---|
+| Passagers, au plus | 7 | |
+| Jusqu'à 12 / 22 km | **vide** | |
+| Jusqu'à 27 / 32 / 42 km | 85 / 90 / 95 | Versailles 85, Cergy 90, CDG – Disneyland 95 chez eux |
+| Au-delà, par km | 2,65 | Beauvais 200 ; Beauvais–Disneyland 290 (200 chez eux) |
+| Paris ↔ Orly | **vide** | 80 chez eux, notre van y est déjà à 80 |
+| Paris ↔ CDG / Disneyland | 90 / 110 | les leurs |
 
 Reste à décider : quels chauffeurs la font, et avec quel véhicule (le VTC a
 ses propres exigences, à vérifier avant toute promesse) ; une photo.

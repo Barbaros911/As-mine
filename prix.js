@@ -146,6 +146,7 @@
      EN DERNIER, après l'arrondi — jamais avant. */
   function prixSitePublic(tarifs, g, km, depart, arrivee){
     var f = forfaitEntre(tarifs.forfaits, depart, arrivee);
+    if(f && f.prix[g.cle] === null) return null; /* éco non vendue sur ce forfait */
     var base = (f && typeof f.prix[g.cle] === "number") ? f.prix[g.cle]
              : prixTranches(tarifs.grille[g.cle], km);
     if(base === null) return null; /* l'éco n'est pas proposée sur cette distance */
@@ -206,26 +207,30 @@
     var acc = v.accueil_centimes;
     if(!(typeof acc === "number" && acc >= 0 && acc <= 10000 && Math.round(acc) === acc)) return null;
     sortie.accueil = acc / 100;
-    var eco = ecoValide(v, sortie, forfaits);
-    if(eco) sortie.eco = eco;
+    sortie.ecos = {};
+    ECOS.forEach(function(x){ var e = ecoValide(x, v, sortie, forfaits); if(e) sortie.ecos[x.cle] = e; });
     return sortie;
   }
-  /* ═══ LA CATÉGORIE ÉCONOMIQUE, ÉTEINTE TANT QU'ELLE N'EST PAS RÉGLÉE ═══
-     2 janvier 2027. « options.eco » de la même ligne du serveur :
+  /* ═══ LES CATÉGORIES ÉCONOMIQUES, ÉTEINTES TANT QU'ELLES NE SONT PAS RÉGLÉES ═══
+     2 janvier 2027. « options.eco » (sous la berline) et « options.van_eco »
+     (sous le van), jugées chacune à part, de la même ligne du serveur :
        { "actif":true, "places":4, "tranches_centimes":[…],
          "au_dela_km_centimes":…, "forfaits":{ "orly":…, "cdg":…, "disney":… } }
      AUCUN PRIX N'EST ÉCRIT DANS LE SITE : absente, inactive, incomplète ou
-     pas moins chère que la berline là où elle est vendue, elle n'existe pas,
+     pas moins chère que sa gamme (« ref ») là où elle est vendue, elle n'existe pas,
      et les deux autres catégories gardent leurs prix (un défaut ici
-     n'emporte jamais la grille). UNE TRANCHE PEUT VALOIR null : l'éco n'est
-     pas proposée à cette distance. Jamais la dernière, d'où l'on compte
-     les kilomètres suivants. Seul Barbaros la pose, dans Réglages → Tarifs.
+     n'emporte jamais la grille). UNE TRANCHE OU UN FORFAIT PEUT VALOIR null :
+     l'éco n'y est pas proposée. Jamais la dernière tranche, d'où l'on
+     compte les kilomètres suivants. Seul Barbaros la pose, dans Réglages → Tarifs.
      memoire/categorie-eco.md */
-  var NOM_ECO = "Berline Éco";
-  function ecoValide(v, sortie, forfaits){
-    var e = v.options && v.options.eco, b = sortie.grille.berline;
+  var ECOS = [
+    { cle:"eco",     ref:"berline", nom:"Berline Éco", max:4, bagages:3 },
+    { cle:"van_eco", ref:"van",     nom:"Van Éco",     max:7, bagages:8 }
+  ];
+  function ecoValide(x, v, sortie, forfaits){
+    var e = v.options && v.options[x.cle], b = sortie.grille[x.ref];
     if(!e || e.actif !== true || !b) return null;
-    if(!(typeof e.places === "number" && Math.round(e.places) === e.places && e.places >= 1 && e.places <= 4)) return null;
+    if(!(typeof e.places === "number" && Math.round(e.places) === e.places && e.places >= 1 && e.places <= x.max)) return null;
     if(!Array.isArray(e.tranches_centimes) || e.tranches_centimes.length !== b.tranches.length) return null;
     var tranches = [], avant = 0;
     for(var i = 0; i < b.tranches.length; i++){
@@ -238,12 +243,13 @@
     var auDela = centimes(e.au_dela_km_centimes, 2000);
     if(auDela === null || auDela > b.auDela) return null;
     var f = {};
-    var ok = forfaits.every(function(z){
-      var q = centimes((e.forfaits || {})[z.cle], 1000000);
+    var ok = !!e.forfaits && forfaits.every(function(z){
+      if(e.forfaits[z.cle] === null){ f[z.cle] = null; return true; }
+      var q = centimes(e.forfaits[z.cle], 1000000);
       f[z.cle] = q;
-      return q !== null && q < sortie.forfaits[z.cle].berline;
+      return q !== null && q < sortie.forfaits[z.cle][x.ref];
     });
-    return ok ? { nom:NOM_ECO, places:e.places, grille:{ tranches:tranches, auDela:auDela }, forfaits:f } : null;
+    return ok ? { cle:x.cle, nom:x.nom, places:e.places, bagages:x.bagages, grille:{ tranches:tranches, auDela:auDela }, forfaits:f } : null;
   }
   /* L'inverse, pour l'admin : les tarifs en vigueur dans le format du serveur. */
   function grilleEnCentimes(tarifs, gammes){
@@ -303,7 +309,7 @@
     prixSitePublic: prixSitePublic,
     grilleValide: grilleValide,
     grilleEnCentimes: grilleEnCentimes,
-    NOM_ECO: NOM_ECO,
+    ECOS: ECOS,
     destDuPoint: destDuPoint
   };
 })(typeof window !== "undefined" ? window : globalThis);

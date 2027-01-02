@@ -162,8 +162,10 @@ try {
   check('le bon du client dit « Berline Éco »', /Berline Éco/.test(await c.p.locator('body').innerText()));
   const message = await c.p.evaluate(() => { document.getElementById('btnRenvoyer').click(); return decodeURIComponent((window.__liens.pop() || '').split('text=')[1] || ''); });
 const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('intake-demande.js', 'utf8') + ';' + readFileSync('config.js', 'utf8'), bac);
-  const lue = bac.ELA_INTAKE.lireDemande(message, bac.ELA_CONFIG.GAMMES.concat([{ cle:'eco', nom:'Berline Éco' }]));
+  const lue = bac.ELA_INTAKE.lireDemande(message, bac.ELA_CONFIG.GAMMES.concat([{ cle:'eco', nom:'Berline Éco' }, { cle:'van_eco', nom:'Van Éco' }]));
   check('le message collé est relu en éco, pas en berline', lue.vehiculeCle === 'eco', JSON.stringify(lue));
+  const lueVan = bac.ELA_INTAKE.lireDemande(message.replace(/Berline Éco/g, 'Van Éco'), bac.ELA_CONFIG.GAMMES.concat([{ cle:'eco', nom:'Berline Éco' }, { cle:'van_eco', nom:'Van Éco' }]));
+  check('un Van Éco collé est relu en Van Éco, pas en van', lueVan.vehiculeCle === 'van_eco', JSON.stringify(lueVan));
   await c.ctx.close();
   { const g = await client(avec());
     await g.p.fill('#passagers', '4');
@@ -181,6 +183,26 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
     await trajet(g, 13, OPERA, ORLY1);
     check('forfait : vendu même quand la distance est vide', nombre(await g.p.locator('.veh-carte[data-cle="eco"] .veh-prix').innerText()) === 61);
     await g.ctx.close(); }
+
+  /* 2 ter. Le Van Éco, sous le van ; un forfait vide n'y est pas vendu. */
+  const DEUX = avec(); DEUX.options.van_eco = { actif:true, places:7, tranches_centimes:[null,null,8100,9100,12100], au_dela_km_centimes:310, forfaits:{ orly:null, cdg:10100, disney:12100 } };
+  { const g = await client(DEUX);
+    await trajet(g, 25, JUVISY, VERSAILLES);
+    const pv = () => g.p.locator('.veh-carte[data-cle="van_eco"] .veh-prix').innerText().then(nombre);
+    check('les deux écos : quatre gammes dans l\'ordre', (await noms(g.p)).join() === 'Berline Éco,Berline,Van Éco,Van', (await noms(g.p)).join());
+    check('Van Éco : 81 €', (await pv()) === 81);
+    await trajet(g, 21, OPERA, ORLY1);
+    check('Van Éco : forfait vide, pas vendu vers Orly, même si la distance a un prix', (await noms(g.p)).join() === 'Berline Éco,Berline,Van', (await noms(g.p)).join());
+    await trajet(g, 30, OPERA, T2E);
+    check('Van Éco : forfait CDG à 101 €', (await pv()) === 101);
+    await g.ctx.close();
+    const n = await client(DEUX); await n.p.fill('#passagers', '6'); await trajet(n, 25, JUVISY, VERSAILLES);
+    check('six passagers : Van Éco et Van seulement', (await noms(n.p)).join() === 'Van Éco,Van', (await noms(n.p)).join());
+    await n.ctx.close();
+    const cher = structuredClone(DEUX); cher.options.van_eco.forfaits.orly = 8000;
+    const x = await client(cher); await trajet(x, 25, JUVISY, VERSAILLES);
+    check('Van Éco au prix du van sur un forfait : lui seul disparaît', (await noms(x.p)).join() === 'Berline Éco,Berline,Van', (await noms(x.p)).join());
+    await x.ctx.close(); }
 
   /* 3. La page des véhicules l'annonce le jour où elle se vend, pas avant. */
   for (const [g, n] of [[avec(), 1], [GRILLE, 0]]) {
@@ -203,13 +225,14 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
     const bout = ts.slice(ts.indexOf('async function ecoRefusee'), ts.indexOf('\n', ts.indexOf('function plancherGrille')));
     const f = new Function('apiJson', stripTypeScriptTypes(bout) + ';return { ecoRefusee, plancherGrille };');
     const ici = v => f(async () => [{ valeur:v }]);
-    check('dépôt : éco refusée si le serveur ne la vend pas', await ici(GRILLE).ecoRefusee('', 2) === true && await ici(avec({ actif:false })).ecoRefusee('', 2) === true);
-    check('dépôt : éco refusée pour un hôtel partenaire', await ici(avec()).ecoRefusee('easyhotel-aeroville', 2) === true);
-    check('dépôt : éco refusée au-delà de ses places', await ici(avec()).ecoRefusee('', 4) === true);
-    check('dépôt : éco acceptée sinon, et si la lecture tombe', await ici(avec()).ecoRefusee('', 3) === false && await f(async () => { throw new Error('panne'); }).ecoRefusee('', 2) === false);
+    check('dépôt : éco refusée si le serveur ne la vend pas', await ici(GRILLE).ecoRefusee('eco', '', 2) === true && await ici(avec({ actif:false })).ecoRefusee('eco', '', 2) === true);
+    check('dépôt : éco refusée pour un hôtel partenaire', await ici(avec()).ecoRefusee('eco', 'easyhotel-aeroville', 2) === true);
+    check('dépôt : éco refusée au-delà de ses places', await ici(avec()).ecoRefusee('eco', '', 4) === true);
+    check('dépôt : éco acceptée sinon, et si la lecture tombe', await ici(avec()).ecoRefusee('eco', '', 3) === false && await f(async () => { throw new Error('panne'); }).ecoRefusee('eco', '', 2) === false);
     check('dépôt : le plancher est celui de l\'éco (51 €), la berline garde le sien (60 €)', ici(avec()).plancherGrille(avec(), 'eco', 25) === 51 && ici(avec()).plancherGrille(avec(), 'berline', 25) === 60);
     check('dépôt : distance vide, le plancher est le plus petit prix encore possible', ici(avec()).plancherGrille(TROUEE, 'eco', 13) === 61 && ici(avec()).plancherGrille(TROUEE, 'eco', 60) === 110 && ici(avec()).plancherGrille(TROUEE, 'berline', 13) === 50, String([13,60].map(k => ici(avec()).plancherGrille(TROUEE, 'eco', k))));
-    check('dépôt : la fonction appelle bien ce contrôle', /vehiculeCle==="eco"&&await ecoRefusee\(provenanceCle,passagers\)/.test(ts)); }
+    check('dépôt : Van Éco jugé à part, avec son plancher', await ici(avec()).ecoRefusee('van_eco', '', 2) === true && await ici(DEUX).ecoRefusee('van_eco', '', 7) === false && ici(DEUX).plancherGrille(DEUX, 'van_eco', 25) === 81);
+    check('dépôt : la fonction appelle bien ce contrôle', /vehiculeCle==="van_eco"\)&&await ecoRefusee\(vehiculeCle,provenanceCle,passagers\)/.test(ts)); }
 
   /* 6. L'admin : aucune suggestion, une porte, un enregistrement. */
   { const ecrits = []; const auj = new Date().toISOString().slice(0, 10);
@@ -246,8 +269,15 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
     check('admin : juste, elle part, et les prix existants ne bougent pas', JSON.stringify(e.options?.eco) === JSON.stringify({ actif:true, places:3, forfaits:ECO.forfaits, au_dela_km_centimes:210, tranches_centimes:ECO.tranches_centimes })
       && JSON.stringify([e.berline, e.van, e.forfaits]) === JSON.stringify([GRILLE.berline, GRILLE.van, GRILLE.forfaits]), JSON.stringify(e));
     check('admin : tient dans 390 px', await p.evaluate(() => document.documentElement.scrollWidth <= 390));
-    await p.uncheck('#ecoActif'); await p.click('#btnGrilleEnregistrer'); await p.waitForTimeout(400);
-    check('admin : décochée, aucun brouillon ne part au serveur (la vue est publique)', ecrits.length === 2 && !('options' in ecrits[1].valeur));
+    await p.check('#vanEcoActif');
+    check('admin : Van Éco, ses cases sont vides aussi', await p.$$eval('#tarifVanEco input', l => l.length === 10 && l.every(e => e.value === '')));
+    await remplir({ van_eco_places:7, van_eco_2:81, van_eco_3:91, van_eco_4:121, van_eco_audela:'3,10', van_eco_forfait_orly:80, van_eco_forfait_cdg:101, van_eco_forfait_disney:121 });
+    await p.click('#btnGrilleEnregistrer'); await p.waitForTimeout(300);
+    check('admin : Van Éco au prix du van, rien ne part et l\'écran le nomme', ecrits.length === 1 && /Van Éco à corriger/.test(await p.locator('#grilleEtat').innerText()), await p.locator('#grilleEtat').innerText());
+    await p.fill('#van_eco_forfait_orly', ''); await p.click('#btnGrilleEnregistrer'); await p.waitForTimeout(500);
+    check('admin : case vide, Van Éco enregistré sans Orly', JSON.stringify(ecrits[1]?.valeur?.options?.van_eco) === JSON.stringify({ actif:true, places:7, forfaits:{ orly:null, cdg:10100, disney:12100 }, au_dela_km_centimes:310, tranches_centimes:[null,null,8100,9100,12100] }), JSON.stringify(ecrits[1]?.valeur?.options));
+    await p.uncheck('#vanEcoActif'); await p.uncheck('#ecoActif'); await p.click('#btnGrilleEnregistrer'); await p.waitForTimeout(400);
+    check('admin : décochée, aucun brouillon ne part au serveur (la vue est publique)', ecrits.length === 3 && !('options' in ecrits[2].valeur));
     await ouvrir();
     await p.locator('.demande', { hasText:'AAAAA' }).first().click().catch(() => {}); await p.waitForTimeout(400);
     check('admin : le bon dit « Berline Éco »', /Berline Éco/.test(await p.locator('body').innerText()));

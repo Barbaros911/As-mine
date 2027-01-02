@@ -85,8 +85,8 @@
        Les anciens noms de gammes restent reconnus — Barbaros a des mois de
        messages qui les portent, et un renommage ne doit pas rendre son
        historique illisible. */
-    /* « Berline Éco » AVANT « berline » : le premier nom trouvé gagne. */
-    var ANCIENS = { "berline éco":"eco", "berline eco":"eco", "ela one":"berline", "berline":"berline", "sedan":"berline",
+    /* « Berline Éco » AVANT « berline », « Van Éco » AVANT « van » : le premier nom trouvé gagne. */
+    var ANCIENS = { "berline éco":"eco", "berline eco":"eco", "van éco":"van_eco", "van eco":"van_eco", "ela one":"berline", "berline":"berline", "sedan":"berline",
                     "ela first":"berline", "berline vip":"berline",
                     "van":"van", "van premium":"van", "van vip":"van", "minivan":"van" };
     var bas = texte.toLowerCase();
