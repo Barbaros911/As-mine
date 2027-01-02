@@ -348,3 +348,11 @@ l'audit SEO, corrigé à la demande de Barbaros (« autant efficace et gratuit �
 - Mesures, plus rapide / retenue : CDG → Châtelet 33,4 ; Orly 18,8 / 16,6 ;
   CDG → Disneyland 37,9 / 33,0 ; Orly → Disneyland 49,6 ; Beauvais → Châtelet
   87,6 / 86,0 km.
+
+**Le rayon de 350 m (2 janvier 2027).** ORS répond 404 quand aucune route
+publique ne passe à moins de 350 m du point : Terminal 2E, Beauvais, entrée de
+Disneyland. Ces trajets sont donc mesurés par OSRM, sans lecture des péages.
+Élargir à 1,5 km (`radiuses`) marche, mais change des prix : CDG 2E → Disneyland
+31 km au lieu de 38 (berline 70 € au lieu de 90 €), Beauvais → Paris 87 au lieu de
+81 (200 € au lieu de 190 €). Barbaros a demandé que ses prix ne bougent pas : non
+fait, à lui proposer. Un 404 passe tout de suite à OSRM, sans deux essais de plus.
