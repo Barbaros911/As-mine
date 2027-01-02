@@ -95,6 +95,9 @@
     var gamme = GAMMES.filter(function(g){ return g.cle === d.vehicule; })[0] || GAMMES[0];
     d.vehiculeCle = gamme.cle;
     d.vehicule    = gamme.nom;
+    /* « Berline Éco » et « Van Éco » (2 janvier 2027) : même clé, autre nom. */
+    d.eco = /(?:berline|van) éco/i.test(texte);
+    if(d.eco) d.vehicule += " Éco";
 
     /* « à bord » d'abord (décembre 2026) : la ligne du site dit « À bord —
        directement au chauffeur (carte ou espèces) », qui contient aussi
@@ -166,7 +169,7 @@
                 departPublic:d.depart, arriveePublic:d.arrivee,
                 date:d.date, heure:d.heure, terminal:null, vol:"",
                 note:d.note || "", chambre:d.chambre || "",
-                vehicule:d.vehicule, vehiculeCle:d.vehiculeCle,
+                vehicule:d.vehicule, vehiculeCle:d.vehiculeCle, eco:!!d.eco,
                 passagers:d.passagers || "1 passager", distanceKm:0, estimee:true },
       client: { nom:d.nom, telephone:d.tel },
       paiement: d.paiement, paiementNom: d.paiementNom,

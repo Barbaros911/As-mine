@@ -121,7 +121,7 @@ async function trajet(c, km, dep, arr) {
     prix[(await carte.locator('.veh-nom').innerText()).trim()] = nombre(await carte.locator('.veh-prix').innerText());
   const lire = async id => (await c.p.locator(id).isVisible()) ? (await c.p.locator(id).innerText()).trim() : '';
   return { berline: prix.Berline, van: prix.Van, forfait: await lire('#resumeForfait'), accueil: await lire('#resumeAccueil'),
-           option: await c.p.locator('.veh-option').isVisible(), plus: await lire('.veh-carte .veh-plus') };
+           option: await c.p.locator('.veh-option').isVisible(), plus: await lire('.veh-carte[data-cle="berline"] .veh-plus') };
 }
 const OPERA = ['opera', 'Opéra'], ORLY1 = ['orly', 'Orly 1'], T2E = ['cdg', 'Terminal 2E'];
 
@@ -147,12 +147,12 @@ try {
   const c = await client();
   {
     let r = await trajet(c, 21, OPERA, ORLY1);
-    check('Paris → Orly : forfait 70 € / 80 €, pas d\'accueil (on dépose)', r.berline === 70 && r.van === 80 && !r.accueil, JSON.stringify(r));
+    check('Paris → Orly : forfait 70 € / 90 €, pas d\'accueil (on dépose)', r.berline === 70 && r.van === 90 && !r.accueil, JSON.stringify(r));
     check('Paris → Orly : le forfait est dit au-dessus de la liste', /Forfait Paris ↔ Orly/.test(r.forfait), r.forfait);
     check('plus d\'option pancarte à cocher sur le site public', !r.option);
     check('« Surclassement possible, au même prix » sous la Berline', r.plus === 'Surclassement possible, au même prix', r.plus);
     r = await trajet(c, 21, ORLY1, OPERA);
-    check('Orly → Paris : 70 € / 80 € (accueil compris, sans supplément depuis le 16/12/2026)', r.berline === 70 && r.van === 80, JSON.stringify(r));
+    check('Orly → Paris : 70 € / 90 € (accueil compris, sans supplément depuis le 16/12/2026)', r.berline === 70 && r.van === 90, JSON.stringify(r));
     check('Orly → Paris : « Accueil compris », à la sortie des arrivées', /^Accueil compris/.test(r.accueil) && /sortie des arrivées/.test(r.accueil), r.accueil);
     r = await trajet(c, 28, OPERA, T2E);
     check('Paris → Roissy : 80 € / 110 €', r.berline === 80 && r.van === 110 && /Roissy-CDG/.test(r.forfait), JSON.stringify(r));
@@ -179,7 +179,7 @@ try {
 
     /* 3. LA DEMANDE : Gare de Lyon → Versailles, jusqu'au bout. */
     r = await trajet(c, 25, ['gare de lyon', 'Gare de Lyon'], ['versailles', 'Versailles']);
-    await c.p.locator('.veh-carte').first().click();
+    await c.p.locator('.veh-carte[data-cle="berline"]').first().click();
     await c.p.locator('#btnContinuer').click(); await c.p.waitForTimeout(350);
     check('récapitulatif : total 60 € (accueil compris, sans supplément)', nombre(await c.p.locator('#recapTotal').innerText()) === 60, await c.p.locator('#recapTotal').innerText());
     check('récapitulatif : la phrase « accueil compris » remplace la case à cocher',

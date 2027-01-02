@@ -138,14 +138,16 @@ for (const [dossier, cles] of PAGES_EN) {
 const bacR = { window: bac.window }; bacR.self = bac.window; bacR.globalThis = bac.window;
 vm.runInNewContext(fs.readFileSync('itineraire-partage.js', 'utf8'), bacR);
 const prixTranches = (bac.window.ELA_ROUTE || {}).prixTranches;
-const PAGES_KM = [], LIGNES_KM = h => [...h.matchAll(/<tr data-km="([\d. ]+)">([\s\S]*?)<\/tr>/g)];
+const PAGES_KM = [], LIGNES_KM = h => [...h.matchAll(/<tr data-km="([\d. ]+)"(?: data-trajet="(\w+ \w+)")?>([\s\S]*?)<\/tr>/g)];
+/* Le prix fixe d'un trajet (Beauvais, 2 janvier 2027) l'emporte sur la distance. */
+const fixeDe = (tr, g) => { const [a, b] = (tr || "").split(" "), x = CONFIG.TRAJETS_FIXES.find(t => (t.de === a && t.vers === b) || (t.deuxSens && t.de === b && t.vers === a)); return x && x[g]; };
 for (const page of [...fs.readdirSync('.').filter(f => f.endsWith('.html')), ...fs.readdirSync('en').filter(d => !/\./.test(d)).map(d => `en/${d}/index.html`)]) {
   const html = fs.readFileSync(page, 'utf8'), en = page.startsWith('en/');
   const lignes = LIGNES_KM(html); if (!lignes.length) continue;
   PAGES_KM.push(page);
-  for (const [, kms, l] of lignes) for (const g of GAMMES) {
+  for (const [, kms, trajet, l] of lignes) for (const g of GAMMES) {
     const m = l.match(new RegExp(`data-gamme="${g}"( data-accueil)?>([^<]*)<`)) || [];
-    const [a, b2] = [kms.split(' ')[0], kms.split(' ').pop()].map(k => prixTranches(CONFIG.GRILLE_PUBLIQUE[g], Number(k)) + (m[1] ? ACCUEIL : 0));
+    const [a, b2] = [kms.split(' ')[0], kms.split(' ').pop()].map(k => (fixeDe(trajet, g) ?? prixTranches(CONFIG.GRILLE_PUBLIQUE[g], Number(k))) + (m[1] ? ACCUEIL : 0));
     const voulu = a === b2 ? (en ? eurosEn(a) : euros(a)) : en ? eurosEn(a) + '–' + eurosEn(b2) : a + ' à ' + euros(b2);
     check(`${page} : ${kms} km, ${g} = le calcul du formulaire`, (m[2] || '').replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') === voulu.replace(/\s/g, ' '), `${m[2]} ; attendu ${voulu}`);
   }
@@ -166,7 +168,7 @@ for (const page of ITINERAIRES) {
   check(`${page} : aucun commentaire HTML`, !/<!--/.test(html));
   const forfait = ['paris', 'gare-du-nord'].includes(depart);
   for (const [nom, h, f] of [[page, html, euros], [cheminEn, en, eurosEn]]) {
-    const lignes = [...h.matchAll(/<tr data-(forfaits="disney"|km="[\d. ]+")>([\s\S]*?)<\/tr>/g)];
+    const lignes = [...h.matchAll(/<tr data-(forfaits="disney"|km="[\d. ]+" data-trajet="[\w ]+")>([\s\S]*?)<\/tr>/g)];
     check(`${nom} : deux sens, ${forfait ? 'au forfait' : 'à la distance'}`, lignes.length === 2 && lignes.every(l => l[1].startsWith('forfaits') === forfait));
     if (forfait) for (const [, , l] of lignes) for (const g of GAMMES) {
       const m = l.match(new RegExp(`data-gamme="${g}"( data-accueil)?>([^<]*)<`)) || [];
@@ -189,6 +191,20 @@ for (const page of ['tarifs-transferts-paris.html', 'en/paris-transfer-rates/ind
   }
   if (/tarifs|rates/.test(page)) check(`${page} : toutes les tranches de la grille`,
     CONFIG.GRILLE_PUBLIQUE[GAMMES[0]].tranches.every(t => html.includes(`<tr data-km="${t.km}">`)));
+}
+/* LES PRIX ÉCO ÉCRITS DANS LES PAGES (2 janvier 2027) : chacun est marqué
+   « data-eco="départ arrivée gamme" » et vaut celui de config.js. Un prix
+   Éco sans sa marque serait un chiffre que personne ne relit. */
+{
+  const eco = (a, b, g) => { const x = CONFIG.TRAJETS_ECO.find(t => (t.de === a && t.vers === b) || (t.deuxSens && t.de === b && t.vers === a)); return x && x[g]; };
+  let vus = 0;
+  for (const page of [...fs.readdirSync('.').filter(f => f.endsWith('.html')), ...fs.readdirSync('en').map(d => `en/${d}/index.html`).filter(f => fs.existsSync(f))]) {
+    const html = fs.readFileSync(page, 'utf8'), f = page.startsWith('en/') ? eurosEn : euros;
+    const marques = [...html.matchAll(/data-eco="(\w+) (\w+) (berline|van)">([^<]*)</g)]; vus += marques.length;
+    const faux = marques.filter(([, a, b, g, lu]) => lu.replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') !== f(eco(a, b, g)).replace(/\s/g, ' '));
+    if (marques.length) check(`${page} : chaque prix Éco est celui de config.js`, !faux.length, faux.map(x => x[0]).join(' '));
+  }
+  check('les pages annoncent bien des prix Éco', vus >= 50, String(vus));
 }
 /* L'ACCUEIL À 0 € N'EST JAMAIS UN SUPPLÉMENT (2 janvier 2027) : la page
    Disneyland disait encore « s'ajoute au forfait » après le 16 décembre,
@@ -228,6 +244,9 @@ for (const page of ['chauffeur-a-l-heure-paris.html', 'transport-groupes-eveneme
   const e2 = ecartsRepli(CONFIG, v2);
   check('accueil, tranche et forfait absent : chacun nommé', e2.length === 2 + GAMMES.length
     && e2.some(x => x.startsWith('accueil')) && e2.some(x => x.startsWith('van, jusqu')) && e2.filter(x => x.includes('Orly')).length === GAMMES.length, e2.join(' | '));
+  const v3 = serveurDe(); v3.trajets = { 'paris-beauvais': { berline: 17500, van: 23000, berline_eco: 13900, van_eco: 19000 } };
+  const e3 = ecartsRepli(CONFIG, v3);
+  check('un prix fixe changé dans l\'admin est nommé, et lui seul', e3.length === 1 && /paris-beauvais, berline/.test(e3[0]), e3.join(' | '));
   check('grille du serveur illisible : un écart, jamais un accord', ecartsRepli(CONFIG, null).length === 1);
   const verif = fs.readFileSync('.github/scripts/verifier-production.mjs', 'utf8');
   check('verifier-production.mjs appelle ecartsRepli sur le config.js SERVI et la grille du serveur',
@@ -376,11 +395,11 @@ check('même grille : le formulaire Paris → Orly donne le montant de la page (
 for (const page of PAGES_KM) for (const grille of ['muet', GRILLE]) {
   const p = await ouvrir(page.replace('index.html', ''), grille);
   const lus = await p.evaluate(() => [...document.querySelectorAll('[data-km] [data-gamme]')].map(td => ({
-    g: td.dataset.gamme, acc: td.hasAttribute('data-accueil'), km: td.closest('[data-km]').dataset.km.split(' ').map(Number), t: td.textContent.replace(/\s/g, ' ') })));
+    g: td.dataset.gamme, acc: td.hasAttribute('data-accueil'), tr: td.closest('[data-km]').dataset.trajet, km: td.closest('[data-km]').dataset.km.split(' ').map(Number), t: td.textContent.replace(/\s/g, ' ') })));
   const nombres = t => (t.match(/\d+/g) || []).map(Number);
   check(`${page}, ${grille === 'muet' ? 'serveur muet : le repli' : 'serveur qui répond : sa grille et son accueil'}`, lus.length > 0 && lus.every(x => {
     const gr = grille === 'muet' ? CONFIG.GRILLE_PUBLIQUE[x.g] : { tranches: GRILLE.tranches_km.map((km, i) => ({ km, prix: GRILLE[x.g].tranches_centimes[i] / 100 })), auDela: GRILLE[x.g].au_dela_km_centimes / 100 };
-    const v = [...new Set([x.km[0], x.km[x.km.length - 1]].map(k => prixTranches(gr, k) + (x.acc ? (grille === 'muet' ? ACCUEIL : GRILLE.accueil_centimes / 100) : 0)))];
+    const v = [...new Set([x.km[0], x.km[x.km.length - 1]].map(k => (fixeDe(x.tr, x.g) ?? prixTranches(gr, k)) + (x.acc ? (grille === 'muet' ? ACCUEIL : GRILLE.accueil_centimes / 100) : 0)))];
     return JSON.stringify(nombres(x.t)) === JSON.stringify(v);
   }), lus.map(x => x.t).join(' | '));
   await p.context().close();

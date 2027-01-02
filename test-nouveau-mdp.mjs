@@ -84,7 +84,7 @@ try {
   await p.waitForFunction(() => document.body.classList.contains('espace'), null, {timeout:8000});
 
   /* Le bloc vit dans « Réglages », avec la connexion au serveur. */
-  await p.click('#btnReglages');
+  await p.click('#btnReglages'); await p.click('#blocNuage .rg-titre');
   await p.locator('#btnMdpChanger').scrollIntoViewIfNeeded();
   check('une fois connecté, le bloc est visible', await p.locator('#btnMdpChanger').isVisible());
   const recu = await p.evaluate(() => { const b = document.getElementById('btnMdpChanger').getBoundingClientRect();

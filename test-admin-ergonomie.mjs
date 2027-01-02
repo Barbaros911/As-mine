@@ -176,10 +176,20 @@ try {
     check('replier la recherche efface ce qui était tapé : la liste du filtre revient (3)',
       !(await vis(p, '#bordRecherche')) && (await refsVisibles(p)).length === 3 && !(await p.evaluate(() => document.getElementById('btnBordRecherche').classList.contains('actif'))), String((await refsVisibles(p)).length));
 
-    const gris = await p.textContent('#listeBord .demande[data-ref="ELA-26-10-ATT01"] .d-gris');
-    check('sous « Aujourd\'hui », la ligne grise dit l\'heure seule, pas la date', /18:30/.test(gris) && !/\/20\d\d/.test(gris), gris.trim());
+    const gris = await p.textContent('#listeBord .demande[data-ref="ELA-26-10-ATT01"] .d-quand');
+    check('sous « Aujourd\'hui », la carte dit l\'heure seule, pas la date', /18:30/.test(gris) && !/\/20\d\d/.test(gris), gris.trim());
+    /* TOUT AU PREMIER REGARD (2/1/2027) : nom, numéro et adresses, entiers. */
+    for (const w of [320, 390]) {
+      await p.setViewportSize({ width: w, height: 844 });
+      const lus = await p.$$eval('#listeBord .demande', l => l.map(c => ({
+        vides: ['.d-quand b', '.d-client b', '.d-tel', '.d-trajet', '.d-vers', '.d-prix'].filter(s => !c.querySelector(s).textContent.trim()),
+        coupes: ['.d-quand', '.d-client b', '.d-tel', '.d-trajet', '.d-vers', '.d-prix'].filter(s => { const e = c.querySelector(s); return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().right > c.getBoundingClientRect().right; }) })));
+      check(`${w} px : chaque carte dit l'heure, le nom, le numéro, les deux adresses et le prix, sans rien couper`, lus.length > 0 && lus.every(x => !x.vides.length && !x.coupes.length), JSON.stringify(lus));
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
     const prov = await p.evaluate(() => { const e = document.querySelector('#listeBord .demande[data-ref="ELA-26-10-ATT01"] .d-prov'); return e ? { t: e.textContent, tronque: e.scrollWidth > e.clientWidth + 1 } : null; });
     check('la pastille de l\'hôtel n\'est plus tronquée (« easyHotel » lisible)', prov && !prov.tronque && /easyHotel/.test(prov.t), JSON.stringify(prov));
+    check('le rappel de sauvegarde passe après les courses', await p.evaluate(() => !!(document.getElementById('listeBord').compareDocumentPosition(document.getElementById('bordSauvegarde')) & Node.DOCUMENT_POSITION_FOLLOWING)));
     const sauv = await p.locator('#bordSauvegarde').boundingBox();
     check('le rappel de sauvegarde tient sur une ligne (moins de 80 px)', sauv && sauv.height < 80, sauv && Math.round(sauv.height) + ' px');
     check('aucune erreur JavaScript', !erreurs.length, erreurs.join(' | '));

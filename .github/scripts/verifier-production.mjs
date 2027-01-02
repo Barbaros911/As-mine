@@ -155,6 +155,10 @@ const PAGES = [
   ...["", "traslado-aeropuerto-cdg-paris/", "traslado-aeropuerto-orly-paris/", "traslado-aeropuerto-beauvais-paris/", "traslado-disneyland-paris/"]
     .map((c) => ({ chemin: "es/" + c, quoi: `la page espagnole /es/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/es/${c}">`, robots: "index" })),
+  /* Fabriquées à la construction par construire-grand-public.mjs. */
+  ...["trajets/", "vehicules/", "guides/arrivee-aeroport-paris/", "guides/disneyland-enfants-bagages/", "en/routes/", "en/vehicles/", "en/guides/paris-airport-arrival/", "en/guides/disneyland-with-children/"]
+    .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",
+      marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
   /* LES PAGES EN HUIT LANGUES (29 décembre 2026) : la liste vient de langues/. */
   ...(await chargerLangues(fileURLToPath(new URL("../../", import.meta.url)))).flatMap((L) => PAGES_LANGUES.map((p) => cheminLangue(L, p).slice(1)))
     .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",

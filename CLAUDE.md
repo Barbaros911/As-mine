@@ -14,10 +14,8 @@ Ce fichier est lu automatiquement au début de chaque session sur ce dépôt.
 > `memoire/`, un fichier par sujet, cité au bout de chaque section. On ne
 > l'ouvre que si le sujet revient.
 >
-> **CE FICHIER A UN PLAFOND, et il ne monte jamais.** Il a fait 455 Ko le
-> 4 octobre 2026, encore 285 Ko le 21, lus en entier avant chaque réponse ;
-> le rangement du 22 octobre l'a ramené à moins de 60 Ko (Barbaros : « comme
-> un expert »). `test-doc.mjs` refuse qu'il regrossisse : pour y écrire, on
+> **CE FICHIER A UN PLAFOND, et il ne monte jamais.** Il a fait 455 Ko ; le
+> rangement du 22/10/2026 l'a ramené sous 60. `test-doc.mjs` refuse qu'il regrossisse : pour y écrire, on
 > range d'abord le sujet qu'on touche, **dans la même PR**. Une règle tient en
 > une à trois lignes ; ce qui dépasse est de l'histoire.
 >
@@ -66,8 +64,7 @@ Histoire : `memoire/methode-de-travail.md`.
 - **Une tâche = une branche courte partie du dernier `main`**, PR vers `main`
   (`TEAM_RULES.md` §2). Plus d'`ai-dev`, ni d'aucune branche d'intégration.
 - **Une fusion se juge sur `git diff main...branche`, jamais sur un compte de
-  commits** (« deux commits d'avance » cachait une branche qui aurait effacé le
-  site). Toute branche nommée ici doit exister. `memoire/branches.md`.
+  commits**. Toute branche nommée ici doit exister. `memoire/branches.md`.
 - `main` est protégée par un ruleset dont `.github/ruleset-main.json` est la
   cible ; `protections-main.yml` compare chaque jour. Compter ~15 min de CI.
 - Vérifier `git branch --show-current` avant `git push`. **Ne jamais committer
@@ -88,8 +85,7 @@ Histoire : `memoire/methode-de-travail.md`.
   modules de Node : `pages.yml` n'installe rien avant `construire.sh`.
 - **Cloudflare sert le site** (`wrangler.jsonc`, branche `main`,
   `sh construire.sh`, dossier `site`) : `CLOUDFLARE.md`. `_headers` et
-  `_redirects` n'agissent que là. Cloudflare tombe aussi : ne pas le vendre
-  comme une immunité.
+  `_redirects` n'agissent que là.
 - **Le domaine est chez Cloudflare ; le courrier reste chez IONOS** (MX
   `mx00`/`mx01.ionos.fr`, SPF) : **ne jamais toucher ces lignes**, ni
   `google-site-verification`. `memoire/cloudflare-dns.md`.
@@ -107,8 +103,7 @@ Histoire : `memoire/methode-de-travail.md`.
   étape ; toute page ou script publié ajouté entre dans sa liste.
   `memoire/commentaires-en-ligne.md`.
 - **Toujours construire avant de capturer** : `index.html` seul n'a pas la
-  façade (`application-facade.css`) et ressemble à un autre site. Ce qu'on
-  montre est fabriqué au moment où on le montre.
+  façade (`application-facade.css`) et ressemble à un autre site.
 - **Incrémenter `CACHE` dans `sw.js` à chaque changement visible** : les
   téléphones qui ont installé l'application gardent le reste (la CI le vérifie
   pour les fichiers « cache d'abord »). `NOS_DOSSIERS` y liste nos
@@ -141,7 +136,7 @@ assurance. Le **bon de réservation** ne porte que l'identité d'Elatransfer ; l
 
 **Barbaros ne conduit pas, il place** (« Je place seulement ») : Elatransfer
 est une **centrale de réservation** (Code des transports L3142-1). Il a un
-groupe WhatsApp de plus de 800 chauffeurs. Ne plus lui redemander.
+groupe WhatsApp de plus de 800 chauffeurs.
 
 ## Règles à ne jamais enfreindre
 
@@ -186,7 +181,7 @@ groupe WhatsApp de plus de 800 chauffeurs. Ne plus lui redemander.
 - **Ce qui bloque et ne se code pas** : SIRET, RC Pro de la centrale,
   déclaration d'activité (L3142-2), papiers des chauffeurs versés au carnet,
   médiateur de la consommation, informations de l'éditeur dans les mentions.
-- L'ancien site (août–septembre 2026) : `memoire/ancien-site.md`. Les règles
+- L'ancien site (2026) : `memoire/ancien-site.md`. Les règles
   générales telles qu'écrites avant le rangement : `memoire/regles-generales.md`.
 
 ---
@@ -208,7 +203,7 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 |---|---|---|
 | Jusqu'à 12 / 22 / 27 / 32 / 42 km | 35 / 50 / 60 / 70 / 90 € | 50 / 80 / 95 / 110 / 130 € |
 | Au-delà, par km | +2,50 € | +3,80 € |
-| Paris ↔ Orly / Roissy-CDG / Disneyland | 70 / 80 / 90 € | 80 / 110 / 130 € |
+| Paris ↔ Orly / Roissy-CDG / Disneyland | 70 / 80 / 90 € | 90 / 110 / 130 € |
 | Accueil (départ aéroport, grande gare), compris | +0 € | +0 € |
 
 | Pages des hôtels | Au kilomètre | Minimum |
@@ -218,8 +213,7 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 
 - **Le serveur est la vérité** : `chargerTarifsServeur()` lit `grille_publique`,
   `tarif_public` (hôtels) et `forfaits_partenaires_publics` ; `config.js` et
-  `HOTELS` ne sont que le **repli**, qui suit la production. Réglages →
-  « Tarifs ». Une grille serveur refusée par `grilleValide` n'est pas
+  `HOTELS` ne sont que le **repli**, qui suit la production. Une grille serveur refusée par `grilleValide` n'est pas
   appliquée, en entier.
   « Estimez le prix » attend la lecture (`tarifsLus`, 4 s). `test-doc.mjs`
   compare ces tableaux au code.
@@ -237,7 +231,10 @@ recopier aucune règle de l'ancien site sans qu'il la redemande.
 - TVA 10 % incluse. Le prix est **annoncé avant**, **ferme à la confirmation**.
 - **TOUCHER AU PRIX VEUT DIRE TOUCHER AUX CGV**, dans les deux langues, **sans
   y écrire un chiffre**, et leur date change avec elles.
-- **Plus de prix par page** (`prix_pages`) : une page ne change pas le prix.
+- **Plus de prix par page** : une page ne change pas le prix.
+- **Prix fixes par trajet** (`trajets`, 2/1/2027) : Éco (si moins chère) et
+  Beauvais, péages compris, jamais aux hôtels ; même clé, plus `eco`. Tout se
+  règle dans Réglages → « Prix », là seulement. `memoire/gammes-eco.md`.
 - **Les règles du prix vivent dans `prix.js`**, sans état : le moteur lui
   passe les tarifs en vigueur ; `test-prix.mjs` les éprouve sans navigateur.
   `prixSitePublic()` sert le client ET « Saisir par téléphone » ; l'étiquette
@@ -266,8 +263,7 @@ Histoire : `memoire/prix-toutes-distances.md`.
 
 ## Le tunnel du client
 
-- **Deux gammes**, `berline` et `van` : ces clés ne changent jamais
-  (historique). **Deux langues**, écrites à la main, jamais de
+- **Deux clés**, `berline` et `van`, ne changent jamais (historique). **Deux langues**, écrites à la main, jamais de
   traduction automatique sur un site où le prix engage ; `data-t` et
   `data-t-aria` se traduisent tous les deux. **Le dictionnaire vit dans
   `textes.js`**, données seules, avant le moteur ; `test-textes.mjs` exige
@@ -287,6 +283,8 @@ Histoire : `memoire/prix-toutes-distances.md`.
   ou d'une grande gare, sans case à cocher. **Pages des hôtels : LA PANCARTE
   EST UNE OPTION À 10 €** (`OPTION_PANCARTE_EUR`), jamais cochée d'avance
   (L224-76). Les deux dans `jugerPancarte()`.
+- **`?de=` et `?vers=`** (liste fermée : aéroports, gares, Paris, Disneyland)
+  pré-remplissent. `test-public-prefill.mjs`.
 - **Un seul champ pour le vol ou le train**, dont le libellé change ;
   `estGare()` lit le type du lieu (`railway=station`), jamais le mot « gare »
   dans l'adresse. La course porte `train`.
@@ -570,11 +568,11 @@ Histoire : `memoire/affiche-qr.md`.
   plate, carte grise).
 - **Son propre manifeste** (`manifest-exploitant.webmanifest`,
   `start_url: "/ela-admin/"`), déclaré aussi sur les pages de redirection.
-- **Le tableau de bord sert à traiter et à créer** : état du serveur, « Coller
+- **La carte d'une course dit tout, rien n'est coupé** ; elle s'ouvre et se
+  ferme, on y écrit le chauffeur (`test-admin-cartes.mjs`). **Le tableau de bord sert à traiter et à créer** : état du serveur, « Coller
   une demande » / « Saisir par téléphone », trois filtres, la liste groupée
   par jour (« en retard » est un avertissement rouge, sauf sur les
   réalisées). Les chiffres, courbes et provenances sont au **Registre**.
-  **Les infos des chauffeurs ont quitté le tableau de bord** :
   « Papiers à surveiller » vit en tête de l'écran Chauffeurs, et n'apparaît que
   si quelque chose cloche.
 - **Coller une demande** : la course entre `attente`. **Saisir par
@@ -607,7 +605,7 @@ Histoire : `memoire/affiche-qr.md`.
   (`est_admin()`).
 - **Le rôle agent est borné par le serveur**, et **l'accès agent est
   suspendu** (`actif = false`, 20/10) : l'écran de connexion dit la vraie
-  raison, jamais une histoire d'argent. `memoire/role-agent.md`.
+  raison. `memoire/role-agent.md`.
 
 Histoire : `memoire/espace-exploitant.md`, `memoire/pilotage.md`.
 
@@ -786,7 +784,7 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
 - **Le logo** est le fichier officiel (`brand-logo.webp`, et sa version
   négative `brand-logo-negatif.webp` sur fond bleu nuit) : jamais redessiné,
   jamais remplacé par une image générée, jamais recoloré sans demande. Les
-  icônes se refont **ensemble** (un jeu à moitié changé est pire) ; chaque espace a son manifeste et sa couleur d'icône. Refusés :
+  icônes se refont **ensemble** ; chaque espace a son manifeste et sa couleur d'icône. Refusés :
   le E seul, toute voiture, roue ou route.
   `memoire/icones-et-logo.md`.
 - **Les photos de l'accueil** : rien ne se supprime dans `photos/` sans lui ;
@@ -797,7 +795,7 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   `/professionnels/`. Le titre dit le métier ; jamais « solution »,
   « mobilité », « plateforme », « conciergerie », « canal » ; « Prix annoncé à
   l'avance » pour vendre ; le chauffeur, « professionnel indépendant, sous sa
-  propre carte professionnelle et son assurance », jamais « taxi »,
+  propre carte professionnelle et son assurance », jamais un taxi,
   **sans contrôle de papiers promis** ; aucun client cité ; « Mise en place
   gratuite » tant qu'aucun hôtel ne paie ; ni « Elatransfer Pro » ni sélecteur
   sans compte pro. `test-public-textes.mjs`. `memoire/textes-publics.md`,
@@ -832,10 +830,12 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   adresse ; aucun lien public vers `/application.html`.
   `memoire/marque-et-referencement.md`, `memoire/seo-international.md`,
   `memoire/seo-indexation.md`.
+- **Catalogue, véhicules, guides** : `grand-public/`.
+  `memoire/grand-public.md`.
 - **Pages FR** : liens légaux, barre du pouce, sans commentaire HTML ;
   forfaits serveur (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
-- **Mots-clés** : « VTC » permis en français, espagnol ; jamais
-  « taxi » ni « cab » (DGCCRF). Siège enfant : par WhatsApp, téléphone.
+- **Mots-clés** : « VTC » permis en français, espagnol ; « taxi »
+  pour comparer, jamais en titre, adresse ni H1. Siège enfant : par WhatsApp, téléphone.
   `/es/` : formulaire anglais. `memoire/mots-cles.md`.
 
 ## Les outils internes : pilotage, démo, trafic
@@ -889,8 +889,8 @@ rouge. Les suites hors navigateur (`test-doc.mjs`, `test-notification.mjs`,
 - **En ligne** : `verifier-production.mjs` reconnaît chaque porte par son
   **titre** (un 200 ne dit pas qui a répondu), ne compte que notre origine,
   réessaie une fois, tient une Issue unique. La régression visuelle compte
-  des pixels (pas un pourcentage), fige horloge et réseau, et ne fait pas
-  échouer sur un changement d'aspect : la validation visuelle reste humaine.
+  des pixels, fige horloge et réseau, et ne fait pas échouer : la validation
+  visuelle reste humaine.
 
 Histoire : `memoire/tests-et-controles.md`.
 

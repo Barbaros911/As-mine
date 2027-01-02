@@ -96,7 +96,7 @@ const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale
 await ctx.addInitScript(({ c, ch }) => {
   if (sessionStorage.getItem('__pose')) return;
   sessionStorage.setItem('__pose', '1');
-  localStorage.setItem('ela_nuage_session', JSON.stringify({ access_token: 'JETON', refresh_token: 'R', user: { id: 'u-barbaros' } }));
+  localStorage.setItem('ela_cartes', 'toutes'); localStorage.setItem('ela_nuage_session', JSON.stringify({ access_token: 'JETON', refresh_token: 'R', user: { id: 'u-barbaros' } }));
   localStorage.setItem('ela_chauffeurs', JSON.stringify(ch));
   localStorage.setItem('ela_bookings', JSON.stringify(c));
   localStorage.setItem('ela_lien_avis', 'https://g.page/r/exemple/review');

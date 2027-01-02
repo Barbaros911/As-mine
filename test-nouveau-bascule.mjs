@@ -1163,8 +1163,9 @@ for (const large of [1024, 1280, 1440]) {
     const autreLangue = /^[a-z]{2}\//.test(chemin) && !chemin.startsWith('en/');
     const sousEn = (chemin.startsWith('en/') && chemin !== 'en/') || /^[a-z]{2}\/$/.test(chemin) && chemin !== 'en/';
     /* Un itinéraire vers Disneyland est lié par sa page mère, elle-même liée
-       à l'accueil : deux clics, comme l'anglais (test-public-menu). */
-    if ((!autreLangue || sousEn) && !/^transfert-.+-disneyland$/.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
+       à l'accueil : deux clics, comme l'anglais (test-public-menu). Un guide
+       l'est par le catalogue (test-grand-public). */
+    if ((!autreLangue || sousEn) && !/^transfert-.+-disneyland$|^guides\//.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
       (sousEn ? liensEn : liensAccueil).includes('/' + chemin));
     await ps.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const lu = await ps.evaluate(() => ({
@@ -1172,10 +1173,15 @@ for (const large of [1024, 1280, 1440]) {
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent),
       texte: document.body.innerText,
       langue: document.documentElement.lang,
+      h1: [...document.querySelectorAll('h1')].map(h => h.textContent).join(' '),
       faq: [...document.querySelectorAll('details p')].map(p => p.textContent.trim()) }));
-    /* « VTC » est permis en français depuis le 29/12/2026 (Barbaros) ; « taxi »
-       et « cab » jamais : ce métier est réglementé et ce n'est pas le nôtre. */
-    check(`${chemin} : jamais « taxi » ni « cab », nulle part`, !/\btaxis?\b|\bcabs?\b|TaxiService/i.test(lu.tete + ' ' + lu.texte + lu.ld.join(' ')));
+    /* « VTC » est permis en français depuis le 29/12/2026 (Barbaros), « taxi »
+       depuis le 2/1/2027 (« utilise taxi, c'est pas grave »), POUR COMPARER :
+       dans le texte, avec la phrase qui dit qu'on n'en est pas un. Jamais
+       dans ce que Google affiche (titre, description, adresse, H1, données) :
+       c'est là que la DGCCRF a relevé des VTC (memoire/mots-cles.md). */
+    check(`${chemin} : « taxi » jamais dans le titre, la description, l'adresse, le H1 ni les données`, !/\btaxis?\b|\bcabs?\b|TaxiService/i.test(lu.tete + ' ' + chemin + ' ' + lu.h1 + ' ' + lu.ld.join(' ')));
+    check(`${chemin} : une page qui parle de taxi dit qu'Elatransfer n'en est pas un`, !/\btaxis?\b/i.test(lu.texte) || /n[’']est pas une compagnie de taxis|is not a taxi company/.test(lu.texte));
     let prov = ''; try { prov = (JSON.parse(lu.ld[0]).provider || {})['@id']; } catch (e) {}
     check(`${chemin} : désigne l'entreprise #organisation`, prov === 'https://elatransfer.com/#organisation', prov);
     /* Le chinois n'a pas d'espaces : deux caractères y valent un mot. */
@@ -1188,6 +1194,10 @@ for (const large of [1024, 1280, 1440]) {
     // avec l'accueil — le vol en retard, CGV art. 7 — parle du client de
     // l'hôtel, mais la RÈGLE (« jusqu'à … sans frais ») reste mot pour mot.
     const regleVol = (reponses.find(r => /numéro de vol/.test(r)) || '').replace(/^.*?(jusqu'à)/, '$1');
+    /* Le catalogue, les véhicules et les guides ont leurs propres questions ;
+       celles qu'ils partagent sont marquées, et restent mot pour mot. */
+    const communes = await ps.$$eval('details[data-commune] p', l => l.map(e => e.textContent.trim()));
+    if (communes.length) lu.faq = communes;
     const ecarts = chemin === 'professionnels/'
       ? (regleVol.length > 20 && lu.faq.some(r => r.endsWith(regleVol)) ? [] : ['règle « vol en retard » absente ou réécrite : ' + regleVol])
       : lu.faq.filter(r => !(reponsesParLangue[lu.langue === 'en' ? 'en' : 'fr'] || []).includes(r));

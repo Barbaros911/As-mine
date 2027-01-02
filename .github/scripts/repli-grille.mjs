@@ -43,6 +43,18 @@ export function ecartsRepli(config, valeur) {
     const sv = (fs[f.cle] || {})[g];
     if (sv !== cent(f.prix[g])) e.push(`forfait ${f.nom}, ${g} : serveur ${euros(sv)}, repli ${euros(cent(f.prix[g]))}`);
   }
+  /* Les prix fixes par trajet, Éco compris (2 janvier 2027). Une grille qui
+     n'en porte pas encore laisse le site sur le repli : rien à comparer. */
+  if (valeur.trajets) {
+    const voulu = {};
+    for (const [liste, suffixe] of [[config.TRAJETS_ECO, "_eco"], [config.TRAJETS_FIXES, ""]]) for (const t of liste || [])
+      for (const g of gammes) if (t[g]) (voulu[`${t.de}-${t.vers}`] ||= {})[g + suffixe] = cent(t[g]);
+    for (const [cle, prix] of Object.entries(voulu)) {
+      const s = valeur.trajets[cle]; if (!s) continue;
+      for (const k of gammes.flatMap((g) => [g + "_eco", g])) if ((s[k] ?? null) !== (prix[k] ?? null))
+        e.push(`trajet ${cle}, ${k} : serveur ${euros(s[k] ?? "aucun")}, repli ${euros(prix[k] ?? "aucun")}`);
+    }
+  }
   if (valeur.accueil_centimes !== cent(config.ACCUEIL_EUR))
     e.push(`accueil : serveur ${euros(valeur.accueil_centimes)}, repli ${euros(cent(config.ACCUEIL_EUR))}`);
   return e;

@@ -273,6 +273,16 @@ check('un lieu choisi ne porte pas l\'avertissement « pris d\'office »', !/pri
    forfait Paris ↔ Orly (70 € en berline) — un hôtel, donc sans accueil. */
 check('le prix est calculé (forfait Paris ↔ Orly, 70 € en berline)', (await p.inputValue('#crPrix')) === '70', await p.inputValue('#crPrix'));
 
+/* BERLINE ÉCO AU TÉLÉPHONE (2 janvier 2027) : Orly ↔ Paris à 55 €, le prix
+   du site, et Van Éco à 80 €. */
+await p.selectOption('#crVehicule', 'berline-eco');
+await p.locator('#btnCalculerPrix').click(); await p.waitForTimeout(1500);
+check('Berline Éco à l\'admin : le prix du site, 55 €', (await p.inputValue('#crPrix')) === '55' && /Berline Éco/.test(await p.textContent('#crCalcul')), await p.inputValue('#crPrix'));
+await p.fill('#crPrix', ''); await p.selectOption('#crVehicule', 'van-eco');
+await p.locator('#btnCalculerPrix').click(); await p.waitForTimeout(1500);
+check('Van Éco à l\'admin : le prix du site, 80 € (van normal à 90 € depuis le 2/1/2027)', (await p.inputValue('#crPrix')) === '80', await p.inputValue('#crPrix') + ' · ' + await p.textContent('#crCalcul'));
+await p.selectOption('#crVehicule', 'berline');
+
 /* Un texte tapé sans choisir : le premier trouvé, comme avant, MAIS dit. */
 await p.fill('#crDepart', 'ibis');
 await p.keyboard.press('Escape');
@@ -299,7 +309,14 @@ check('…avec la distance mesurée et sa source, plus « 0 km estimés »',
 
 /* 10. MODIFIER LA COURSE : une adresse retapée perd ses coordonnées. */
 check('le bon de la course créée est ouvert', await p.locator('#ecran-bord-bon').isVisible());
+/* Une Éco rouverte dans « Modifier » reste une Éco (2 janvier 2027). */
 await p.locator('#btnModifierCourse').click(); await p.waitForTimeout(250);
+await p.selectOption('#mdVehicule', 'berline-eco');
+await p.locator('#btnMdEnregistrer').click(); await p.waitForTimeout(500);
+await p.locator('#btnModifierCourse').click(); await p.waitForTimeout(250);
+check('une Berline Éco rouverte pour modification reste une Berline Éco', await p.inputValue('#mdVehicule') === 'berline-eco', await p.inputValue('#mdVehicule'));
+check('sur le bon, son nom ; dans la course, la clé « berline »', /Berline Éco/.test(await p.textContent('#bbVehicule'))
+  && await p.evaluate(() => JSON.parse(localStorage.getItem('ela_bookings') || '[]').some(c => c.course && c.course.eco === true && c.course.vehiculeCle === 'berline')));
 await p.fill('#mdDepart', 'Ibis Paris Bercy, 75012 Paris');
 await p.locator('#btnMdEnregistrer').click(); await p.waitForTimeout(500);
 const modif = await p.evaluate(() => JSON.parse(localStorage.getItem('ela_bookings') || '[]')
