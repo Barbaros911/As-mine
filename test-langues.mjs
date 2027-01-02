@@ -137,7 +137,10 @@ await Promise.all(langues.map(async (L) => {
           const s = document.querySelector('.hero .sens .bouton').getBoundingClientRect();
           return { barre: !!x.closest('.barre a'), bouton: s.bottom <= c.top, tete: document.querySelector('.tete').getBoundingClientRect().height }; });
         check(`${a} : la barre reçoit le doigt, le bouton principal est visible au premier écran`, haut.barre && haut.bouton && haut.tete <= 72, JSON.stringify(haut));
-        await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(700);
+        /* Sans animation, et mesuré une fois ARRIVÉ : le défilement doux plus un
+           délai fixe tombait au hasard sur une machine lente (2/01/2027). */
+        await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+        await p.waitForFunction(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2, null, { timeout: 5000 }).catch(() => {});
         const pied = await p.evaluate(() => document.querySelector('footer').lastElementChild.getBoundingClientRect().bottom <= document.querySelector('.barre').getBoundingClientRect().top + 1);
         check(`${a} : la barre ne recouvre pas le pied de page`, pied);
       }
