@@ -27,7 +27,7 @@ for (const [de, vers, km, b, v] of [
   ['cdg', 'paris', 33.4, 69, 90], ['paris', 'cdg', 32, 69, 90], ['orly', 'paris', 16.6, 50, null], ['paris', 'orly', 18.8, 50, null],
   ['disney', 'paris', 42, 75, 110], ['paris', 'disney', 42, 75, 110], ['cdg', 'disney', 37.9, 69, 95], ['disney', 'cdg', 33, 69, 95],
   ['orly', 'disney', 49.6, 79, 119], ['disney', 'orly', 48, 79, 119], ['cdg', 'orly', 41, 75, 110], ['orly', 'cdg', 41, 75, 110],
-  ['beauvais', 'paris', 87.6, 120, 200], ['paris', 'beauvais', 86, 120, 200], ['beauvais', 'disney', 125, 169, 200], ['cdg', 'beauvais', 88, 150, 209],
+  ['beauvais', 'paris', 87.6, 120, 200], ['paris', 'beauvais', 86, 120, 200], ['beauvais', 'disney', 125, 169, 269], ['cdg', 'beauvais', 88, 150, 209],
   ['orly', 'beauvais', 110, 179, null], ['paris', 'cergy', 36, 70, 90], ['orly', 'asnieres', 30, 60, 85], ['orly', 'villeparisis', 41, 85, null],
   ['paris', 'versailles', 20, null, null], ['paris', 'versailles', 25, null, 85], ['paris', 'paris16', 6, null, null], ['paris', 'paris16', 13, 40, 55],
   ['paris', 'lyon', 465, null, null], ['cdg', 'stdenis', 20, null, null], ['lyon', 'cdg', 460, null, null],

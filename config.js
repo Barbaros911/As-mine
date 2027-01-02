@@ -96,7 +96,7 @@
     { de:"cdg", vers:"disney", deuxSens:true, berline:69, van:95 },
     { de:"orly", vers:"disney", deuxSens:true, berline:79, van:119 },
     { de:"cdg", vers:"beauvais", deuxSens:true, berline:150, van:209 },
-    { de:"beauvais", vers:"disney", deuxSens:true, berline:169, van:200 },
+    { de:"beauvais", vers:"disney", deuxSens:true, berline:169, van:269 },
     { de:"orly", vers:"beauvais", deuxSens:true, berline:179 },
     { de:"paris", vers:"versailles", deuxSens:true, berline:60, van:85 },
     { de:"paris", vers:"cergy", deuxSens:true, berline:70, van:90 },

@@ -15,6 +15,11 @@ doivent pas changer. »
   Paris → CDG (55 €) diffèrent chez eux.
 - **CDG ↔ Paris en Berline Éco : 69 €, dans les deux sens**, décision de Barbaros le 2/1/2027 (Odyssée
   est à 60 et 55). Le même jour, il confirme Beauvais–Disneyland à 169 €, péages compris.
+- **Van Éco Beauvais–Disneyland : 269 €** au lieu de 200 (« s'il y a des
+  incohérences trop importantes, tu peux les corriger »). À 200, il valait
+  Beauvais–Paris pour 35 km de plus, et moins de la moitié de notre Van (1,67 €/km,
+  quand les autres Vans Éco font 2,33 et plus). Comparés un par un, les autres se
+  tiennent ; Paris–Beauvais à 120 € est laissé au même prix du kilomètre que les 169 €.
 - **Une Éco n'est proposée que si elle est moins chère** que la même catégorie au
   prix normal. Cas concrets : Van Éco Paris–Orly (80 €, comme notre Van) et
   Paris–Versailles en berline (60 € contre 50 €) ne se montrent pas.
