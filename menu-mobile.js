@@ -21,23 +21,28 @@
 
   var MOTS = {
     fr:{ menu:"Menu", fermer:"Fermer le menu", reserver:"Réserver un trajet", transferts:"Nos transferts",
-         chauffeur:"Chauffeur privé à Paris", pros:"Professionnels", questions:"Questions fréquentes",
+         pros:"Professionnels", questions:"Questions fréquentes",
          appeler:"Appeler", mail:"E-mail", langue:"Langue", legal:"Informations légales" },
+    es:{ menu:"Menú", fermer:"Cerrar el menú", reserver:"Reservar un trayecto", transferts:"Nuestros traslados",
+         pros:"Para empresas (inglés)", questions:"Preguntas frecuentes",
+         appeler:"Llamar", mail:"Correo", langue:"Idioma", legal:"Información legal" },
     en:{ menu:"Menu", fermer:"Close menu", reserver:"Book a ride", transferts:"Our transfers",
          pros:"For business", questions:"FAQ",
          appeler:"Call", mail:"Email", langue:"Language", legal:"Legal information" }
   };
-  /* L'anglais ne liste que les pages qui existent en anglais. */
+  /* L'anglais et l'espagnol ne listent que les pages qui existent dans leur langue. */
   var PAGES = {
     fr:[["/transfert-cdg-paris","Roissy-CDG"],["/transfert-orly-paris","Orly"],["/transfert-beauvais-paris","Beauvais"],
         ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"],
         ["/transfert-gare-paris","Gares"],["/transfert-hotel-paris","Hôtels"],
-        ["/transfert-salons-paris","Salons"],["/chauffeur-a-l-heure-paris","À l'heure"],["/transport-groupes-evenements-paris","Groupes"]],
+        ["/transfert-salons-paris","Salons"],["/chauffeur-a-l-heure-paris","À l'heure"],["/transport-groupes-evenements-paris","Groupes"],["/chauffeur-prive-paris","Chauffeur privé"],["/vtc-autour-de-moi","VTC autour de moi"]],
+    es:[["/es/traslado-aeropuerto-cdg-paris/","París-CDG"],["/es/traslado-aeropuerto-orly-paris/","Orly"],
+        ["/es/traslado-aeropuerto-beauvais-paris/","Beauvais"],["/es/traslado-disneyland-paris/","Disneyland"]],
     en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],["/en/beauvais-airport-transfer-paris/","Beauvais"],
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"],
         ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"]]
   };
-  function lg(){ return document.documentElement.lang === "en" ? "en" : "fr"; }
+  function lg(){ var l = document.documentElement.lang; return l === "en" || l === "es" ? l : "fr"; }
   function trouver(s){ return document.querySelector(s); }
   function el(balise, classe, texte){
     var e = document.createElement(balise);
@@ -62,7 +67,9 @@
     var ecrireLangues = function(){
       langues.textContent = "";
       langues.setAttribute("aria-label", MOTS[lg()].langue);
-      [["fr","Français","/"],["en","English","/en/"]].forEach(function(x){
+      /* Une page espagnole : ES et EN, deux choix comme ailleurs (à 320 px,
+         un troisième toucherait le logo) ; le français est dans le pied. */
+      (lg() === "es" ? [["es","Español","/es/"],["en","English","/en/"]] : [["fr","Français","/"],["en","English","/en/"]]).forEach(function(x){
         var ici = x[0] === lg(), e = el(ici ? "span" : "a", "", x[0].toUpperCase());
         if(ici) e.setAttribute("aria-current", "true");
         else {
@@ -133,9 +140,8 @@
     PAGES[l].forEach(function(p){ grille.appendChild(lien("mm-page", p[1], p[0])); });
     corps.appendChild(grille);
 
-    if(M.chauffeur) corps.appendChild(lien("mm-lien", M.chauffeur, "/chauffeur-prive-paris"));
-    if(demo) corps.appendChild(lien("mm-lien", M.reserver, l === "en" ? "/?lang=en" : "/"));
-    corps.appendChild(lien("mm-lien", M.pros, l === "en" ? "/professionnels/?lang=en" : "/professionnels/"));
+    if(demo) corps.appendChild(lien("mm-lien", M.reserver, l !== "fr" ? "/?lang=en" : "/"));
+    corps.appendChild(lien("mm-lien", M.pros, l !== "fr" ? "/professionnels/?lang=en" : "/professionnels/"));
     corps.appendChild(accueil
       ? lien("mm-lien", M.questions, "#questions", comme('.entete-nav [data-defiler="questions"]'))
       : lien("mm-lien", M.questions, trouver("#t-faq") ? "#t-faq" : trouver("#questions") ? "#questions" : l === "en" ? "/en/#faq" : "/#questions"));
@@ -154,7 +160,7 @@
     var bas = el("div", "mm-bas");
     bas.appendChild(accueil
       ? lien("mm-legal", M.legal, "/?doc=mentions", comme('.pied-lien[data-ecran="ecran-contact"]'))
-      : lien("mm-legal", M.legal, l === "en" ? "/?lang=en&doc=mentions" : "/?doc=mentions"));
+      : lien("mm-legal", M.legal, l !== "fr" ? "/?lang=en&doc=mentions" : "/?doc=mentions"));
     corps.appendChild(bas);
     menu.appendChild(corps);
   }
