@@ -80,7 +80,8 @@ async function espace({ session, reponseSuppr, sessionMorte }){
     }
     return route.fulfill({ status:200, contentType:'application/json', body:'[]' });
   });
-  await pg.route('**://api.openrouteservice.org/**', r => r.abort());
+  await pg.route('**://api.heigit.org/**', r => r.abort());
+  await pg.route('**://data.geopf.fr/**', r => r.abort());
   /* L'accès est répondu par le banc : avec une session, l'espace s'ouvre
      seul ; sans session, on entre par e-mail et mot de passe. */
   await routerAuth(pg, null, { renouvellement:false });

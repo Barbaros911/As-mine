@@ -76,7 +76,7 @@ async function client(orsMode, km = 220) {
       return route.fulfill(J({ features: k ? [LIEUX[k]] : [] }));
     }
     if (d.includes('photon.komoot.io')) return route.fulfill(J({ features: [] }));
-    if (d.includes('api.openrouteservice.org')) {
+    if (d.includes('api.heigit.org')) {
       if (req.method() !== 'POST') return route.fulfill({ status:500, body:'non' });
       let corps = {}; try { corps = JSON.parse(req.postData() || '{}'); } catch {}
       corpsORS.push(corps);

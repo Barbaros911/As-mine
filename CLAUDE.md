@@ -350,7 +350,7 @@ Histoire : `memoire/recherche-adresse.md`.
 
 - **La distance décide seule du prix.** `itineraire()`
   (`itineraire-partage.js`) enchaîne Mapbox (si `CLE_MAPBOX`, vide) → **ORS**
-  (`CLE_ORS`, en clair, c'est assumé) → OSRM → vol d'oiseau × 1,3 (« ≈ » sur
+  (`CLE_ORS`, en clair, assumé) → OSRM → IGN → vol d'oiseau × 1,3 (« ≈ » sur
   la mesure et le prix). Un niveau en panne ne fait jamais sauter les
   suivants ; une réponse sans distance est une erreur ; ORS et OSRM prennent
   **lon,lat** ; 4 s par appel ; hors cache dans `sw.js`.

@@ -483,7 +483,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const px = await cx.newPage();
-  await px.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await px.route('**://api.heigit.org/**', r=>r.abort());
+  await px.route('**://data.geopf.fr/**', r=>r.abort());
 
   /* ELLE NE REDIRIGE PLUS, ET C'EST VOULU (septembre 2026). Une page qui
      part en quelques millisecondes ne laisse pas le temps d'appuyer sur
@@ -569,7 +570,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const pc = await cx.newPage();
-  await pc.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await pc.route('**://api.heigit.org/**', r=>r.abort());
+  await pc.route('**://data.geopf.fr/**', r=>r.abort());
   await pc.goto('http://127.0.0.1:8099/index.html', {waitUntil:'domcontentloaded'});
   await pc.waitForTimeout(600);
 
@@ -648,7 +650,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 for (const large of [320, 390, 430]) {
   const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
   const pw = await cx.newPage();
-  await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+  await pw.route('**://api.heigit.org/**', r => r.abort());
+  await pw.route('**://data.geopf.fr/**', r => r.abort());
   await pw.goto(SITE + '/', {waitUntil:'domcontentloaded'});
   await pw.waitForTimeout(700);
   const d = await pw.evaluate(() => {
@@ -715,7 +718,8 @@ for (const [entree, adresse] of [['site client', '/'],
   for (const large of [320, 390, 430]) {
     const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
     const pw = await cx.newPage();
-    await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+    await pw.route('**://api.heigit.org/**', r => r.abort());
+    await pw.route('**://data.geopf.fr/**', r => r.abort());
     await pw.goto(SITE + adresse, {waitUntil:'domcontentloaded'});
     await pw.waitForTimeout(900);
     const d = await pw.evaluate(() => {
