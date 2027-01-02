@@ -35,7 +35,7 @@ for (const [de, vers, km, b, v] of [
   check(`${de} → ${vers} (${km} km) : Berline Éco ${b ?? 'absente'}`, P.prixEco(T, B, km, L[de], L[vers]) === b, String(P.prixEco(T, B, km, L[de], L[vers])));
   check(`${de} → ${vers} (${km} km) : Van Éco ${v ?? 'absent'}`, P.prixEco(T, V, km, L[de], L[vers]) === v, String(P.prixEco(T, V, km, L[de], L[vers])));
 }
-check('les prix de Berline et Van n\'ont pas bougé', JSON.stringify([['cdg', 'paris', 33.4], ['orly', 'paris', 17], ['disney', 'paris', 42], ['cdg', 'disney', 37.9], ['paris', 'paris16', 6]].map(([a, b, km]) => C.GAMMES.map(g => P.prixSitePublic(T, g, km, L[a], L[b])))) === '[[80,110],[70,80],[90,130],[90,130],[35,50]]');
+check('les prix normaux validés le 2/1/2027 (van Orly 90 €)', JSON.stringify([['cdg', 'paris', 33.4], ['orly', 'paris', 17], ['disney', 'paris', 42], ['cdg', 'disney', 37.9], ['paris', 'paris16', 6]].map(([a, b, km]) => C.GAMMES.map(g => P.prixSitePublic(T, g, km, L[a], L[b])))) === '[[80,110],[70,90],[90,130],[90,130],[35,50]]');
 check('chaque trajet nomme des lieux connus, une seule fois', C.TRAJETS_ECO.every(x => C.LIEUX_ECO[x.de] && C.LIEUX_ECO[x.vers])
   && new Set(C.TRAJETS_ECO.flatMap(x => x.deuxSens && x.de !== x.vers ? [x.de + x.vers, x.vers + x.de] : [x.de + x.vers])).size === C.TRAJETS_ECO.reduce((n, x) => n + (x.deuxSens && x.de !== x.vers ? 2 : 1), 0));
 /* Le serveur : chaque prix de la table passe son plancher bas. */

@@ -147,12 +147,12 @@ try {
   const c = await client();
   {
     let r = await trajet(c, 21, OPERA, ORLY1);
-    check('Paris → Orly : forfait 70 € / 80 €, pas d\'accueil (on dépose)', r.berline === 70 && r.van === 80 && !r.accueil, JSON.stringify(r));
+    check('Paris → Orly : forfait 70 € / 90 €, pas d\'accueil (on dépose)', r.berline === 70 && r.van === 90 && !r.accueil, JSON.stringify(r));
     check('Paris → Orly : le forfait est dit au-dessus de la liste', /Forfait Paris ↔ Orly/.test(r.forfait), r.forfait);
     check('plus d\'option pancarte à cocher sur le site public', !r.option);
     check('« Surclassement possible, au même prix » sous la Berline', r.plus === 'Surclassement possible, au même prix', r.plus);
     r = await trajet(c, 21, ORLY1, OPERA);
-    check('Orly → Paris : 70 € / 80 € (accueil compris, sans supplément depuis le 16/12/2026)', r.berline === 70 && r.van === 80, JSON.stringify(r));
+    check('Orly → Paris : 70 € / 90 € (accueil compris, sans supplément depuis le 16/12/2026)', r.berline === 70 && r.van === 90, JSON.stringify(r));
     check('Orly → Paris : « Accueil compris », à la sortie des arrivées', /^Accueil compris/.test(r.accueil) && /sortie des arrivées/.test(r.accueil), r.accueil);
     r = await trajet(c, 28, OPERA, T2E);
     check('Paris → Roissy : 80 € / 110 €', r.berline === 80 && r.van === 110 && /Roissy-CDG/.test(r.forfait), JSON.stringify(r));

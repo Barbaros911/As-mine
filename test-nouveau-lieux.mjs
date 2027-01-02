@@ -280,7 +280,7 @@ await p.locator('#btnCalculerPrix').click(); await p.waitForTimeout(1500);
 check('Berline Éco à l\'admin : le prix du site, 55 €', (await p.inputValue('#crPrix')) === '55' && /Berline Éco/.test(await p.textContent('#crCalcul')), await p.inputValue('#crPrix'));
 await p.fill('#crPrix', ''); await p.selectOption('#crVehicule', 'van-eco');
 await p.locator('#btnCalculerPrix').click(); await p.waitForTimeout(1500);
-check('Van Éco sans prix sur ce trajet : dit, et aucun montant écrit', (await p.inputValue('#crPrix')) === '' && /Pas de prix/.test(await p.textContent('#crCalcul')), await p.textContent('#crCalcul'));
+check('Van Éco à l\'admin : le prix du site, 80 € (van normal à 90 € depuis le 2/1/2027)', (await p.inputValue('#crPrix')) === '80', await p.inputValue('#crPrix') + ' · ' + await p.textContent('#crCalcul'));
 await p.selectOption('#crVehicule', 'berline');
 
 /* Un texte tapé sans choisir : le premier trouvé, comme avant, MAIS dit. */

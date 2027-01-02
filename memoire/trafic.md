@@ -430,3 +430,22 @@ sonde de 10 s, écran ouvert et visible. Pas de Realtime.
   « Ce qui vous apporte des courses » range les sources par réalisées ; hôtels et
   téléphone : Centre de contrôle. Sous les prix, « Aucun paiement maintenant »
   (`#vehRassure`, tu au comptoir). Rétention 90 j. `memoire/trafic.md`.
+
+## Une vue d'ensemble, le reste replié (2 janvier 2027)
+
+Barbaros : « une colonne trop longue, trop d'informations […] un rond avec des
+pourcentages, un vrai truc professionnel ». L'écran portait quinze blocs à la
+suite. Il répond à quatre questions, une par carte : d'où (le rond : source,
+pays, langue, appareil), quelles pages, quels boutons, quand. Un seul choix —
+Visiteurs, Clics, Demandes — vaut pour le rond et les pages.
+
+- Cinq parts au plus, le reste en « Tous les autres » ; une couleur suit son
+  pays, pas son rang. Palette éprouvée (écart, daltonisme) ; nom, compte et
+  pourcentage toujours écrits.
+- Les pages sont en barres : une personne en voit plusieurs, leurs parts ne
+  font pas 100 %.
+- « Clics » additionne « Book », « Estimez le prix », appel et WhatsApp, chacun
+  compté une fois par visite par le serveur. Aucune migration.
+- Quatre volets fermés gardent tout l'ancien contenu ; un tableau à la fois,
+  huit lignes d'abord. L'état des volets vit dans `etat` : la sonde redessine
+  toutes les 10 s.

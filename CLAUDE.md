@@ -568,8 +568,8 @@ Histoire : `memoire/affiche-qr.md`.
   plate, carte grise).
 - **Son propre manifeste** (`manifest-exploitant.webmanifest`,
   `start_url: "/ela-admin/"`), déclaré aussi sur les pages de redirection.
-- **La carte d'une course dit tout, rien n'est coupé** : heure, nom, numéro,
-  deux adresses. **Le tableau de bord sert à traiter et à créer** : état du serveur, « Coller
+- **La carte d'une course dit tout, rien n'est coupé** ; elle s'ouvre et se
+  ferme, on y écrit le chauffeur (`test-admin-cartes.mjs`). **Le tableau de bord sert à traiter et à créer** : état du serveur, « Coller
   une demande » / « Saisir par téléphone », trois filtres, la liste groupée
   par jour (« en retard » est un avertissement rouge, sauf sur les
   réalisées). Les chiffres, courbes et provenances sont au **Registre**.
@@ -889,8 +889,8 @@ rouge. Les suites hors navigateur (`test-doc.mjs`, `test-notification.mjs`,
 - **En ligne** : `verifier-production.mjs` reconnaît chaque porte par son
   **titre** (un 200 ne dit pas qui a répondu), ne compte que notre origine,
   réessaie une fois, tient une Issue unique. La régression visuelle compte
-  des pixels (pas un pourcentage), fige horloge et réseau, et ne fait pas
-  échouer sur un changement d'aspect : la validation visuelle reste humaine.
+  des pixels, fige horloge et réseau, et ne fait pas échouer : la validation
+  visuelle reste humaine.
 
 Histoire : `memoire/tests-et-controles.md`.
 
