@@ -487,7 +487,7 @@ Histoire : `memoire/confirmation-client.md`.
   s'ouvre que sur un hôtel au départ ; les terminaux viennent de `AEROPORTS` ;
   les coordonnées de l'hôtel viennent de la BAN, `HOTELS` n'est qu'un secours.
 - **La grille ne sort pas dans Google** : `robots.txt` écarte `?h=`, et la page
-  **réécrit** sa balise `robots` (une seule).
+  **réécrit** sa balise `robots`.
 - **La finition est commune à tous les partenaires** :
   `hotel-engine-polish.js` ne nomme aucun hôtel (`verifier-demo.mjs`,
   `test-finition-commune.mjs`) ; nom, adresse, photo et couleurs viennent de la
@@ -502,7 +502,7 @@ Histoire : `memoire/confirmation-client.md`.
 - **Vert = rempli, rouge = il manque** (`eh-ok`, `eh-manque`) ; rien de
   pré-rempli n'est vert d'office ; une mention écrite accompagne toujours la
   couleur.
-- **Aucun identifiant en double dans la page** : un contrôle les cherche tous.
+- **Aucun identifiant en double dans la page** (contrôlé).
 - Chaque entrée a son manifeste et son icône (portée `/`).
 
 Histoire : `memoire/mode-hotel.md`, `memoire/page-hotel-analyse.md`,
@@ -821,9 +821,9 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   plein par encart.
   `test-public-finition.mjs`, `memoire/finition-visuelle.md`.
 - **La marque et Google** : « Elatransfer » en un mot ; l'accueil s'ouvre en
-  français ; l'anglais a son adresse `/en/`, le moteur reste unique ; hreflang
-  réciproque entre vrais équivalents ; **jamais de lien, canonique ni `@id` en
-  `.html`** ; toute page indexable va dans le sitemap ou passe en `noindex`
+  français ; l'anglais a son adresse `/en/`, l'espagnol `/es/`, huit autres la
+  leur (`langues/`), moteur unique (fr, en) ; hreflang réciproque ;
+  **jamais de lien, canonique ni `@id` en `.html`** ; toute page indexable va dans le sitemap ou passe en `noindex`
   (`seo-indexation.mjs`, sur le site construit et en ligne). Titre et
   description de l'accueil identiques dans `index.html` et `seo-ela.mjs`. Un
   seul graphe de données (`#organisation`), jamais `LocalBusiness` sans

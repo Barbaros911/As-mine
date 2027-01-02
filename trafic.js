@@ -83,6 +83,11 @@
     "en-guide-disneyland": "Anglais · Guide Disneyland en famille",
     "pro": "Professionnels"
   };
+  [["pt","Portugais"],["de","Allemand"],["it","Italien"],["nl","Néerlandais"],
+   ["pl","Polonais"],["ru","Russe"],["tr","Turc"],["zh","Chinois"]].forEach(function(l){
+    [["accueil","Accueil"],["cdg","CDG → Paris"],["orly","Orly → Paris"],["disneyland","Disneyland"],["beauvais","Beauvais → Paris"]]
+      .forEach(function(p){ PAGES[l[0] + "-" + p[0]] = l[1] + " · " + p[1]; });
+  });
   var SOURCES = {
     google: "Google", google_business: "Fiche Google", direct: "Direct",
     partenaire: "Lien d'un partenaire", whatsapp: "WhatsApp", social: "Réseaux sociaux",

@@ -73,6 +73,8 @@ import { auditerIndexation, lecteurHttp } from "./seo-indexation.mjs";
 import { sonderReservation, relancerErreurTechnique } from "./sonde-reservation.mjs";
 import { ecartsRepli } from "./repli-grille.mjs";
 import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import { chargerLangues, chemin as cheminLangue, PAGES as PAGES_LANGUES } from "./construire-langues.mjs";
 
 const args = process.argv.slice(2);
 const BASE = (args.find((a) => !a.startsWith("--")) || "https://elatransfer.com/").replace(/\/*$/, "/");
@@ -155,6 +157,10 @@ const PAGES = [
       marqueur: `<link rel="canonical" href="https://elatransfer.com/es/${c}">`, robots: "index" })),
   /* Fabriquées à la construction par construire-grand-public.mjs. */
   ...["trajets/", "vehicules/", "guides/arrivee-aeroport-paris/", "guides/disneyland-enfants-bagages/", "en/routes/", "en/vehicles/", "en/guides/paris-airport-arrival/", "en/guides/disneyland-with-children/"]
+    .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",
+      marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
+  /* LES PAGES EN HUIT LANGUES (29 décembre 2026) : la liste vient de langues/. */
+  ...(await chargerLangues(fileURLToPath(new URL("../../", import.meta.url)))).flatMap((L) => PAGES_LANGUES.map((p) => cheminLangue(L, p).slice(1)))
     .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
   { chemin: "demo/hotel/", quoi: "la d\u00e9mo h\u00f4tel (vue client)", titre: "D\u00e9monstration", espace: "demo",

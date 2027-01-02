@@ -76,7 +76,14 @@ const toutes = [];
   }
 })('site');
 const notes = Object.fromEntries(toutes.map(f => [path.relative('site', f), (fs.readFileSync(f, 'utf8').match(/class="note-google"/g) || []).length]));
-const avec = Object.keys(notes).filter(f => notes[f] > 0).sort();
+/* Les pages en huit langues (29/12/2026) portent le LIEN SEUL, dans leur
+   langue : jamais une note ni un nombre d'avis. */
+const enLangue = f => /^(pt|de|it|nl|pl|ru|tr|zh)\//.test(f);
+const etrangeres = Object.keys(notes).filter(enLangue);
+check('les pages des huit langues : un lien vers Google, sans note ni nombre', etrangeres.length >= 40 && etrangeres.every(f => {
+  const p = (fs.readFileSync(path.join('site', f), 'utf8').match(/<p class="note-google">[\s\S]*?<\/p>/g) || []);
+  return p.length === 1 && /href="https:\/\/www\.google\.com\/maps\//.test(p[0]) && !/\d/.test(p[0].replace(/<[^>]+>/g, '')); }));
+const avec = Object.keys(notes).filter(f => notes[f] > 0 && !enLangue(f)).sort();
 if (jAuj.ok || lienSeul) {
   const quoi = jAuj.ok ? 'la note' : 'le lien seul';
   check(`${quoi} est posé(e) sur les pages prévues, une fois chacune`, PAGES.every(f => notes[f] === 1), PAGES.filter(f => notes[f] !== 1).join(', '));

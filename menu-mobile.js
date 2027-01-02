@@ -44,7 +44,11 @@
         ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"],
         ["/en/routes/","All routes"],["/en/vehicles/","Vehicles"],["/en/paris-transfer-rates/","All prices"],["/en/paris-airport-guide/","Airport guide"]]
   };
-  function lg(){ var l = document.documentElement.lang; return l === "en" || l === "es" ? l : "fr"; }
+  /* Les pages en huit langues (langues/, 29/12/2026) portent leurs mots et
+     leurs liens dans la page ; leur formulaire est en anglais. */
+  var ICI = document.getElementById("mm-langue");
+  if(ICI){ ICI = JSON.parse(ICI.textContent); MOTS[ICI.code] = ICI.mots; PAGES[ICI.code] = ICI.pages; }
+  function lg(){ var l = document.documentElement.lang; return ICI ? ICI.code : l === "en" || l === "es" ? l : "fr"; }
   function trouver(s){ return document.querySelector(s); }
   function el(balise, classe, texte){
     var e = document.createElement(balise);
@@ -69,9 +73,9 @@
     var ecrireLangues = function(){
       langues.textContent = "";
       langues.setAttribute("aria-label", MOTS[lg()].langue);
-      /* Une page espagnole : ES et EN, deux choix comme ailleurs (à 320 px,
-         un troisième toucherait le logo) ; le français est dans le pied. */
-      (lg() === "es" ? [["es","Español","/es/"],["en","English","/en/"]] : [["fr","Français","/"],["en","English","/en/"]]).forEach(function(x){
+      /* Une page étrangère : sa langue et EN, deux choix comme ailleurs (à
+         320 px, un troisième toucherait le logo) ; le français est dans le pied. */
+      (ICI ? [[ICI.code, ICI.nom, ICI.accueil],["en","English","/en/"]] : lg() === "es" ? [["es","Español","/es/"],["en","English","/en/"]] : [["fr","Français","/"],["en","English","/en/"]]).forEach(function(x){
         var ici = x[0] === lg(), e = el(ici ? "span" : "a", "", x[0].toUpperCase());
         if(ici) e.setAttribute("aria-current", "true");
         else {
@@ -147,7 +151,7 @@
     corps.appendChild(grille);
 
     if(demo) corps.appendChild(lien("mm-lien", M.reserver, l !== "fr" ? "/?lang=en" : "/"));
-    corps.appendChild(lien("mm-lien", M.pros, l !== "fr" ? "/professionnels/?lang=en" : "/professionnels/"));
+    if(M.pros) corps.appendChild(lien("mm-lien", M.pros, l !== "fr" ? "/professionnels/?lang=en" : "/professionnels/"));
     corps.appendChild(accueil
       ? lien("mm-lien", M.questions, "#questions", comme('.entete-nav [data-defiler="questions"]'))
       : lien("mm-lien", M.questions, trouver("#t-faq") ? "#t-faq" : trouver("#questions") ? "#questions" : l === "en" ? "/en/#faq" : "/#questions"));
