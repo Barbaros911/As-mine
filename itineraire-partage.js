@@ -494,10 +494,22 @@ function itineraire(a, b, quand){
           alternative_routes:{ target_count:3, weight_factor:1.6, share_factor:0.6 }
         })
       })
-      .then(function(r){ if(!r.ok) throw new Error("route"); return r.json(); })
+      .then(function(r){
+        /* 404 : ORS ne trouve pas de route publique à moins de 350 m du point
+           (Terminal 2E, Beauvais, entrée de Disneyland). Le redemander deux
+           fois ne sert à rien : on passe au niveau suivant.
+           NE PAS ÉLARGIR CE RAYON SANS BARBAROS (mesuré le 2 janvier 2027) :
+           CDG 2E → Disneyland passerait de 38 à 31 km, donc la berline de
+           90 € à 70 €, et Beauvais → Paris de 190 € à 200 €. */
+        if(r.status === 404){ var e = new Error("route"); e.horsReseau = true; throw e; }
+        if(!r.ok) throw new Error("route");
+        return r.json();
+      })
       .then(lireRouteORS)
-      .catch(parORSUneRoute)
-      .catch(parORSSimple)
+      .catch(function(e){
+        if(e && e.horsReseau) throw e;
+        return parORSUneRoute().catch(parORSSimple);
+      })
       .then(function(r){ r.source = "ors"; return r; });
   }
 
