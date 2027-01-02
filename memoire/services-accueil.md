@@ -89,3 +89,30 @@ Cinq cartes (Aéroport · Hôtel · Gare · Affaires · Salons & expositions). U
 carte mène au formulaire **si et seulement si** elle annonce une ADRESSE ; ni
 emoji, ni pack, ni carte de visite guidée. Viser `.service-corps > span:not(.service-icone)`,
 jamais `.service span span`. Histoire : `memoire/services-accueil.md`.
+
+## 24 décembre 2026 — quatre nouvelles images
+
+Fournies par le développeur qui a repris le site, pour Aéroport, Hôtel, Gare
+et Salons & expositions (« Affaires » garde la sienne). Les vignettes
+`photos/service-*-480.webp` sont des recadrages ; les anciennes photos
+restent dans `photos/`. L'image de l'hôtel porte la marque d'une création
+ChatGPT (C2PA) ; **l'origine des trois autres reste à confirmer**.
+
+## 24 décembre 2026 — la carte « Gare » ouvre sa page
+
+Accord donné par le développeur qui a repris le site (« oui »). En français, la
+carte ouvre `/transfert-gare-paris`, dont le premier bouton ramène au
+formulaire ; en anglais, où la page n'existe pas, elle garde le formulaire
+(`data-page-fr`). Toujours ni emoji ni pack. **Origine des images** aéroport,
+gare et salons (`photos/service-*.webp`, #479) : générées par IA, dit le même
+jour ; ce ne sont ni de vrais chauffeurs ni de vrais lieux, ne jamais les
+présenter comme tels.
+
+## 24 décembre 2026 — toutes les cartes qui ont une page l'ouvrent
+
+Réponse reçue le même jour (« Minimum 3h, relier toute les cartes ») : « Salons »,
+« Chauffeur à l'heure » et « Groupes » ouvrent leur page en français, comme
+« Gare » ; en anglais elles gardent leur écran. Aéroport, Hôtel, Affaires et
+Accueil personnalisé n'ont pas de page propre et gardent le formulaire.
+**Chauffeur à l'heure : 3 heures minimum**, écrit sur la carte (FR et EN) et sur
+la page ; toujours aucun montant.

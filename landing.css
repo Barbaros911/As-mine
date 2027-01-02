@@ -20,6 +20,12 @@
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%;}
 body{margin:0;color:var(--ink);background:#fff;
   font:16px/1.6 'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;}
+/* Figtree n'a ni cyrillique ni chinois : la police de l'appareil, entière. */
+:lang(ru) body,:lang(ru){font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+:lang(zh) body,:lang(zh){font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;}
+/* Le turc met un point sur le I majuscule : « DİSNEYLAND » serait faux. */
+:lang(tr) .surtitre{text-transform:none;letter-spacing:.04em;}
+.liens.autres-langues{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);}
 a{color:inherit;}
 img{max-width:100%;}
 /* Le lien d'évitement est rogné, pas repoussé hors de l'écran : un élément
@@ -163,7 +169,45 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;co
   .hero-carte ul{margin:18px 0 0;padding:16px 0 0 18px;border-top:1px solid rgba(110,229,255,.2);color:#e3f2fb;font-size:15px;}
   .hero-carte li{margin:0 0 6px;}
 }
+/* Une image par page. Orly, Beauvais et CDG ↔ Orly partagent celle de
+   l'aéroport, et Disneyland celle de Paris, en attendant la leur : une ligne
+   à changer ici ET dans l'autre feuille (seo-pages.css / landing.css). */
+.hero-cdg, .hero-orly, .hero-beauvais, .hero-cdg-orly { --photo: url('/photos/service-aeroport-terminal.webp'); --cadre: 62% 40%; --cadre-tel: 66% 0; }
+.hero-disney, .hero-chauffeur { --photo: url('/photos/accueil-bandeau.jpg'); --cadre: 50% 40%; --cadre-tel: 60% 0; }
+/* Mêmes cadres que seo-pages.css : la page française équivalente. */
+.hero-gare { --photo: url('/photos/service-gare.webp'); --cadre: 60% 30%; --cadre-tel: 62% 0; }
+.hero-accueil { --photo: url('/photos/accueil-paris-nuit-tab.webp'); --cadre: 60% 50%; --cadre-tel: 88% 0; }
+.hero-photo{background:linear-gradient(90deg,var(--navy-deep) 28%,rgba(0,31,59,.3) 100%),var(--photo) var(--cadre)/cover var(--navy-deep);}
+.hero-photo .hero-carte{background:rgba(0,31,59,.84);}
+@media (max-width:760px){
+  .hero-photo{padding-top:158px;background:linear-gradient(180deg,rgba(0,31,59,.05) 0,rgba(0,31,59,.25) 90px,rgba(0,31,59,.82) 158px,#001f3b 225px),var(--photo) var(--cadre-tel)/auto 270px no-repeat #001f3b;}
+  /* Photo presque carrée : à 270 px de haut, elle ne couvrait pas la largeur. */
+  .hero-gare{background-size:auto,max(100%,365px) auto;}
+}
+/* Un seul bouton (gares, chauffeur privé) : toute la largeur. */
+.sens.un{grid-template-columns:1fr;}
 /* Trois boutons (la page d'accueil anglaise) : « Get my price » sur toute la
    largeur, les deux aéroports côte à côte dessous — jamais un orphelin. */
 .sens.trois{grid-template-columns:1fr 1fr;}
 .sens.trois .bouton:first-child{grid-column:1/-1;}
+/* LE FORFAIT SUR LES PAGES ANGLAISES (2 janvier 2027) : elles disaient
+   « you see your price before you book » sans le montrer, quand les pages
+   françaises l'affichaient depuis le 1er novembre. Montants de repli écrits
+   dans la page, relus au serveur par prix-forfaits.js. */
+.tarifs{width:100%;max-width:740px;border-collapse:collapse;}
+.tarifs th,.tarifs td{padding:12px 0 12px 12px;border-top:1px solid var(--line);text-align:right;}
+.tarifs th:first-child{padding-left:0;text-align:left;}
+.tarifs thead th{border-top:0;color:var(--muted);font-size:14px;}
+.tarifs tbody th{color:var(--navy);font-size:16px;}
+.tarifs td{color:var(--navy);font-size:22px;font-weight:800;white-space:nowrap;}
+.tarifs-notes{margin:12px 0 0;max-width:740px;color:var(--muted);font-size:14px;}
+/* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027). */
+.tarifs-titre{margin:28px 0 4px;color:var(--navy);font-size:19px;}
+.catalogue{table-layout:fixed;}
+.catalogue th:first-child{width:46%;}
+.catalogue th a{color:var(--navy);}
+.catalogue th small{display:block;margin-top:2px;color:var(--muted);font-size:14px;font-weight:400;}
+.options td{font-size:16px;font-weight:400;white-space:normal;}
+.options td .nb{font-weight:800;white-space:nowrap;}
+.options th:first-child{width:38%;}
+@media (max-width:480px){.catalogue td{font-size:17px;white-space:normal;}.options td,.options tbody th{font-size:15px;}}

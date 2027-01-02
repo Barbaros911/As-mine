@@ -33,9 +33,11 @@ const ok = [], ko = []; const check = (n, c, d = '') => (c ? ok : ko).push(n + (
 // et de rendu l'éprouvent allumée, pour rester utiles quand elle est éteinte.
 const FICHIER = JSON.parse(fs.readFileSync('avis-google.json', 'utf8'));
 const SOURCE = { ...FICHIER, afficher: true };
-const PAGES = ['index.html', 'transfert-cdg-paris.html', 'transfert-orly-paris.html', 'transfert-disneyland-paris.html', 'transfert-cdg-orly.html', 'transfert-beauvais-paris.html', 'chauffeur-prive-paris.html',
+const PAGES = ['index.html', 'transfert-cdg-paris.html', 'transfert-orly-paris.html', 'transfert-disneyland-paris.html', 'tarifs-transferts-paris.html', 'guide-aeroport-paris-disneyland.html', 'transfert-cdg-disneyland.html', 'transfert-orly-disneyland.html', 'transfert-paris-disneyland.html', 'transfert-beauvais-disneyland.html', 'transfert-gare-du-nord-disneyland.html', 'transfert-cdg-orly.html', 'transfert-beauvais-paris.html', 'transfert-gare-paris.html', 'transfert-hotel-paris.html', 'transfert-salons-paris.html', 'chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html', 'vtc-autour-de-moi.html', 'chauffeur-prive-paris.html',
   'professionnels/index.html', 'en/index.html', ...fs.readdirSync('en', { withFileTypes: true })
     .filter(e => e.isDirectory()).map(e => `en/${e.name}/index.html`)];
+/* Le catalogue, les véhicules et les guides n'existent qu'une fois construits. */
+const CONSTRUITES = [...['fr', 'en'].flatMap(l => [...fs.readFileSync(`grand-public/${l}.mjs`, 'utf8').matchAll(/chemin: "\/([^"]+)"/g)].map(m => m[1] + 'index.html'))];
 const plusJours = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
 // ─── 1. Le fichier lui-même ─────────────────────────────────────────────
@@ -76,11 +78,18 @@ const toutes = [];
   }
 })('site');
 const notes = Object.fromEntries(toutes.map(f => [path.relative('site', f), (fs.readFileSync(f, 'utf8').match(/class="note-google"/g) || []).length]));
-const avec = Object.keys(notes).filter(f => notes[f] > 0).sort();
+/* Les pages en huit langues (29/12/2026) portent le LIEN SEUL, dans leur
+   langue : jamais une note ni un nombre d'avis. */
+const enLangue = f => /^(pt|de|it|nl|pl|ru|tr|zh)\//.test(f);
+const etrangeres = Object.keys(notes).filter(enLangue);
+check('les pages des huit langues : un lien vers Google, sans note ni nombre', etrangeres.length >= 40 && etrangeres.every(f => {
+  const p = (fs.readFileSync(path.join('site', f), 'utf8').match(/<p class="note-google">[\s\S]*?<\/p>/g) || []);
+  return p.length === 1 && /href="https:\/\/www\.google\.com\/maps\//.test(p[0]) && !/\d/.test(p[0].replace(/<[^>]+>/g, '')); }));
+const avec = Object.keys(notes).filter(f => notes[f] > 0 && !enLangue(f)).sort();
 if (jAuj.ok || lienSeul) {
   const quoi = jAuj.ok ? 'la note' : 'le lien seul';
-  check(`${quoi} est posé(e) sur les pages prévues, une fois chacune`, PAGES.every(f => notes[f] === 1), PAGES.filter(f => notes[f] !== 1).join(', '));
-  check('et sur aucune autre (hôtel, réception, admin, démo)', avec.length === PAGES.length, avec.filter(f => !PAGES.includes(f)).join(', '));
+  check(`${quoi} est posé(e) sur les pages prévues, une fois chacune`, [...PAGES, ...CONSTRUITES].every(f => notes[f] === 1), [...PAGES, ...CONSTRUITES].filter(f => notes[f] !== 1).join(', '));
+  check('et sur aucune autre (hôtel, réception, admin, démo)', avec.length === PAGES.length + CONSTRUITES.length, avec.filter(f => !PAGES.includes(f) && !CONSTRUITES.includes(f)).join(', '));
   if (lienSeul) {
     // Ce qui vieillit ne doit pas paraître : ni chiffre, ni étoile, ni date.
     const avecChiffre = avec.filter(f => (fs.readFileSync(path.join('site', f), 'utf8').match(/<p class="note-google"[^>]*>[\s\S]*?<\/p>/g) || [])
@@ -245,7 +254,7 @@ if (jAuj.ok || lienSeul) {
   p = await ouvrir('professionnels/');
   n = await lue(p);
   check(`Professionnels FR : « ${A.proFr} »`, n && n.vue && n.texte === A.proFr && n.href === LIEN && n.cible === '_blank', JSON.stringify(n));
-  const bascule = await p.$('#langue');
+  const bascule = await p.$(':is(#langue, .mm-langues a):visible');
   if (bascule) {
     await bascule.click(); await p.waitForTimeout(300);
     n = await lue(p);
@@ -254,7 +263,7 @@ if (jAuj.ok || lienSeul) {
   await p.context().close();
 
   // Pages aéroport : français sur les françaises, anglais sur les anglaises.
-  for (const [chemin, attendu] of [['transfert-cdg-paris', A.fr], ['transfert-orly-paris', A.fr], ['transfert-disneyland-paris', A.fr], ['transfert-cdg-orly', A.fr], ['transfert-beauvais-paris', A.fr], ['en/cdg-airport-transfer-paris/', A.en], ['en/', A.en], ['chauffeur-prive-paris', A.fr]]) {
+  for (const [chemin, attendu] of [['transfert-cdg-paris', A.fr], ['transfert-orly-paris', A.fr], ['transfert-disneyland-paris', A.fr], ['tarifs-transferts-paris', A.fr], ['guide-aeroport-paris-disneyland', A.fr], ['transfert-cdg-disneyland', A.fr], ['transfert-orly-disneyland', A.fr], ['transfert-paris-disneyland', A.fr], ['transfert-beauvais-disneyland', A.fr], ['transfert-gare-du-nord-disneyland', A.fr], ['transfert-cdg-orly', A.fr], ['transfert-beauvais-paris', A.fr], ['transfert-gare-paris', A.fr], ['transfert-hotel-paris', A.fr], ['transfert-salons-paris', A.fr], ['chauffeur-a-l-heure-paris', A.fr], ['transport-groupes-evenements-paris', A.fr], ['vtc-autour-de-moi', A.fr], ['en/cdg-airport-transfer-paris/', A.en], ['en/', A.en], ['chauffeur-prive-paris', A.fr]]) {
     p = await ouvrir(chemin, { w: 320, h: 700 });
     n = await lue(p);
     check(`${chemin} : la ligne, dans sa langue, sans débordement à 320 px`, n && n.vue && n.texte === attendu && n.debord <= 0 && n.href === LIEN, JSON.stringify(n));

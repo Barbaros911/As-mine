@@ -55,7 +55,8 @@ async function reserver(serveurRepond, sansPush, cachee, doubleClic){
      d'ici — et sur une machine reliée à Internet elle interrogerait le vrai
      service, avec une vraie distance, et les prix vérifiés plus bas ne
      tomberaient plus juste. On le coupe donc explicitement. */
-  await p.route('**://api.openrouteservice.org/**', r => r.abort());
+  await p.route('**://api.heigit.org/**', r => r.abort());
+  await p.route('**://data.geopf.fr/**', r => r.abort());
   await p.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
     body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
   const depots = [];

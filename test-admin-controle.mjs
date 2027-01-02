@@ -140,9 +140,9 @@ try {
   check('chauffeurs : Mehmet a sa règle, 20 %', /20 %/.test(mehmet[1]) && nb(mehmet[3]) === 16, mehmet.join(' | '));
   check('chauffeurs : la vieille fiche d\'Ali à « 0 » retombe sur le canal', ali[1] === 'canal' && nb(ali[3]) === 31, ali.join(' | '));
 
-  const km = await ligne(p, 'ccTarifs', 'Berline');
-  check('tarifs en vigueur : la berline au kilomètre, lue dans la grille du site', /2,90/.test(km[1] || ''), km.join(' | '));
-  check('tarifs en vigueur : les prix du flyer y sont', (await lignes(p, 'ccTarifs')).some(l => /Orly/.test(l[0])));
+  /* Les prix vivent à un seul endroit (Réglages → Prix) : ici, un bouton. */
+  check('les prix ne sont pas recopiés dans le centre de contrôle, un bouton y mène',
+    !(await p.locator('#ccTarifs').count()) && await p.locator('#btnCcTarifs').isVisible());
 
   /* Changer le taux du site public ne touche pas le flyer hôtel. */
   await p.fill('#ccVal_public', '12');

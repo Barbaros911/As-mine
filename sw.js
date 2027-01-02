@@ -26,7 +26,7 @@ function siteVoisin(url) {
 }
 
 /* v84 : le lien du manifeste ne porte plus d adresse en dur. */
-const CACHE = "elatransfer-v254";
+const CACHE = "elatransfer-v285";
 const SHELL = ["./", "./index.html", "./application.html",
                "./ela-admin/", "./manifest-exploitant.webmanifest",
                /* Le lecteur des demandes collées : sans lui dans le SHELL,
@@ -64,7 +64,7 @@ const SHELL = ["./", "./index.html", "./application.html",
                /* La mesure du trafic : le collecteur des pages publiques et
                   l'écran Trafic de l'admin (15/10/2026). */
                "./mesure.js", "./trafic.js", "./trafic.css",
-               "./application-facade.css", "./hotel-engine-polish.css", "./hotel-engine-polish.js",
+               "./application-facade.css", "./menu-mobile.js", "./menu-mobile.css", "./hotel-engine-polish.css", "./hotel-engine-polish.js",
                "./manifest.webmanifest", "./icon-180.png", "./icon-512.png",
                "./brand-logo.webp", "./brand-logo-negatif.webp", "./brand-logo-white.png"];
 /* ═══ LE MOTEUR SUIT LA PAGE (20 décembre 2026) ═══
@@ -88,7 +88,7 @@ function reseauDabord(u){
 }
 const NO_CACHE_HOSTS = [
   "api-adresse.data.gouv.fr","photon.komoot.io","router.project-osrm.org",
-  "api.mapbox.com","api.openrouteservice.org","api.qrserver.com",
+  "api.mapbox.com","api.heigit.org","data.geopf.fr","api.qrserver.com",
   "www.paypal.com","www.paypalobjects.com"
 ];
 /* ═══ LE SERVEUR DE DONNÉES NE SE MET JAMAIS EN CACHE ═══

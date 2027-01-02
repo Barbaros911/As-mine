@@ -67,10 +67,10 @@ async function ouvrir(w, chemin, police = true) {
 /* ---- 1. Le numéro n'est jamais seul ---------------------------------- */
 const PAGES = [
   ['/', 'fr'], ['/?lang=en', 'en'], ['/transfert-cdg-paris', 'fr'], ['/transfert-orly-paris', 'fr'],
-  ['/transfert-disneyland-paris', 'fr'], ['/transfert-cdg-orly', 'fr'], ['/transfert-beauvais-paris', 'fr'],
+  ['/transfert-disneyland-paris', 'fr'], ['/tarifs-transferts-paris', 'fr'], ['/guide-aeroport-paris-disneyland', 'fr'], ['/transfert-cdg-disneyland', 'fr'], ['/transfert-orly-disneyland', 'fr'], ['/transfert-paris-disneyland', 'fr'], ['/transfert-beauvais-disneyland', 'fr'], ['/transfert-gare-du-nord-disneyland', 'fr'], ['/transfert-cdg-orly', 'fr'], ['/transfert-beauvais-paris', 'fr'], ['/transfert-gare-paris', 'fr'], ['/transfert-hotel-paris', 'fr'], ['/transfert-salons-paris', 'fr'], ['/chauffeur-a-l-heure-paris', 'fr'], ['/transport-groupes-evenements-paris', 'fr'], ['/vtc-autour-de-moi', 'fr'],
   ['/chauffeur-prive-paris', 'fr'], ['/professionnels/', 'fr'], ['/404.html', 'fr'], ['/en/404.html', 'en'],
   ['/en/', 'en'], ['/en/cdg-airport-transfer-paris/', 'en'], ['/en/orly-airport-transfer-paris/', 'en'],
-  ['/en/cdg-orly-transfer/', 'en'], ['/en/disneyland-paris-airport-transfer/', 'en'], ['/easyhotel-client/', 'fr'],
+  ['/en/cdg-orly-transfer/', 'en'], ['/en/disneyland-paris-airport-transfer/', 'en'], ['/en/paris-transfer-rates/', 'en'], ['/en/paris-airport-guide/', 'en'], ['/en/cdg-to-disneyland-paris-transfer/', 'en'], ['/en/orly-to-disneyland-paris-transfer/', 'en'], ['/en/paris-to-disneyland-paris-transfer/', 'en'], ['/en/beauvais-to-disneyland-paris-transfer/', 'en'], ['/en/gare-du-nord-to-disneyland-paris-transfer/', 'en'], ['/en/beauvais-airport-transfer-paris/', 'en'], ['/en/paris-train-station-transfer/', 'en'], ['/en/paris-private-driver/', 'en'], ['/easyhotel-client/', 'fr'],
 ];
 for (const [chemin, langue] of PAGES) {
   const p = await ouvrir(390, chemin);
@@ -94,7 +94,7 @@ for (const [chemin, langue] of PAGES) {
   const p = await ouvrir(390, '/professionnels/');
   const lire = async () => plat(await p.evaluate(() => document.body.innerText));
   const fr = await lire();
-  await p.click('#langue'); await p.waitForTimeout(300);
+  await p.click(':is(#langue, .mm-langues a):visible'); await p.waitForTimeout(300);
   const en = await lire();
   check('/professionnels/ : la page dit « 24 h/24 » en français et « 24/7 » en anglais, sans plage horaire',
     /24 h\/24/.test(fr) && /24\/7/.test(en) && !/personne ne (confirme|répond)|7 h ?– ?22|de 7 h à 22|7 am|10 pm|nobody (confirms|answers)/i.test(fr + ' ' + en),

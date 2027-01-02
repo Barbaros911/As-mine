@@ -56,9 +56,10 @@ async function lire(chemin, langue) {
 }
 
 const PAGES = [['', 'fr'], ['', 'en'], ['professionnels/', 'fr'], ['professionnels/', 'en'],
-  ['transfert-cdg-paris.html', 'fr'], ['transfert-orly-paris.html', 'fr'], ['transfert-disneyland-paris.html', 'fr'], ['transfert-cdg-orly.html', 'fr'], ['transfert-beauvais-paris.html', 'fr'], ['chauffeur-prive-paris.html', 'fr'],
+  ['transfert-cdg-paris.html', 'fr'], ['transfert-orly-paris.html', 'fr'], ['transfert-disneyland-paris.html', 'fr'], ['tarifs-transferts-paris.html', 'fr'], ['guide-aeroport-paris-disneyland.html', 'fr'], ['transfert-cdg-disneyland.html', 'fr'], ['transfert-orly-disneyland.html', 'fr'], ['transfert-paris-disneyland.html', 'fr'], ['transfert-beauvais-disneyland.html', 'fr'], ['transfert-gare-du-nord-disneyland.html', 'fr'], ['transfert-cdg-orly.html', 'fr'], ['transfert-beauvais-paris.html', 'fr'], ['transfert-gare-paris.html', 'fr'], ['transfert-hotel-paris.html', 'fr'], ['transfert-salons-paris.html', 'fr'], ['chauffeur-a-l-heure-paris.html', 'fr'], ['transport-groupes-evenements-paris.html', 'fr'], ['vtc-autour-de-moi.html', 'fr'], ['chauffeur-prive-paris.html', 'fr'],
   ['en/', 'en'], ['en/cdg-airport-transfer-paris/', 'en'], ['en/orly-airport-transfer-paris/', 'en'],
-  ['en/cdg-orly-transfer/', 'en'], ['en/disneyland-paris-airport-transfer/', 'en']];
+  ['en/cdg-orly-transfer/', 'en'], ['en/disneyland-paris-airport-transfer/', 'en'], ['en/paris-transfer-rates/', 'en'], ['en/paris-airport-guide/', 'en'], ['en/cdg-to-disneyland-paris-transfer/', 'en'], ['en/orly-to-disneyland-paris-transfer/', 'en'], ['en/paris-to-disneyland-paris-transfer/', 'en'], ['en/beauvais-to-disneyland-paris-transfer/', 'en'], ['en/gare-du-nord-to-disneyland-paris-transfer/', 'en'],
+  ['en/beauvais-airport-transfer-paris/', 'en'], ['en/paris-train-station-transfer/', 'en'], ['en/paris-private-driver/', 'en']];
 const ESP = '[ \\u00a0\\u202f]';
 const REGLES = {
   fr: {

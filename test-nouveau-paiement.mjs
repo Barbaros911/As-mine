@@ -38,7 +38,8 @@ await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'a
    d'ici — et sur une machine reliée à Internet elle interrogerait le vrai
    service, avec une vraie distance, et les prix vérifiés plus bas ne
    tomberaient plus juste. On le coupe donc explicitement. */
-await p.route('**://api.openrouteservice.org/**', r => r.abort());
+await p.route('**://api.heigit.org/**', r => r.abort());
+await p.route('**://data.geopf.fr/**', r => r.abort());
 await p.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
   body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
 await p.route('**supabase.co/**', r => r.fulfill({status:201, body:''}));
@@ -341,7 +342,7 @@ await ctx2.close(); await ctx.close(); await b.close();
    (art. 7) et dans le message qui porte le lien. Elle ne revient pas. */
 {
   const { readFileSync } = await import('node:fs');
-  for (const f of ['index.html','chauffeur-prive-paris.html','transfert-cdg-paris.html','transfert-orly-paris.html','transfert-disneyland-paris.html','transfert-cdg-orly.html','transfert-beauvais-paris.html']) {
+  for (const f of ['index.html','chauffeur-prive-paris.html','transfert-cdg-paris.html','transfert-orly-paris.html','transfert-disneyland-paris.html','transfert-cdg-orly.html','transfert-beauvais-paris.html', 'transfert-gare-paris.html', 'transfert-hotel-paris.html', 'transfert-salons-paris.html', 'chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html', 'vtc-autour-de-moi.html']) {
     const s = readFileSync(new URL('./' + f, import.meta.url), 'utf8');
     check(`${f} : la question « Puis-je annuler ? » n'est plus affichée`,
       !/Puis-je annuler|Can I cancel/.test(s) && !/faq3/.test(s));

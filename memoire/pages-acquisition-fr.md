@@ -283,3 +283,101 @@ anglaise `/en/cdg-orly-transfer/` n'avait pas d'équivalent français.
 - Ajoutées aux listes de test-public-textes, -centrale, -horaires,
   -avis-google et test-nouveau-paiement, à verifier-production.mjs, à
   `construire.sh` (les deux listes) et au sitemap.
+
+## 24 décembre 2026 — la page Gare, et un modèle plus court
+
+`/transfert-gare-paris` (`fr-gare`), demandée par le développeur qui a repris
+le site : la catégorie Gare de l'accueil n'avait aucune page. Les trois
+forfaits Paris (CDG, Orly, Disneyland) y sont affichés au départ d'une gare,
+une clé `data-forfaits` par ligne, relus au serveur comme ailleurs. Les neuf
+gares sont celles de `GRANDES_GARES`. Les destinations des gares ne sont pas
+écrites : les sources se contredisent. Pas d'équivalent anglais, donc pas de
+hreflang. Classe `courte` : modèle des prochaines pages (moins de cinq écrans
+à 390 × 844, le bouton dans le premier).
+
+## 24 décembre 2026 — Salons, Chauffeur à l'heure, Groupes
+
+Trois pages sur le modèle court de la page Gare (`hero-photo`, une photo par
+page dans `seo-pages.css`) :
+- **`/transfert-salons-paris`** (`fr-salons`) : forfaits CDG et Orly vers la
+  Porte de Versailles (Paris 15e, donc forfait Paris), jamais un chiffre pour
+  Villepinte ni Le Bourget (le prix suit la distance). Pas de calendrier des
+  salons : il périmerait.
+- **`/chauffeur-a-l-heure-paris`** (`fr-heure`) et
+  **`/transport-groupes-evenements-paris`** (`fr-groupes`) : **sur devis, aucun
+  montant** (CGV art. 1 et 4 ; `test-prix-pages` le vérifie), 3 heures minimum
+  à l'heure (donné ensuite) ; pas de nombre de véhicules, non donné. « Demander un devis »
+  ouvre WhatsApp avec un message à compléter ; téléphone et e-mail à côté.
+Les cartes de l'accueil y mènent depuis (`memoire/services-accueil.md`).
+
+## 24 décembre 2026 — le menu ☰ et les liens sur toutes les pages françaises
+
+Les dix pages françaises chargent `menu-mobile.js` et se lient toutes entre
+elles (`nav.links`, même ordre partout). `test-public-menu` lit la liste dans le
+plan du site : une page ajoutée sans menu, ou que les autres oublient, le fait
+tomber. **FR / EN est dans l'en-tête, à gauche du ☰**, sur l'accueil comme sur
+ces pages (demande du même jour), jamais répété dans le menu ; sous 360 px,
+« Réserver » quitte l'en-tête, la barre du bas le porte.
+
+Les cinq pages `/en/` ont suivi : même menu, en anglais, ses quatre transferts ;
+FR / EN y remplace « Français ».
+
+**Professionnels et les deux pages introuvables** ont le ☰ aussi (« certaines
+pages n'ont pas le menu »). Sur Professionnels, le bouton du menu est la démo,
+et FR / EN traduit sur place ; « For business » y mène avec `?lang=en`. Restent
+sans ☰, exprès : pages des hôtels, réception, démo, admin.
+
+## La page Hôtel et une image par page (24 décembre 2026)
+
+- `/transfert-hotel-paris` vise le **départ de l'hôtel** : la page CDG parle
+  déjà du trajet vers l'hôtel. Forfaits sans accueil, aucun hôtel nommé.
+- `photos/page-hotel.webp` est un recadrage allégé de `service-hotel.webp`
+  (image générée, fournie par le client).
+- **Chaque page a une image dans son bandeau**, à la demande du client ; cela
+  remplace la règle « pas de photo » des pages anglaises (LCP texte). Une page
+  française et son équivalent anglais ont la même. **Provisoire** : Orly,
+  Beauvais et CDG ↔ Orly partagent l'image de l'aéroport, Disneyland celle de
+  « Chauffeur privé ». Changer une image : `seo-pages.css` et `landing.css`.
+
+## « Estimez le prix », plus « Voir mon prix » (25 décembre 2026)
+
+Demande du client : tous les boutons et titres qui disaient « Voir mon prix »
+ou « Voyez votre prix » disent « Estimez le prix » (« Estimate the price » en
+anglais), pages des hôtels comprises. Les notes et les tests plus anciens qui
+citent « Voir mon prix » parlent du même bouton (`btn_prix`).
+
+## 2 janvier 2027 — cinq pages d'itinéraires vers Disneyland (FR et EN)
+
+Demande de Barbaros : CDG, Orly, Paris, Beauvais et gare du Nord →
+Disneyland. Les huit itinéraires demandés ne font que **cinq pages neuves** par
+langue : CDG–Paris, Orly–Paris et Beauvais–Paris ont déjà la leur, une seconde
+se concurrencerait avec elle. `/transfert-disneyland-paris` reste la page mère,
+chaque itinéraire y mène et elle y mène.
+
+- **Le prix** : Paris et gare du Nord au forfait `disney` ; les aéroports en
+  `data-km`, bornes mesurées sur les 13 terminaux avec le calcul du moteur
+  (2/01/2027, entrée des parcs). CDG 38,5–43,6 km aller, 36,3–38 retour ;
+  Orly 47,6–48,2 / 47,3–48 ; Beauvais 114,1 / 113,7. Si le moteur change de
+  service d'itinéraire, remesurer.
+- **Même origine de mesure que la page mère** (`fr-disneyland`,
+  `en-disneyland`) : la liste des origines vit dans le moteur, non touché. Le
+  Trafic ne distingue donc pas encore ces pages.
+- **Paris et gare du Nord ne pré-remplissent pas le départ** : le moteur ne
+  sait lire que `aeroport=cdg|orly|beauvais`. Accord demandé.
+- Pas d'espagnol ni d'autre langue pour ces cinq pages : aucun `hreflang` vers
+  une page qui n'existe pas.
+
+## 2 janvier 2027 — les prix de tous les trajets, et le guide des transports
+
+`/tarifs-transferts-paris` (`/en/paris-transfer-rates/`) et
+`/guide-aeroport-paris-disneyland` (`/en/paris-airport-guide/`), demandés par
+Barbaros (« catalogue trajets et véhicules, guide vraiment utile »).
+
+- Les prix y passent par `prix-forfaits.js` comme ailleurs : forfaits, trajets
+  mesurés et tranches, relus au serveur.
+- **Le guide dit quand le train vaut mieux** : c'est ce qui le rend citable par
+  un hôtel. Il n'écrit pas « taxi » (règle DGCCRF, `mots-cles.md`) et le dit
+  autrement : il « ne couvre pas toutes les solutions ».
+- Mesure : rattachées à `fr-chauffeur` et `en-accueil`, faute d'origine propre
+  dans le moteur.
+- Suivi hebdomadaire et liens à donner aux partenaires : `SEO-SUIVI.md`.

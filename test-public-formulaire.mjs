@@ -37,6 +37,15 @@ const SITE = 'http://127.0.0.1:8085/';
 const ok = [], ko = []; const check = (n, c, d = '') => (c ? ok : ko).push(n + (d ? ' — ' + d : ''));
 const b = await chromium.launch();
 
+/* La langue par le chemin du client : FR/EN dans l'en-tête sur ordinateur,
+   dans le menu ☰ sur téléphone (24/12/2026). */
+async function changerLangue(p, l) {
+  const direct = p.locator(`.langues [data-langue="${l}"]`);
+  if (await direct.isVisible()) return direct.click();
+  await p.click('.mm-bouton');
+  await p.click(`.mm-langues a[lang="${l}"]`);
+}
+
 async function ouvrir(w, h, chemin = '', options = {}) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'fr-FR', ...options });
   const p = await ctx.newPage();
@@ -230,7 +239,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.focus('#passagers'); await p.keyboard.press('Tab');
   check('l\'ordre au clavier ne change pas : de Passagers on passe à Bagages', (await p.evaluate(() => document.activeElement.id)) === 'bagages',
     await p.evaluate(() => document.activeElement.id));
-  await p.click('.langues [data-langue="en"]'); await p.waitForTimeout(200);
+  await changerLangue(p, 'en'); await p.waitForTimeout(200);
   check('les boutons parlent anglais en anglais', (await btn('passagers', 1).getAttribute('aria-label')) === 'Add a passenger');
   }
   await p.context().close();
@@ -259,9 +268,9 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   check('« Voir mon prix » sans départ : le message le dit, sous le champ', m1 && m1.texte === T.fr.err_depart_vide && m1.haut >= basChamp - 1, JSON.stringify(m1));
   check('…le champ est marqué invalide pour un lecteur d\'écran', (await p.getAttribute('#depart', 'aria-invalid')) === 'true');
   check('…et le curseur y est', (await p.evaluate(() => document.activeElement.id)) === 'depart');
-  await p.click('.langues [data-langue="en"]'); await p.waitForTimeout(200);
+  await changerLangue(p, 'en'); await p.waitForTimeout(200);
   check('…le message suit la langue', (await message('#blocDepart .champ-erreur'))?.texte === T.en.err_depart_vide);
-  await p.click('.langues [data-langue="fr"]'); await p.waitForTimeout(200);
+  await changerLangue(p, 'fr'); await p.waitForTimeout(200);
   await choisir(p, '#depart', 'vendome');
   check('le départ choisi, le message disparaît', (await message('#blocDepart .champ-erreur')) === null && (await p.getAttribute('#depart', 'aria-invalid')) === null);
   await p.type('#arrivee', 'argent', { delay: 8 }); await p.waitForTimeout(700);
@@ -282,7 +291,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   const ligne = () => p.evaluate(() => document.querySelector('.reserver > .rassure').textContent.replace(/\s+/g, ' ').trim());
   check('la rassurance dit « Prix ferme · Réglé au chauffeur », lu dans la page', (await ligne()) === `${T.fr.eng2} · ${T.fr.eng4}`, await ligne());
   check('…et plus « WhatsApp ou SMS », devenu faux le 4 octobre', !/WhatsApp|SMS/.test(await ligne()));
-  await p.click('.langues [data-langue="en"]'); await p.waitForTimeout(200);
+  await changerLangue(p, 'en'); await p.waitForTimeout(200);
   check('…en anglais aussi', (await ligne()) === `${T.en.eng2} · ${T.en.eng4}` && (await ligne()) !== `${T.fr.eng2} · ${T.fr.eng4}`, await ligne());
   await p.context().close();
 }

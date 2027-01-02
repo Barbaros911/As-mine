@@ -127,7 +127,7 @@ try {
   await p.locator('.demande').first().click({position:{x:40,y:15}});
   await p.waitForTimeout(400);
   check('une seule fois par course', vues.length === 1, String(vues.length));
-  await p.click('#btnReglages');
+  await p.click('#btnReglages'); await p.click('#blocPushAdmin .rg-titre');
   const notes1 = await p.evaluate(() => window.__notes);
   await p.locator('#btnTesterAlertes').click();
   await p.waitForTimeout(400);

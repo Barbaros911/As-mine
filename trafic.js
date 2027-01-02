@@ -55,8 +55,26 @@
     "fr-cdg": "CDG → Paris", "fr-orly": "Orly → Paris", "fr-chauffeur": "Chauffeur privé Paris", "fr-disneyland": "Disneyland (page FR)",
     "en-accueil": "Anglais · Accueil", "en-cdg": "Anglais · CDG → Paris", "en-orly": "Anglais · Orly → Paris",
     "en-disneyland": "Anglais · Disneyland", "en-cdg-orly": "Anglais · CDG ↔ Orly",
+    "en-beauvais": "Anglais · Beauvais → Paris", "en-gare": "Anglais · Gares de Paris", "en-chauffeur": "Anglais · Chauffeur privé",
+    "fr-vtc": "VTC autour de moi",
+    "fr-cdg-disneyland": "CDG → Disneyland", "en-cdg-disneyland": "Anglais · CDG → Disneyland",
+    "fr-orly-disneyland": "Orly → Disneyland", "en-orly-disneyland": "Anglais · Orly → Disneyland",
+    "fr-paris-disneyland": "Paris → Disneyland", "en-paris-disneyland": "Anglais · Paris → Disneyland",
+    "fr-beauvais-disneyland": "Beauvais → Disneyland", "en-beauvais-disneyland": "Anglais · Beauvais → Disneyland",
+    "fr-gare-du-nord-disneyland": "Gare du Nord → Disneyland", "en-gare-du-nord-disneyland": "Anglais · Gare du Nord → Disneyland",
+    "fr-trajets": "Tous les trajets", "fr-vehicules": "Véhicules", "fr-guide-arrivee": "Guide Arriver en avion",
+    "fr-guide-disneyland": "Guide Disneyland en famille", "en-routes": "Anglais · Tous les trajets", "en-vehicles": "Anglais · Véhicules",
+    "en-guide-arrival": "Anglais · Guide arrivée en avion", "en-guide-disneyland": "Anglais · Guide Disneyland en famille",
+    "fr-tarifs": "Tous les prix", "fr-guide": "Guide des transports", "en-tarifs": "Anglais · Prix", "en-guide": "Anglais · Guide",
+    "es-accueil": "Espagnol · Accueil", "es-cdg": "Espagnol · CDG → Paris", "es-orly": "Espagnol · Orly → Paris",
+    "es-beauvais": "Espagnol · Beauvais → Paris", "es-disneyland": "Espagnol · Disneyland",
     "pro": "Professionnels"
   };
+  [["pt","Portugais"],["de","Allemand"],["it","Italien"],["nl","Néerlandais"],
+   ["pl","Polonais"],["ru","Russe"],["tr","Turc"],["zh","Chinois"]].forEach(function(l){
+    [["accueil","Accueil"],["cdg","CDG → Paris"],["orly","Orly → Paris"],["disneyland","Disneyland"],["beauvais","Beauvais → Paris"]]
+      .forEach(function(p){ PAGES[l[0] + "-" + p[0]] = l[1] + " · " + p[1]; });
+  });
   var SOURCES = {
     google: "Google", google_business: "Fiche Google", direct: "Direct",
     partenaire: "Lien d'un partenaire", whatsapp: "WhatsApp", social: "Réseaux sociaux",
@@ -81,7 +99,11 @@
     zone: null, periode: "aujourdhui",
     direct: null, directLu: 0, directErreur: null,
     histo: {}, histoLu: {}, histoErreur: null, chargement: false,
-    minuterie: null
+    minuterie: null,
+    /* La vue (2/1/2027) : gardée ici parce que la sonde redessine toutes les
+       10 s — un volet ouvert ou un pays touché ne doit pas se refermer. */
+    mesure: "visiteurs", axe: "sources", vise: null, axePage: "pages",
+    volets: {}, detail: "pages", toutes: false
   };
 
   /* ═══ OUTILS DE DESSIN ═══ */
@@ -180,12 +202,6 @@
     zone.appendChild(filtres());
     if(etat.periode === "direct") zone.appendChild(blocDirect());
     else zone.appendChild(blocHisto());
-    zone.appendChild(el("p", "trf-note",
-      "Visiteur : estimation, comptée une fois par jour (rien n'est gardé sur l'appareil : sur 7 jours, quelqu'un venu "
-      + "trois jours compte trois fois ; deux appareils d'une même personne comptent deux fois). Page vue : une page affichée. "
-      + "Visite : des gestes sans pause de 30 min ; formulaire, prix et clics se comptent en visites. Demande : une course "
-      + "enregistrée sur le serveur, vue par la mesure. Conv. : demandes ÷ visiteurs. Pays : celui de l'HORLOGE de l'appareil, "
-      + "pas de son réseau. Aucun nom, téléphone ni adresse n'est mesuré."));
   }
 
   function enTete(){
@@ -226,7 +242,13 @@
     return row;
   }
 
-  /* Les chiffres-clés : six tuiles, l'ordre dit ce qui compte. */
+  /* LES CLICS : « Book », « Estimez le prix », le numéro, WhatsApp. Le serveur
+     compte chaque bouton une fois par visite. */
+  var CLICS = [["Estimez le prix", "prix"], ["Appeler", "appels"], ["WhatsApp", "whatsapp"], ["Book (pages en anglais)", "reserver"]];
+  function clics(t){ return CLICS.reduce(function(s, c){ return s + (Number(t && t[c[1]]) || 0); }, 0); }
+
+  /* Les chiffres-clés : quatre tuiles (2/1/2027 ; les clics se détaillent
+     dessous, dans « Sur quoi ils cliquent »). */
   function tuiles(t, titre){
     var bloc = el("section", "trf-bloc");
     if(titre) bloc.appendChild(el("h2", "trf-h2", titre));
@@ -234,14 +256,10 @@
     [
       ["Visiteurs", t.visiteurs, "comptés par jour"],
       ["Pages vues", t.pages_vues, nombre(t.visites) + " visites"],
-      ["Prix demandés", t.prix, pct(t.prix, t.visiteurs) + " des visiteurs"],
+      ["Clics", clics(t), "prix, appel, WhatsApp"],
       /* DES DEMANDES, PAS DES RÉSERVATIONS (9 décembre 2026) : une demande
-         enregistrée sur le serveur attend encore sa confirmation. Et un
-         appui sur un numéro ou sur WhatsApp est un CLIC : ni un appel
-         passé, ni un message envoyé. */
-      ["Demandes", t.reservations, pct(t.reservations, t.visiteurs) + " des visiteurs"],
-      ["Clics appel", t.appels, "un appui, pas un appel"],
-      ["Clics WhatsApp", t.whatsapp, "un appui, pas un message"]
+         enregistrée sur le serveur attend encore sa confirmation. */
+      ["Demandes", t.reservations, pct(t.reservations, t.visiteurs) + " des visiteurs"]
     ].forEach(function(x){
       var tuile = el("div", "trf-tuile");
       ajout(tuile, [el("span", "trf-tuile-lib", x[0]), el("b", "trf-tuile-n", nombre(x[1])), el("span", "trf-tuile-sous", x[2])]);
@@ -305,24 +323,192 @@
       t = Object.assign({}, t, d.aujourdhui);
     }
     frag.appendChild(tuiles(t, null));
-    frag.appendChild(cadre(h, t));
-    frag.appendChild(funnel(t));
-    frag.appendChild(apresPrix(t, h.qualite));
-    frag.appendChild(qualite(h.qualite));
-    frag.appendChild(serveur(h.serveur, t));
-    frag.appendChild(apport(h.sources));
-    frag.appendChild(serie(h));
-    frag.appendChild(tableau("Pages", h.pages, nomPage, true));
-    frag.appendChild(tableau("Sources", h.sources, nomSource, false));
-    frag.appendChild(tableau("Pages d'entrée", h.entrees, nomPage, false));
-    if(Array.isArray(h.liens) && h.liens.length) frag.appendChild(tableau("Liens des partenaires", h.liens, function(v){ return v; }, false));
-    /* Les campagnes : « utm_campaign » (sinon « utm_source ») de la visite.
-       Le nom vient d'une adresse — textContent, comme tout le reste. */
-    if(Array.isArray(h.campagnes) && h.campagnes.length) frag.appendChild(tableau("Campagnes (UTM)", h.campagnes, function(v){ return v; }, false));
-    frag.appendChild(tableau("Langues", h.langues, function(v){ return (v || "").toUpperCase(); }, false));
-    frag.appendChild(tableau("Pays", h.pays, pays, false));
-    frag.appendChild(tableau("Appareils", h.appareils, function(v){ return APPAREILS[v] || v; }, false));
+    if((Number(t.visiteurs) || 0) < MIN_VISITEURS || (Number(t.prix_affiches) || 0) < MIN_PRIX){
+      frag.appendChild(el("p", "trf-avert", "Petits volumes : une ou deux visites suffisent à changer ces pourcentages."));
+    }
+    frag.appendChild(choixMesure());
+    var vue = el("div", "trf-vue");
+    ajout(vue, [origine(h, t), pagesVue(h, t), boutonsCliques(t), serie(h)]);
+    frag.appendChild(vue);
+    /* LE RESTE EST REPLIÉ : rien n'est perdu, rien n'encombre. */
+    frag.appendChild(volet("parcours", "Du visiteur à la réservation", "où l'on perd des clients", function(){
+      return [funnel(t), apresPrix(t, h.qualite)]; }));
+    frag.appendChild(volet("courses", "Ce qui apporte des courses", "par source, et demandes reçues", function(){
+      return [apport(h.sources), serveur(h.serveur, t)]; }));
+    frag.appendChild(volet("tableaux", "Tableaux complets", "tous les pays, toutes les pages…", function(){ return [tableaux(h)]; }));
+    frag.appendChild(volet("methode", "Comment c'est compté", "période, robots, définitions", function(){
+      return [cadre(h), qualite(h.qualite), definitions()]; }));
     return frag;
+  }
+
+  /* ═══ LA VUE D'ENSEMBLE (2 janvier 2027) ═══
+     Barbaros : « une colonne trop longue, trop d'informations […] un rond
+     avec des pourcentages, un vrai truc professionnel ». Une question par
+     carte : d'où, quelles pages, quels boutons, quand. Un seul choix — ce
+     qu'on compte — vaut pour le rond et pour les pages. */
+  var MESURES = [
+    ["visiteurs", "Visiteurs", function(t){ return Number(t && t.visiteurs) || 0; }],
+    ["clics", "Clics", clics],
+    ["demandes", "Demandes", function(t){ return Number(t && t.reservations) || 0; }]
+  ];
+  function mesure(){ return MESURES.filter(function(m){ return m[0] === etat.mesure; })[0]; }
+  function puces(choix, actif, libelle, faire){
+    var row = el("div", "trf-puces");
+    row.setAttribute("role", "group"); row.setAttribute("aria-label", libelle);
+    choix.forEach(function(c){
+      var b = el("button", "trf-puce" + (c[0] === actif ? " actif" : ""), c[1]);
+      b.type = "button"; b.setAttribute("aria-pressed", c[0] === actif ? "true" : "false");
+      b.addEventListener("click", function(){ faire(c[0]); dessiner(); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  function choixMesure(){
+    var bloc = el("div", "trf-mesure");
+    ajout(bloc, [el("span", "trf-mesure-lib", "Je regarde"), puces(MESURES, etat.mesure, "Ce que je regarde", function(v){ etat.mesure = v; etat.vise = null; })]);
+    return bloc;
+  }
+  var AXES = [["sources", "Source", nomSource], ["pays", "Pays", pays],
+    ["langues", "Langue", nomLangue], ["appareils", "Appareil", function(v){ return APPAREILS[v] || v; }]];
+  var nomsLangues;
+  try{ nomsLangues = new Intl.DisplayNames(["fr"], { type: "language" }); }catch(e){ nomsLangues = null; }
+  function nomLangue(v){
+    try{ var n = nomsLangues && nomsLangues.of(v); return n ? n.charAt(0).toUpperCase() + n.slice(1) : (v || "—").toUpperCase(); }
+    catch(e){ return (v || "—").toUpperCase(); }
+  }
+  /* UNE COULEUR SUIT SON PAYS, JAMAIS SON RANG : changer de période ne
+     repeint pas « France ». Cinq couleurs, le reste en gris, « Autres ». */
+  var NB_PARTS = 5, attribuees = {};
+  function couleurs(axe, cles){
+    var deja = attribuees[axe] = attribuees[axe] || {}, prises = {};
+    cles.forEach(function(k){ if(deja[k] != null && !prises[deja[k]]) prises[deja[k]] = k; });
+    return cles.map(function(k){
+      if(deja[k] != null && prises[deja[k]] === k) return deja[k];
+      for(var i = 1; i <= NB_PARTS; i++) if(!prises[i]){ prises[i] = k; deja[k] = i; return i; }
+      return 0;
+    });
+  }
+  function classer(lignes, lire){
+    return (Array.isArray(lignes) ? lignes : []).map(function(l){ return { cle: l.valeur, n: lire(l.totaux) }; })
+      .filter(function(x){ return x.n > 0; }).sort(function(a, b){ return b.n - a.n; });
+  }
+  function origine(h, t){
+    var m = mesure(), axe = AXES.filter(function(a){ return a[0] === etat.axe; })[0];
+    var bloc = el("section", "trf-bloc trf-carte trf-origine");
+    bloc.appendChild(el("h2", "trf-h2", "D'où ils viennent"));
+    bloc.appendChild(puces(AXES, etat.axe, "Classer par", function(v){ etat.axe = v; etat.vise = null; }));
+    var rangs = classer(h[axe[0]], m[2]), somme = rangs.reduce(function(s, x){ return s + x.n; }, 0);
+    /* Le serveur rend 25 lignes au plus : ce qui manque va dans « Autres ».
+       Une même personne venue par deux chemins compte dans les deux. */
+    var total = Math.max(somme, m[2](t));
+    if(!somme){ bloc.appendChild(el("p", "trf-vide", "Rien sur la période.")); return bloc; }
+    var tete = rangs.slice(0, NB_PARTS), teintes = couleurs(axe[0], tete.map(function(x){ return x.cle; }));
+    var parts = tete.map(function(x, i){ return { cle: String(x.cle), nom: axe[2](x.cle), n: x.n, c: teintes[i] }; });
+    var reste = total - tete.reduce(function(s, x){ return s + x.n; }, 0);
+    if(reste > 0) parts.push({ cle: "__autres", nom: "Tous les autres", n: reste, c: 0 });
+    var vise = parts.filter(function(x){ return x.cle === etat.vise; })[0];
+    var corps = el("div", "trf-rond-corps"), cadreRond = el("div", "trf-rond-cadre");
+    var R = 42, tour = 2 * Math.PI * R, fait = 0;
+    var s = svg("svg", { viewBox: "0 0 120 120", class: "trf-rond", role: "img",
+      "aria-label": parts.map(function(x){ return x.nom + " " + pct(x.n, total); }).join(", ") });
+    function viser(cle){ etat.vise = etat.vise === cle ? null : cle; dessiner(); }
+    parts.forEach(function(x){
+      var long = x.n / total * tour, trou = parts.length > 1 ? Math.min(2, long / 3) : 0;
+      var arc = svg("circle", { cx: 60, cy: 60, r: R, class: "trf-part trf-c" + x.c + (vise && vise !== x ? " eteint" : ""),
+        "stroke-dasharray": (long - trou) + " " + (tour - long + trou), "stroke-dashoffset": -fait, transform: "rotate(-90 60 60)" });
+      arc.appendChild(svg("title", {})).textContent = x.nom + " : " + nombre(x.n) + " (" + pct(x.n, total) + ")";
+      arc.addEventListener("click", function(){ viser(x.cle); });
+      s.appendChild(arc); fait += long;
+    });
+    var centre = el("div", "trf-rond-centre");
+    ajout(centre, [el("b", "trf-rond-n", vise ? pct(vise.n, total) : nombre(total)), el("span", "trf-rond-lib", vise ? vise.nom : m[1].toLowerCase())]);
+    ajout(cadreRond, [s, centre]);
+    var ul = el("ul", "trf-legende");
+    parts.forEach(function(x){
+      var li = el("li"), b = el("button", "trf-legende-l" + (vise === x ? " actif" : ""));
+      b.type = "button"; b.setAttribute("aria-pressed", vise === x ? "true" : "false");
+      ajout(b, [el("span", "trf-legende-p trf-c" + x.c), el("span", "trf-legende-nom", x.nom),
+        el("span", "trf-legende-n", nombre(x.n)), el("b", "trf-legende-pct", pct(x.n, total))]);
+      b.addEventListener("click", function(){ viser(x.cle); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    ajout(corps, [cadreRond, ul]); bloc.appendChild(corps);
+    if(rangs.length > NB_PARTS) bloc.appendChild(versTableau(axe[0], "Voir la liste complète"));
+    return bloc;
+  }
+  function versTableau(cle, texte){
+    var b = el("button", "trf-lien", texte);
+    b.type = "button";
+    b.addEventListener("click", function(){
+      etat.detail = cle; etat.toutes = true; etat.volets.tableaux = true; dessiner();
+      var v = etat.zone.querySelector('[data-volet="tableaux"]');
+      if(v && v.scrollIntoView) v.scrollIntoView({ block: "start" });
+    });
+    return b;
+  }
+  /* Des barres, pas un second rond : une personne voit plusieurs pages, leurs
+     parts ne font pas 100 %. */
+  function barres(rangs, base){
+    var ol = el("ol", "trf-barres"), max = rangs.length ? Math.max.apply(null, rangs.map(function(x){ return x.n; })) : 1;
+    rangs.forEach(function(x){
+      var li = el("li", "trf-barres-l"), piste = el("div", "trf-barres-piste"), plein = el("div", "trf-barres-plein");
+      plein.style.width = (x.n ? Math.max(2, x.n / (max || 1) * 100) : 0) + "%";
+      piste.appendChild(plein);
+      ajout(li, [el("span", "trf-barres-nom", x.nom), el("span", "trf-barres-n", nombre(x.n)), el("b", "trf-barres-pct", pct(x.n, base)), piste]);
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+  function pagesVue(h, t){
+    var m = mesure(), bloc = el("section", "trf-bloc trf-carte");
+    bloc.appendChild(el("h2", "trf-h2", "Quelles pages"));
+    bloc.appendChild(puces([["pages", "Pages vues"], ["entrees", "Première page"]], etat.axePage, "Quelles pages", function(v){ etat.axePage = v; }));
+    var rangs = classer(h[etat.axePage], m[2]);
+    if(!rangs.length){ bloc.appendChild(el("p", "trf-vide", "Rien sur la période.")); return bloc; }
+    bloc.appendChild(barres(rangs.slice(0, 5).map(function(x){ return { nom: nomPage(x.cle), n: x.n }; }), m[2](t)));
+    bloc.appendChild(el("p", "trf-aide", "En % des " + m[1].toLowerCase() + "."));
+    if(rangs.length > 5) bloc.appendChild(versTableau(etat.axePage, "Voir les " + rangs.length + " pages"));
+    return bloc;
+  }
+  function boutonsCliques(t){
+    var bloc = el("section", "trf-bloc trf-carte trf-cliques"), total = clics(t);
+    bloc.appendChild(el("h2", "trf-h2", "Sur quoi ils cliquent"));
+    bloc.appendChild(barres(CLICS.map(function(c){ return { nom: c[0], n: Number(t[c[1]]) || 0 }; })
+      .sort(function(a, b){ return b.n - a.n; }), total));
+    bloc.appendChild(el("p", "trf-aide", "En % des clics. Un même bouton compte une fois par visite : un appui, pas un appel passé ni un message envoyé."));
+    return bloc;
+  }
+  function volet(cle, titre, aide, contenu){
+    var ouvert = !!etat.volets[cle], bloc = el("section", "trf-volet" + (ouvert ? " ouvert" : ""));
+    bloc.setAttribute("data-volet", cle);
+    var b = el("button", "trf-volet-b");
+    b.type = "button"; b.setAttribute("aria-expanded", ouvert ? "true" : "false");
+    ajout(b, [el("span", "trf-volet-t", titre), el("span", "trf-volet-a", aide)]);
+    b.addEventListener("click", function(){ etat.volets[cle] = !ouvert; dessiner(); });
+    bloc.appendChild(b);
+    if(ouvert) ajout(bloc, contenu());
+    return bloc;
+  }
+  var NB_LIGNES = 8;
+  function tableaux(h){
+    var tous = [["pages", "Pages", nomPage], ["entrees", "Pages d'entrée", nomPage], ["sources", "Sources", nomSource],
+      ["pays", "Pays", pays], ["langues", "Langues", nomLangue], ["appareils", "Appareils", AXES[3][2]],
+      ["liens", "Liens des partenaires", String], ["campagnes", "Campagnes (UTM)", String]]
+      .filter(function(x){ return Array.isArray(h[x[0]]) && (h[x[0]].length || x[0] !== "liens" && x[0] !== "campagnes"); });
+    var x = tous.filter(function(c){ return c[0] === etat.detail; })[0] || tous[0];
+    if(!x) return el("p", "trf-vide", "Rien sur la période.");
+    var bloc = el("div", "trf-tableaux");
+    bloc.appendChild(puces(tous, x[0], "Quel tableau", function(v){ etat.detail = v; etat.toutes = false; }));
+    bloc.appendChild(tableau(x[1], h[x[0]], x[2], x[0] === "pages"));
+    return bloc;
+  }
+  function definitions(){
+    return el("p", "trf-note",
+      "Visiteur : estimation, comptée une fois par jour (rien n'est gardé sur l'appareil : sur 7 jours, quelqu'un venu "
+      + "trois jours compte trois fois ; deux appareils d'une même personne comptent deux fois). Page vue : une page affichée. "
+      + "Visite : des gestes sans pause de 30 min ; formulaire, prix et clics se comptent en visites. Demande : une course "
+      + "enregistrée sur le serveur, vue par la mesure. Conv. : demandes ÷ visiteurs. Pays : celui de l'HORLOGE de l'appareil, "
+      + "pas de son réseau. Aucun nom, téléphone ni adresse n'est mesuré.");
   }
 
   /* ═══ CE QUE LES CHIFFRES VEULENT DIRE (9 décembre 2026) ═══
@@ -340,7 +526,7 @@
                                           hour: "2-digit", minute: "2-digit" });
     }catch(e){ return d.toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
   }
-  function cadre(h, t){
+  function cadre(h){
     var bloc = el("section", "trf-bloc trf-cadre");
     var de = datePar(h.debut), a = datePar(h.fin);
     if(de && a) bloc.appendChild(el("p", "trf-periode", "Période : du " + de + " au " + a + ", heure de Paris."));
@@ -349,11 +535,6 @@
       bloc.appendChild(el("p", "trf-avert", "La mesure a changé le " + datePar(q.mesure_affinee_le) + " : avant, les navigateurs "
         + "pilotés par un programme étaient comptés comme visiteurs, et les blocages, erreurs de calcul et tarifs à confirmer "
         + "n'étaient pas mesurés. Cette période mélange les deux : ne pas la comparer telle quelle à une autre."));
-    }
-    if((Number(t.visiteurs) || 0) < MIN_VISITEURS || (Number(t.prix_affiches) || 0) < MIN_PRIX){
-      bloc.appendChild(el("p", "trf-avert", "Petits volumes (moins de " + MIN_VISITEURS + " visiteurs ou de " + MIN_PRIX
-        + " prix vus) : les pourcentages ci-dessous changent du tout au tout avec une ou deux visites. Ils décrivent la "
-        + "période, ils ne mesurent pas un taux de conversion."));
     }
     return bloc;
   }
@@ -367,7 +548,7 @@
   };
   function apresPrix(t, q){
     var bloc = el("section", "trf-bloc");
-    bloc.appendChild(el("h2", "trf-h2", "Après « Voir mon prix »"));
+    bloc.appendChild(el("h2", "trf-h2", "Après « Estimez le prix »"));
     if(!q){
       bloc.appendChild(el("p", "trf-vide", "Blocages, erreurs et tarifs à confirmer : mesurés dès l'installation de la mise à jour "
         + "du serveur (migration du 9 décembre 2026)."));
@@ -584,7 +765,7 @@
      EN TEXTE sous l'axe — pas une seconde couleur. Un survol dit la valeur
      (<title>). SVG maison : aucune bibliothèque. */
   function serie(h){
-    var bloc = el("section", "trf-bloc");
+    var bloc = el("section", "trf-bloc trf-carte");
     var points = Array.isArray(h.serie) ? h.serie : [];
     bloc.appendChild(el("h2", "trf-h2", h.pas === "hour" ? "Visiteurs par heure" : "Visiteurs par jour"));
     if(!points.length){ bloc.appendChild(el("p", "trf-vide", "Aucune visite sur la période.")); return bloc; }
@@ -701,7 +882,8 @@
     });
     thead.appendChild(trh); table.appendChild(thead);
     var tbody = el("tbody");
-    lignes.forEach(function(l){
+    var cachees = etat.toutes ? 0 : Math.max(0, lignes.length - NB_LIGNES);
+    (cachees ? lignes.slice(0, NB_LIGNES) : lignes).forEach(function(l){
       var t = l.totaux || {}, tr = el("tr");
       var cellules = [
         [nom(l.valeur), "trf-c-nom", "Page"], [t.visiteurs, "", "Visiteurs"], [t.prix_affiches, "", "Prix vus"],
@@ -717,6 +899,12 @@
     });
     table.appendChild(tbody);
     bloc.appendChild(table);
+    if(cachees){
+      var plus = el("button", "trf-lien", "Voir les " + cachees + " autres");
+      plus.type = "button";
+      plus.addEventListener("click", function(){ etat.toutes = true; dessiner(); });
+      bloc.appendChild(plus);
+    }
     return bloc;
   }
 

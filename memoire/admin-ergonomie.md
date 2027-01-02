@@ -149,3 +149,36 @@ dans `memoire/admin-ergonomie.md`. Ce qui vaut :
   `comptable()`). Registre : recherche en tête ; Réglages : notifications en
   tête ; Chauffeurs : la liste d'abord. Les trois boutons négatifs de la fiche
   restent (`test-admin-arrivee` les fige).
+
+## Les cartes et les réglages (2 janvier 2027)
+
+Barbaros : « Il me faut toutes les informations au premier regard. Nom du client,
+l'adresse, le numéro ». Le nom finissait une ligne grise qui tronque, le numéro
+n'y était pas, les adresses se coupaient. La carte dit maintenant : N° et prix ;
+heure, véhicule, passagers ; client et numéro ; départ et arrivée EN ENTIER ; vol,
+chambre, note. La hauteur suit l'adresse : c'est voulu, et cela remplace la règle
+« la carte ne grandit pas ». L'attente n'est plus un aplat rouge mais un bandeau
+rouge plein sur une carte blanche, pour que le reste se lise.
+
+Réglages est une liste de six titres, un seul ouvert à la fois (`deplierReglage`) ;
+un raccourci (`ouvrirReglages("blocX")`) ouvre le sien.
+
+## Ouvrir, fermer, écrire le chauffeur (2 janvier 2027)
+
+Barbaros : « elles font que se prolonger au plus bas possible […] un truc pour
+ouvrir, fermer les réservations » ; « dans la même case le nom du chauffeur
+ainsi que le numéro » ; « que je puisse cliquer sur la case pour écrire
+directement dessus » ; « je veux aucun doublon ».
+
+- La première carte est ouverte, les autres réduites (N°, prix, heure, client,
+  numéro, et « Sans chauffeur »). « Tout ouvrir / Tout fermer » se retient
+  (`ela_cartes`). La carte est un `<div>` : un champ dans un `<button>` perd
+  ses espaces.
+- Le chauffeur s'écrit sur la carte avec les règles de la fiche (carnet, seuil
+  de dette, papiers qui avertissent, `aPrevenir`). Pendant la frappe, la liste
+  ne se redessine pas ; `majCourse` force.
+- En attente et sans personne, « + Chauffeur » est sur la ligne du bas : une
+  ligne de plus sortait la première demande de l'écran.
+- Doublons retirés : les quatre chiffres, « Où en sont les courses » et « Pages
+  du site » du Registre (compteurs du tableau de bord, « Cette semaine »,
+  Trafic) ; « Nouvelle course » et le rappel de sauvegarde du menu d'ordinateur.
