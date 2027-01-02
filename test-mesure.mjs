@@ -19,7 +19,12 @@
       puis plus rien ne part, ni du moteur ni des pages ;
    6. ni l'admin, ni la réception, ni la démo, ni la page d'un hôtel
       n'envoient rien ;
-   7. un ordinateur est un ordinateur, une page anglaise est en anglais.
+   7. un ordinateur est un ordinateur, une page anglaise est en anglais ;
+   8. (9/12/2026) ce qui arrive après « Voir mon prix » : bloqué (motif d'une
+      liste fermée, jamais le texte du champ), tarif à confirmer, calcul en
+      échec (remonté aussi à « erreur-client ») ;
+   9. (9/12/2026) un navigateur piloté (navigator.webdriver) se déclare :
+      ses gestes partent avec « auto », ceux d'un navigateur ordinaire non.
    Port 8171, propre à cette suite. Lancer : node test-mesure.mjs
    ===================================================================== */
 import { chromium } from 'playwright';
@@ -63,11 +68,15 @@ const erreurs = [];
    page écarte à raison tout robot. Téléphone sous 768 px, ordinateur au-delà. */
 const UA_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const UA_PC = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36';
-async function client({ largeur = 390, hauteur = 844, mode = 'ok', depot = 'ok', initial } = {}) {
+async function client({ largeur = 390, hauteur = 844, mode = 'ok', depot = 'ok', initial, pilote = false } = {}) {
   const ctx = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Europe/Paris',
     userAgent: largeur < 768 ? UA_IPHONE : UA_PC });
-  const mesures = [], depots = [];
+  const mesures = [], depots = [], erreursClient = [];
   await ctx.addInitScript(() => { window.open = () => null; });
+  /* Playwright se DÉCLARE piloté (navigator.webdriver vrai), comme tout
+     navigateur automatisé : la page l'envoie depuis le 9/12/2026. Un client
+     ordinaire ne l'est pas — on le simule, sauf pour la partie 9. */
+  if (!pilote) await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true }); });
   if (initial) await ctx.addInitScript(initial);
   await ctx.route('**/*', async route => {
     const req = route.request(), u = req.url(), d = decodeURIComponent(u).toLowerCase();
@@ -80,6 +89,7 @@ async function client({ largeur = 390, hauteur = 844, mode = 'ok', depot = 'ok',
       return route.fulfill(J({ ok: true, compte: true }));
     }
     if (u.includes('/rpc/ela_mesurer')) { mesures.push({ ancienne: true }); return route.fulfill({ status: 204, body: '' }); }
+    if (u.includes('/functions/v1/erreur-client')) { erreursClient.push(req.postData() || ''); return route.fulfill(J({ ok: true })); }
     if (d.includes('api-adresse.data.gouv.fr')) {
       const q = (d.match(/[?&]q=([^&]*)/) || [, ''])[1];
       const k = Object.keys(LIEUX).find(k => q.includes(k.slice(0, 5)));
@@ -100,7 +110,7 @@ async function client({ largeur = 390, hauteur = 844, mode = 'ok', depot = 'ok',
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);
   p.on('pageerror', e => erreurs.push(e.message.split('\n')[0]));
-  return { ctx, p, mesures, depots };
+  return { ctx, p, mesures, depots, erreursClient };
 }
 async function adresse(p, champ, q, choix) {
   await p.fill('#' + champ, ''); await p.type('#' + champ, q, { delay: 15 });
@@ -253,6 +263,69 @@ try {
     await p.goto(BASE + '/en/'); await p.waitForTimeout(500);
     const c = mesures[0]?.corps || {};
     check('7 à 1366 px « ordinateur », et une page anglaise est en anglais', c.appareil === 'ordinateur' && c.langue === 'en', JSON.stringify(c));
+    await ctx.close();
+  });
+
+  /* ── 8. APRÈS « VOIR MON PRIX » : BLOQUÉ, À CONFIRMER, EN ÉCHEC ─────── */
+  await partie('8', async () => {
+    const { ctx, p, mesures, erreursClient } = await client();
+    await p.goto(BASE + '/'); await p.waitForTimeout(500);
+    const bloques = () => mesures.filter(m => m.corps?.evenement === 'prix_bloque').map(m => m.corps.detail?.motif);
+    await p.fill('#date', demain()); await p.fill('#heure', '10:00');
+    await p.locator('#btnVoirPrix').click(); await p.waitForTimeout(400);
+    check('8 départ vide : « prix bloqué », motif « adresse_vide »', bloques().join() === 'adresse_vide', bloques().join());
+    /* Une adresse TAPÉE mais pas choisie dans la liste : le cas le plus
+       probable d'un client qui ne voit jamais son prix. */
+    await p.locator('#depart').pressSequentially('12 rue Imaginaire Paris', { delay: 10 }); await p.waitForTimeout(700);
+    await p.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
+    await p.locator('#btnVoirPrix').click(); await p.waitForTimeout(400);
+    check('8 adresse tapée sans être choisie : motif « adresse_non_choisie »', bloques().includes('adresse_non_choisie'), bloques().join());
+    const brutsBloques = mesures.filter(m => m.corps?.evenement === 'prix_bloque').map(m => m.brut).join('\n');
+    check('8 le motif part, JAMAIS le texte du champ', !/Imaginaire|rue|12/i.test(brutsBloques.replace(/"motif":"[a-z_]+"/g, '')), brutsBloques);
+    check('8 un blocage n\'est pas un prix affiché', !mesures.some(m => m.corps?.evenement === 'prix_affiche'));
+    /* Le même lieu aux deux bouts. */
+    await adresse(p, 'depart', 'vendome', 'Vendôme');
+    await adresse(p, 'arrivee', 'vendome', 'Vendôme');
+    await p.locator('#btnVoirPrix').click(); await p.waitForTimeout(400);
+    check('8 même adresse aux deux bouts : motif « meme_adresse »', bloques().includes('meme_adresse'), bloques().join());
+    /* Un calcul qui échoue : le calculateur rejette. */
+    await adresse(p, 'arrivee', 'argenteuil', 'Argenteuil');
+    await p.evaluate(() => { window.itineraire = () => Promise.reject(new Error('panne simulée')); });
+    await p.locator('#btnVoirPrix').click(); await p.waitForTimeout(800);
+    check('8 calcul en échec : « prix_erreur », et pas de prix affiché',
+      mesures.some(m => m.corps?.evenement === 'prix_erreur') && !mesures.some(m => m.corps?.evenement === 'prix_affiche'), gestes(mesures).join(' '));
+    check('8 le bouton reste utilisable après l\'échec', !(await p.locator('#btnVoirPrix').isDisabled()));
+    check('8 l\'échec du calcul remonte à « erreur-client », masqué', erreursClient.some(b => /calcul du prix/.test(b)) && !erreursClient.some(b => /Vend|Argenteuil/.test(b)), erreursClient.join(' | '));
+    await ctx.close();
+  });
+  await partie('8 bis', async () => {
+    const { ctx, p, mesures } = await client();
+    await p.goto(BASE + '/'); await p.waitForTimeout(500);
+    await adresse(p, 'depart', 'vendome', 'Vendôme');
+    await adresse(p, 'arrivee', 'argenteuil', 'Argenteuil');
+    await p.fill('#date', demain()); await p.fill('#heure', '10:00');
+    await p.fill('#passagers', '12'); await p.waitForTimeout(200);
+    await p.locator('#btnVoirPrix').click(); await p.waitForTimeout(1500);
+    const g = gestes(mesures).map(x => x.split(':')[1]);
+    check('8 bis douze passagers : l\'écran des prix s\'ouvre, « prix_affiche » puis « prix_a_confirmer »',
+      g.indexOf('prix_affiche') >= 0 && g.indexOf('prix_a_confirmer') > g.indexOf('prix_affiche'), g.join(' '));
+    await ctx.close();
+    const n = await client();
+    await n.p.goto(BASE + '/'); await n.p.waitForTimeout(500);
+    await reserver(n.p);
+    check('8 bis un prix ordinaire n\'envoie pas « prix_a_confirmer »', !n.mesures.some(m => m.corps?.evenement === 'prix_a_confirmer') && n.mesures.some(m => m.corps?.evenement === 'prix_affiche'));
+    check('8 bis un navigateur ordinaire n\'envoie jamais « auto » vrai', n.mesures.every(m => !m.corps || m.corps.auto === false), JSON.stringify(n.mesures.map(m => m.corps?.auto)));
+    await n.ctx.close();
+  });
+
+  /* ── 9. UN NAVIGATEUR PILOTÉ SE DÉCLARE ─────────────────────────────── */
+  await partie('9', async () => {
+    const { ctx, p, mesures } = await client({ pilote: true });
+    await p.goto(BASE + '/transfert-cdg-paris'); await p.waitForTimeout(500);
+    await p.goto(BASE + '/'); await p.waitForTimeout(500);
+    const pages = mesures.filter(m => m.corps && /cdg-paris/.test(m.depuis)), moteur = mesures.filter(m => m.corps && !/cdg-paris/.test(m.depuis));
+    check('9 page de service : un navigateur piloté envoie « auto » vrai (il n\'est pas jeté, il est rangé à part)', pages.length > 0 && pages.every(m => m.corps.auto === true), JSON.stringify(pages.map(m => m.corps)));
+    check('9 moteur : de même', moteur.length > 0 && moteur.every(m => m.corps.auto === true), JSON.stringify(moteur.map(m => m.corps)));
     await ctx.close();
   });
 } finally {

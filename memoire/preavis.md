@@ -244,3 +244,35 @@ pour qu'on ne les redécouvre pas :
   reçoit l'annonce puis, aussitôt, le message final. Les deux sont vrais,
   et c'était pire avant (aucune alarme du tout).
 
+
+## Décembre 2026 — la phrase de nuit sous l'heure
+
+Une demande **programmée** faite entre 22 h et 7 h (heure de Paris) pour un
+départ avant 8 h ne sera lue qu'à 7 h. `jugerAssistance()` le dit sous la
+date et l'heure (`#noteAssistance`), sans rien refuser, sur la règle déjà
+écrite par la page Professionnels (« départ avant 8 h : la veille avant
+22 h »). La date et l'heure du formulaire sont lues comme une heure de Paris
+(`maintenantParisMin()`). « Dès que possible » garde sa propre phrase
+(`asap_nuit`), qui dit désormais que personne ne confirme la nuit au lieu de
+« la réponse peut être plus lente ».
+
+Mesure du 9/12/2026 : affichée d'office sous l'heure, la phrase de nuit
+poussait « Voir mon prix » sous la barre du bas d'un 360 × 740
+(`test-public-avis-google.mjs`, à l'heure réelle). Elle n'apparaît donc sous
+l'heure qu'une fois la date ou l'heure touchée, et elle est toujours redite
+au-dessus de « Envoyer ma demande » (`#noteAssistanceEnvoi`).
+
+## Assistance 24 h/24 (10 décembre 2026)
+
+Barbaros : « départ immédiat ou réservation 24h24 », puis, à la question
+« quelqu'un répond-il au téléphone la nuit ? », **A — oui**. L'assistance
+humaine passe donc de 7 h–22 h (règle du 22/10/2026) à 24 h/24, partout : la
+ligne du paiement (« Départ immédiat ou réservation 24 h/24 »), le bandeau et
+le pied de l'accueil, la page du QR, le comptoir, le bon de la réception, les
+pages FR/EN, la page Professionnels (« Et la nuit ? »), et les données lues
+par Google (service client 00:00–23:59). La phrase de nuit de « Dès que
+possible » (`asap_nuit`) et celle de décembre (`jugerAssistance`,
+`#noteAssistance`, `#noteAssistanceEnvoi`) sont retirées. La seule réserve
+qui reste vraie : la confirmation dépend de la disponibilité d'un chauffeur.
+`.github/scripts/textes-interdits.mjs` refuse « 7 h–22 h », « de 7 h à
+22 h », « 7 am–10 pm » et « personne ne confirme les demandes ».

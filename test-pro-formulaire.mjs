@@ -255,7 +255,7 @@ for (const [conf, attendu, efface] of [['ok', 'Adresse e-mail confirmée, merci.
   check('EN : le message de limite dit les deux limites, en anglais', /5 per hour/.test(m) && /3 per day/.test(m) && /7 days on this device/.test(m), m);
   check('EN : le corps porte langue « en »', p._corps[0] && p._corps[0].langue === 'en');
   // Changer de langue réécrit ce qui est déjà affiché.
-  await p.click('#langue');
+  await p.click(':is(#langue, .mm-langues a):visible');
   check('FR après EN : le message affiché passe en français', await lireMessage(p) === QUOTA_FR);
   await p.context().close();
 }

@@ -95,10 +95,17 @@
     var gamme = GAMMES.filter(function(g){ return g.cle === d.vehicule; })[0] || GAMMES[0];
     d.vehiculeCle = gamme.cle;
     d.vehicule    = gamme.nom;
+    /* « Berline Éco » et « Van Éco » (2 janvier 2027) : même clé, autre nom. */
+    d.eco = /(?:berline|van) éco/i.test(texte);
+    if(d.eco) d.vehicule += " Éco";
 
-    /* « lien » d'abord : la ligne du site dit « Lien de paiement, avant le
-       départ », et rien d'autre du message ne porte ce mot. */
-    if(/paiement : lien|lien de paiement|payment link/i.test(bas)){
+    /* « à bord » d'abord (décembre 2026) : la ligne du site dit « À bord —
+       directement au chauffeur (carte ou espèces) », qui contient aussi
+       « carte ». Puis « lien », la règle d'avant (10/10–décembre 2026). */
+    if(/paiement : [àa] bord|on board/i.test(bas)){
+      d.paiement = "bord"; d.paiementNom = "À bord — directement au chauffeur (carte ou espèces)";
+    }
+    else if(/paiement : lien|lien de paiement|payment link/i.test(bas)){
       d.paiement = "lien"; d.paiementNom = "Lien de paiement, avant le départ";
     }
     else if(/carte/i.test(bas)){ d.paiement = "carte";   d.paiementNom = "Carte bancaire"; }
@@ -162,7 +169,7 @@
                 departPublic:d.depart, arriveePublic:d.arrivee,
                 date:d.date, heure:d.heure, terminal:null, vol:"",
                 note:d.note || "", chambre:d.chambre || "",
-                vehicule:d.vehicule, vehiculeCle:d.vehiculeCle,
+                vehicule:d.vehicule, vehiculeCle:d.vehiculeCle, eco:!!d.eco,
                 passagers:d.passagers || "1 passager", distanceKm:0, estimee:true },
       client: { nom:d.nom, telephone:d.tel },
       paiement: d.paiement, paiementNom: d.paiementNom,

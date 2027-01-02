@@ -172,8 +172,8 @@ check('l\'accueil déclare son équivalent anglais, /en/',
    La page construite en déclarait trois sans lien entre elles
    (« LimousineService », « LocalBusiness », « WebSite ») : trois entreprises
    possibles pour Google. On lit le SITE CONSTRUIT, là où seo-ela.mjs
-   ajoutait les deux autres. Jamais « VTC » (Barbaros ne veut pas
-   l'afficher), jamais « TaxiService » (pas de maraude), aucun avis. */
+   ajoutait les deux autres. Jamais « VTC » (l'entreprise est une
+   centrale, pas le transporteur), jamais « TaxiService » (pas de maraude), aucun avis. */
 {
   const pd = await b.newPage();
   await pd.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
@@ -304,27 +304,39 @@ check('… l\'arrondi à la dizaine', /arrondi à la dizaine/i.test(cgv));
 check('… et le montant minimum par course', /montant minimum/i.test(cgv));
 check('elles ne promettent plus une mise à disposition réservable en ligne',
   /ne se réservent pas depuis le Service/i.test(cgv));
-/* Depuis le 10/10/2026 le client ne déclare plus de mode : il paie le lien
-   du chauffeur avant le départ. Les CGV doivent le dire — le chauffeur part
-   une fois le paiement reçu —, avec le non-remboursement et le remboursement intégral quand la course n'a pas
-   lieu de notre fait. */
-check('le paiement par lien avant le départ y figure, avec ses deux règles de remboursement',
-  /lien de paiement du chauffeur/i.test(cgv) && /se met en route une fois le paiement reçu/.test(cgv)
-  && /totalité du prix payé/.test(cgv));
-/* UNE FOIS PAYÉE, LA COURSE NE S'ANNULE PLUS (11/10/2026, Barbaros) : le
-   paiement engage le Client, et l'article dit POURQUOI — le chauffeur a
-   réservé le créneau et refusé d'autres courses. */
-check('après paiement : engagement ferme, plus d\'annulation, aucun remboursement, et la raison',
-  /engagement ferme et définitif/.test(cgv) && /ne peut plus être annulée par le Client/.test(cgv)
-  && /aucun remboursement, ni total ni partiel/.test(cgv) && /renonce à accepter d'autres courses/.test(cgv));
-/* PLUS AUCUN RÈGLEMENT À BORD (11/10/2026, Barbaros) : toute course est
-   payée par lien avant la prise en charge, comptoir d'hôtel compris. Le
-   barème 30 % / 50 % n'existait que pour le paiement à bord : il part avec. */
-check('plus aucun règlement à bord, et plus de barème d\'annulation',
-  /Aucun paiement n'est accepté à bord du véhicule/.test(cgv)
-  && !/30 %|50 %|réglée à bord|en espèces ou par carte bancaire/.test(cgv));
-check('le Client paie avant la prise en charge, et un impayé lève la réservation sans frais',
-  /payée en totalité avant la prise en charge/.test(cgv) && /lever la réservation/.test(cgv));
+/* RÉSERVEZ MAINTENANT, PAYEZ À BORD (décembre 2026, Barbaros) : le client
+   règle son chauffeur à bord, par carte ou en espèces, sans acompte ; le
+   contrat se forme à la confirmation expresse d'Elatransfer, après
+   attribution d'un chauffeur ; un « Tarif à confirmer » n'est confirmé
+   qu'une fois son prix accepté. Les règles du lien (paiement avant le départ,
+   engagement ferme une fois payé, réservation levée faute de paiement) ne
+   doivent plus y figurer. Aucun barème d'annulation n'est inventé. */
+check('le paiement se fait à bord, au chauffeur, par carte ou en espèces, sans acompte',
+  /directement au chauffeur, à bord du véhicule, par carte bancaire ou en espèces/.test(cgv)
+  && /Aucun paiement ni acompte/.test(cgv) && /ne dépend d'aucun paiement anticipé/.test(cgv));
+check('le contrat se forme à la confirmation, et un tarif à confirmer attend l\'accord du Client',
+  /confirmation expresse/i.test(cgv) && /n'est confirmée qu'une fois son prix porté à la connaissance du Client et accepté par lui/.test(cgv));
+check('plus aucune règle du paiement par lien avant le départ',
+  !/se met en route une fois le paiement reçu|payée en totalité avant la prise en charge|lever la réservation|Aucun paiement n'est accepté à bord|engagement ferme et définitif/.test(cgv));
+check('aucun barème d\'annulation inventé',
+  !/30 %|50 %|frais d'annulation de/.test(cgv));
+/* LES DÉCISIONS DU 10 DÉCEMBRE 2026 (Barbaros, « Oui, c'est bon ») :
+   annulation gratuite à tout moment avant la prise en charge ; un client
+   absent ne paie rien, mais ses demandes suivantes peuvent être refusées ;
+   le lien d'avance n'existe qu'au cas par cas, pour un « Tarif à
+   confirmer », et un prix payé d'avance est remboursé en cas d'annulation. */
+check('annulation gratuite à tout moment avant la prise en charge',
+  /annuler ou reporter sa course sans frais, à tout moment avant la prise en charge/.test(cgv));
+check('client absent : ses demandes suivantes peuvent être refusées, la course n\'est pas « due »',
+  /refuser les demandes ultérieures de ce Client/.test(cgv) && !/course est due en totalité|du fait du Client, dans les conditions/.test(cgv));
+check('le lien d\'avance : seulement pour un « Tarif à confirmer », au cas par cas',
+  /« Tarif à confirmer » \(article 4\), Elatransfer peut, au cas par cas/.test(cgv));
+/* PAYÉ D'AVANCE : REMBOURSÉ SI ANNULÉ AU MOINS 48 H AVANT (10/12/2026,
+   Barbaros : « on rembourse 48 avant annulation »). Plus tard, ou absent :
+   aucun remboursement. Réglé à bord : sans frais jusqu'à la prise en charge. */
+check('payé d\'avance : remboursé si annulé 48 h avant ; plus tard ou absent, rien',
+  /payée à l'avance \(article 5\), le prix est remboursé en totalité[^.]*au moins 48 heures avant l'heure de prise en charge ; une annulation plus tardive, ou l'absence du Client, ne donne lieu à aucun remboursement/.test(cgv)
+  && /Pour une course réglée à bord, le Client peut annuler ou reporter sa course sans frais/.test(cgv));
 check('plus aucun « {{m}} » non remplacé', !cgv.includes('{{m}}'));
 
 /* AUCUN TROU DANS AUCUN DOCUMENT, dans les deux langues.
@@ -471,7 +483,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const px = await cx.newPage();
-  await px.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await px.route('**://api.heigit.org/**', r=>r.abort());
+  await px.route('**://data.geopf.fr/**', r=>r.abort());
 
   /* ELLE NE REDIRIGE PLUS, ET C'EST VOULU (septembre 2026). Une page qui
      part en quelques millisecondes ne laisse pas le temps d'appuyer sur
@@ -557,7 +570,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const pc = await cx.newPage();
-  await pc.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await pc.route('**://api.heigit.org/**', r=>r.abort());
+  await pc.route('**://data.geopf.fr/**', r=>r.abort());
   await pc.goto('http://127.0.0.1:8099/index.html', {waitUntil:'domcontentloaded'});
   await pc.waitForTimeout(600);
 
@@ -636,7 +650,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 for (const large of [320, 390, 430]) {
   const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
   const pw = await cx.newPage();
-  await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+  await pw.route('**://api.heigit.org/**', r => r.abort());
+  await pw.route('**://data.geopf.fr/**', r => r.abort());
   await pw.goto(SITE + '/', {waitUntil:'domcontentloaded'});
   await pw.waitForTimeout(700);
   const d = await pw.evaluate(() => {
@@ -703,7 +718,8 @@ for (const [entree, adresse] of [['site client', '/'],
   for (const large of [320, 390, 430]) {
     const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
     const pw = await cx.newPage();
-    await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+    await pw.route('**://api.heigit.org/**', r => r.abort());
+    await pw.route('**://data.geopf.fr/**', r => r.abort());
     await pw.goto(SITE + adresse, {waitUntil:'domcontentloaded'});
     await pw.waitForTimeout(900);
     const d = await pw.evaluate(() => {
@@ -1073,22 +1089,38 @@ for (const large of [1024, 1280, 1440]) {
   const sitemap = await (await fetch(SITE + '/sitemap.xml')).text();
   const pagesSeo = [...sitemap.matchAll(/<loc>https:\/\/elatransfer\.com\/([^<]+)<\/loc>/g)].map(m => m[1]);
   check('le sitemap donne des pages à éprouver (sinon le contrôle ne prouve rien)', pagesSeo.length >= 1, pagesSeo.join(', '));
-  const pr = await b.newPage({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
-  await pr.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  const ouvrirPage = async () => {
+    const pg = await b.newPage({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
+    await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+    return pg;
+  };
+  const pr = await ouvrirPage();
+  /* CHAQUE ADRESSE S'OUVRE UNE FOIS (2 janvier 2027). Une page porte le même
+     bouton jusqu'à neuf fois : avec les quarante pages en huit langues, la
+     suite rouvrait les mêmes adresses et dépassait ses quinze minutes. On
+     relève tous les liens, puis on ouvre chaque adresse DIFFÉRENTE. */
+  const origine = new Map();
   for (const chemin of pagesSeo) {
     await pr.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const cibles = await pr.$$eval('a[href]', l => l.map(a => a.getAttribute('href')));
     const versHotel = cibles.filter(h => /application\.html|[?&](h|reception)=/.test(h));
     check(`${chemin} : aucun lien vers une page d'hôtel`, versHotel.length === 0, versHotel.join(', '));
-    const reserver = cibles.filter(h => /^\/(\?|$)/.test(h) && h !== '/');
-    for (const h of reserver) {
-      await pr.goto(SITE + h, { waitUntil: 'load' });
-      await pr.waitForTimeout(600);
-      const lu = await pr.evaluate(() => [document.documentElement.getAttribute('data-ela-space'),
+    for (const h of cibles) if (/^\/(\?|$)/.test(h) && h !== '/' && !origine.has(h)) origine.set(h, chemin);
+  }
+  const aOuvrir = [...origine];
+  check('des boutons « Réserver » sont trouvés (sinon le contrôle ne prouve rien)', aOuvrir.length >= 10, String(aOuvrir.length));
+  await Promise.all([0, 1, 2].map(async k => {
+    const pg = await ouvrirPage();
+    for (let i = k; i < aOuvrir.length; i += 3) {
+      const [h, chemin] = aOuvrir[i];
+      await pg.goto(SITE + h, { waitUntil: 'load' });
+      await pg.waitForTimeout(600);
+      const lu = await pg.evaluate(() => [document.documentElement.getAttribute('data-ela-space'),
         /easyhotel/i.test(document.body.innerText)].join(' / '));
       check(`${chemin} → ${h} : on arrive sur le site public, sans easyHotel`, lu === 'public / false', lu);
     }
-  }
+    await pg.close();
+  }));
   await pr.close();
 }
 
@@ -1096,7 +1128,7 @@ for (const large of [1024, 1280, 1440]) {
    Search Console : 4 pages dans le plan du site, 2 hors de l'index. L'accueil
    ne les liait pas, et elles tenaient en quatre-vingts mots. On vérifie ce
    qui ne vieillit pas : chaque page du plan est liée depuis l'accueil par un
-   vrai lien, elle désigne la même entreprise, elle ne dit jamais « VTC », et
+   vrai lien, elle désigne la même entreprise, elle ne dit jamais « taxi », et
    ses réponses aux questions sont MOT POUR MOT celles de l'accueil — qui
    reprennent les CGV : une réponse qui dirait autre chose serait opposable. */
 {
@@ -1126,8 +1158,14 @@ for (const large of [1024, 1280, 1440]) {
   const liensEn = await ps.$$eval('a[href]', l => l.map(a => a.getAttribute('href').split('#')[0]));
   await ps.goto(SITE + '/', { waitUntil: 'domcontentloaded' });
   for (const chemin of pagesSeo.filter(c => c !== '')) {
-    const sousEn = chemin.startsWith('en/') && chemin !== 'en/';
-    check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
+    /* Les autres langues (29/12/2026) : l'accueil de chacune est lié depuis
+       /en/ ; ses pages, depuis cet accueil (test-langues, test-seo-es). */
+    const autreLangue = /^[a-z]{2}\//.test(chemin) && !chemin.startsWith('en/');
+    const sousEn = (chemin.startsWith('en/') && chemin !== 'en/') || /^[a-z]{2}\/$/.test(chemin) && chemin !== 'en/';
+    /* Un itinéraire vers Disneyland est lié par sa page mère, elle-même liée
+       à l'accueil : deux clics, comme l'anglais (test-public-menu). Un guide
+       l'est par le catalogue (test-grand-public). */
+    if ((!autreLangue || sousEn) && !/^transfert-.+-disneyland$|^guides\//.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
       (sousEn ? liensEn : liensAccueil).includes('/' + chemin));
     await ps.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const lu = await ps.evaluate(() => ({
@@ -1135,18 +1173,31 @@ for (const large of [1024, 1280, 1440]) {
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent),
       texte: document.body.innerText,
       langue: document.documentElement.lang,
+      h1: [...document.querySelectorAll('h1')].map(h => h.textContent).join(' '),
       faq: [...document.querySelectorAll('details p')].map(p => p.textContent.trim()) }));
-    check(`${chemin} : jamais « VTC » dans le titre, la description ou les données`, !/VTC/.test(lu.tete + lu.ld.join(' ')));
+    /* « VTC » est permis en français depuis le 29/12/2026 (Barbaros), « taxi »
+       depuis le 2/1/2027 (« utilise taxi, c'est pas grave »), POUR COMPARER :
+       dans le texte, avec la phrase qui dit qu'on n'en est pas un. Jamais
+       dans ce que Google affiche (titre, description, adresse, H1, données) :
+       c'est là que la DGCCRF a relevé des VTC (memoire/mots-cles.md). */
+    check(`${chemin} : « taxi » jamais dans le titre, la description, l'adresse, le H1 ni les données`, !/\btaxis?\b|\bcabs?\b|TaxiService/i.test(lu.tete + ' ' + chemin + ' ' + lu.h1 + ' ' + lu.ld.join(' ')));
+    check(`${chemin} : une page qui parle de taxi dit qu'Elatransfer n'en est pas un`, !/\btaxis?\b/i.test(lu.texte) || /n[’']est pas une compagnie de taxis|is not a taxi company/.test(lu.texte));
     let prov = ''; try { prov = (JSON.parse(lu.ld[0]).provider || {})['@id']; } catch (e) {}
     check(`${chemin} : désigne l'entreprise #organisation`, prov === 'https://elatransfer.com/#organisation', prov);
-    const mots = lu.texte.split(/\s+/).filter(Boolean).length;
+    /* Le chinois n'a pas d'espaces : deux caractères y valent un mot. */
+    const mots = lu.langue.startsWith('zh') ? Math.floor((lu.texte.match(/\p{Script=Han}/gu) || []).length / 2) : lu.texte.split(/\s+/).filter(Boolean).length;
     check(`${chemin} : plus qu'une coquille (au moins 250 mots)`, mots >= 250, mots + ' mots');
+    if (autreLangue) continue; // ses réponses : test-langues
     // LA PAGE DES PROFESSIONNELS (8 octobre 2026) répond à des questions
     // que l'accueil ne pose pas (coût pour l'hôtel, engagement, données) :
     // celles-là sont éprouvées par test-pro-page. Celle qu'elle partage
     // avec l'accueil — le vol en retard, CGV art. 7 — parle du client de
     // l'hôtel, mais la RÈGLE (« jusqu'à … sans frais ») reste mot pour mot.
     const regleVol = (reponses.find(r => /numéro de vol/.test(r)) || '').replace(/^.*?(jusqu'à)/, '$1');
+    /* Le catalogue, les véhicules et les guides ont leurs propres questions ;
+       celles qu'ils partagent sont marquées, et restent mot pour mot. */
+    const communes = await ps.$$eval('details[data-commune] p', l => l.map(e => e.textContent.trim()));
+    if (communes.length) lu.faq = communes;
     const ecarts = chemin === 'professionnels/'
       ? (regleVol.length > 20 && lu.faq.some(r => r.endsWith(regleVol)) ? [] : ['règle « vol en retard » absente ou réécrite : ' + regleVol])
       : lu.faq.filter(r => !(reponsesParLangue[lu.langue === 'en' ? 'en' : 'fr'] || []).includes(r));

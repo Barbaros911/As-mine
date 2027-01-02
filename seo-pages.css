@@ -109,3 +109,77 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
   .barre .button { width: auto; min-height: 52px; padding: 8px 10px; font-size: 15px; box-shadow: none; }
   .barre .button.secondary { flex-direction: column; gap: 2px; font-size: 12px; background: rgba(255, 255, 255, .06); border-color: rgba(110, 229, 255, .55); }
 }
+
+/* LA PAGE COURTE (24 décembre 2026) : modèle de la page Gare. Le bouton dans
+   le premier écran, des lignes au lieu de cartes, les « + » de l'accueil. */
+.hero-gare { --photo: url('/photos/service-gare.webp'); --cadre: 60% 30%; --cadre-tel: 62% 0; }
+/* Une image par page. Orly, Beauvais et CDG ↔ Orly partagent celle de
+   l'aéroport, et Disneyland celle de Paris, en attendant la leur : une ligne
+   à changer ici ET dans l'autre feuille (seo-pages.css / landing.css). */
+.hero-cdg, .hero-orly, .hero-beauvais, .hero-cdg-orly { --photo: url('/photos/service-aeroport-terminal.webp'); --cadre: 62% 40%; --cadre-tel: 66% 0; }
+.hero-disney, .hero-chauffeur { --photo: url('/photos/accueil-bandeau.jpg'); --cadre: 50% 40%; --cadre-tel: 60% 0; }
+.hero-hotel { --photo: url('/photos/page-hotel.webp'); --cadre: 60% 40%; --cadre-tel: 62% 0; }
+.hero-salons { --photo: url('/photos/service-deplacement-pro.jpg'); --cadre: 50% 40%; --cadre-tel: 82% 0; }
+.hero-heure { --photo: url('/photos/champs-depuis-arc.jpg'); --cadre: 50% 50%; --cadre-tel: 50% -20px; }
+.hero-groupes { --photo: url('/photos/service-salons.webp'); --cadre: 16% 50%; --cadre-tel: 14% -75px; }
+.hero-photo { background: var(--navy-deep); }
+.hero-photo::before { content: ""; position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 1.42; max-width: 100%; background: linear-gradient(90deg, var(--navy-deep) 0, rgba(0, 31, 59, .55) 26%, rgba(0, 31, 59, .08) 60%), var(--photo) var(--cadre)/cover; }
+/* Les textes longs passent sur la photo : le bleu nuit va plus loin. */
+.hero-longue::before { background: linear-gradient(90deg, var(--navy-deep) 0, rgba(0, 31, 59, .9) 34%, rgba(0, 31, 59, .62) 58%, rgba(0, 31, 59, .1) 82%), var(--photo) var(--cadre)/cover; }
+.courte .hero .actions { margin-top: 24px; }
+.courte .content > .bloc:first-child { margin-top: 0; }
+.courte h2 { font-size: 24px; letter-spacing: -.3px; }
+.prix-gare .forfait { max-width: none; margin: 0; background: linear-gradient(120deg, var(--navy-deep), var(--navy)); }
+.gares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gares li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.gares strong { color: var(--navy); font-weight: 700; line-height: 1.25; }
+.gares a { display: flex; flex: 1; align-items: center; min-height: 44px; margin: -4px 0; text-underline-offset: 3px; }
+.gares span { flex: none; color: var(--muted); font-size: 14px; }
+.intro.apres { margin: 14px 0 0; }
+.frise { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; counter-reset: pas; }
+.frise li { counter-increment: pas; }
+.frise li::before { content: counter(pas); display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 10px; border: 1.5px solid #9fd0f3; border-radius: 50%; color: #0a4f91; background: #e8f2fd; font-weight: 800; }
+.frise strong { display: block; color: var(--navy); font-size: 17px; line-height: 1.3; }
+.frise span { display: block; margin-top: 3px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.courte .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; list-style: none; }
+.courte .faq summary::-webkit-details-marker { display: none; }
+.courte .faq summary::after { content: "+"; flex: none; color: #0e6fc7; font-size: 24px; font-weight: 400; line-height: 1; }
+.courte .faq details[open] summary::after { content: "–"; }
+@media (max-width: 760px) {
+  .hero-photo { padding: 200px 22px 34px; background: linear-gradient(180deg, rgba(0, 31, 59, .05) 0, rgba(0, 31, 59, .25) 130px, #001f3b 270px), var(--photo) var(--cadre-tel)/auto 330px no-repeat #001f3b; }
+  .hero-photo.hero-photo::before { content: none; }
+  .hero-longue { padding-top: 158px; background: linear-gradient(180deg, rgba(0, 31, 59, .05) 0, rgba(0, 31, 59, .25) 90px, rgba(0, 31, 59, .82) 158px, #001f3b 225px), var(--photo) var(--cadre-tel)/auto 270px no-repeat #001f3b; }
+  .hero-photo h1 { font-size: 34px; line-height: 1.08; letter-spacing: -1px; margin-bottom: 14px; }
+  .hero-photo .eyebrow { letter-spacing: 1.2px; }
+  .courte .content { padding: 40px 0 46px; }
+  .courte .bloc { margin-top: 38px; }
+  .prix-gare .forfait { padding: 14px 14px 12px; }
+  .gares { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .gares li { min-height: 46px; padding: 8px 16px; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+  .gares li:last-child { border-bottom: 0; }
+  .frise { grid-template-columns: 1fr; gap: 18px; }
+  .frise li { display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; }
+  .frise li::before { grid-row: span 2; margin: 0; }
+}
+/* À 320 px, l'image se réduit : le prix reste visible dès le premier écran. */
+@media (max-width: 359px) {
+  .hero-longue { padding-top: 78px; background: linear-gradient(180deg, rgba(0, 31, 59, .1) 0, rgba(0, 31, 59, .35) 45px, rgba(0, 31, 59, .84) 80px, #001f3b 170px), var(--photo) var(--cadre-tel)/auto 215px no-repeat #001f3b; }
+}
+/* Le même tableau que les pages anglaises (landing.css). */
+.tarifs{width:100%;max-width:740px;border-collapse:collapse;}
+.tarifs th,.tarifs td{padding:12px 0 12px 12px;border-top:1px solid var(--line);text-align:right;}
+.tarifs th:first-child{padding-left:0;text-align:left;}
+.tarifs thead th{border-top:0;color:var(--muted);font-size:14px;}
+.tarifs tbody th{color:var(--navy);font-size:16px;}
+.tarifs td{color:var(--navy);font-size:22px;font-weight:800;white-space:nowrap;}
+.tarifs-notes{margin:12px 0 0;max-width:740px;color:var(--muted);font-size:14px;}
+/* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027). */
+.tarifs-titre{margin:28px 0 4px;color:var(--navy);font-size:19px;}
+.catalogue{table-layout:fixed;}
+.catalogue th:first-child{width:46%;}
+.catalogue th a{color:var(--navy);}
+.catalogue th small{display:block;margin-top:2px;color:var(--muted);font-size:14px;font-weight:400;}
+.options td{font-size:16px;font-weight:400;white-space:normal;}
+.options td .nb{font-weight:800;white-space:nowrap;}
+.options th:first-child{width:38%;}
+@media (max-width:480px){.catalogue td{font-size:17px;white-space:normal;}.options td,.options tbody th{font-size:15px;}}

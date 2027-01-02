@@ -134,7 +134,7 @@
   body.espace .trf{padding:2px 28px 44px;}
   body.espace .trf-appareil{margin:0 28px 44px;}
   .trf-fraicheur{flex:1 1 auto;}
-  .trf-tuiles{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .trf-tuiles{grid-template-columns:repeat(4,minmax(0,1fr));}
   .trf-tuile-n{font-size:30px;}
   .trf-deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
   .trf-serie{max-height:220px;}
@@ -149,6 +149,74 @@
   .trf-table td::before{display:none;}
   .trf-table tr:nth-child(even) td{background:var(--carte);}
 }
+/* ═══ 9 décembre 2026 : période, avertissements, listes de contrôle ═══ */
+.trf-cadre{padding-top:0;}
+.trf-periode{margin:0;font-size:13px;color:var(--gris);line-height:1.45;}
+.trf-avert{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--accent-clair);color:var(--accent-encre);
+  font-size:13px;line-height:1.45;}
+.trf-liste{list-style:none;margin:0;padding:0;}
+.trf-ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--filet);}
+.trf-ligne:first-child{border-top:0;}
+.trf-ligne-lib{font-size:14px;color:var(--encre);min-width:0;overflow-wrap:anywhere;}
+.trf-ligne-n{font-size:15px;color:var(--encre);text-align:right;}
+.trf-ligne-sous{grid-column:1 / -1;font-size:12.5px;color:var(--gris);line-height:1.4;overflow-wrap:anywhere;}
+
+/* ═══ 2 janvier 2027 : la vue d'ensemble — rond, barres, volets ═══
+   Cinq couleurs éprouvées (écart entre elles, daltonisme) ; nom, compte et
+   pourcentage sont toujours écrits à côté : la couleur ne dit rien seule. */
+.trf-c1{--part:#0E6FC7}.trf-c2{--part:#D97706}.trf-c3{--part:#0E9F8E}.trf-c4{--part:#9D174D}.trf-c5{--part:#A78BFA}.trf-c0{--part:#AEBBC8}
+.trf-mesure{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:16px 0 0;}
+.trf-mesure-lib{font-size:13.5px;font-weight:650;color:var(--gris);}
+.trf-puces{display:flex;flex-wrap:wrap;gap:6px;}
+.trf-puce{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--filet);background:var(--carte);
+  color:var(--encre);font:inherit;font-size:13px;font-weight:650;cursor:pointer;}
+.trf-puce.actif{background:var(--accent-clair);border-color:var(--accent);color:var(--accent-encre);}
+.trf-vue{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 0;}
+.trf-carte{margin:0;padding:14px;border-radius:16px;background:var(--carte);border:1px solid var(--filet);min-width:0;}
+.trf-carte .trf-serie{border:0;padding:0;}
+.trf-rond-corps{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 0 0;}
+.trf-rond-cadre{position:relative;width:184px;height:184px;flex:none;}
+.trf-rond{display:block;width:100%;height:100%;}
+.trf-part{fill:none;stroke:var(--part);stroke-width:17;cursor:pointer;}
+.trf-part.eteint{opacity:.28;}
+.trf-rond-centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 44px;text-align:center;pointer-events:none;}
+.trf-rond-n{font-size:26px;font-weight:800;line-height:1.1;color:var(--encre);font-variant-numeric:tabular-nums;}
+.trf-rond-lib{font-size:12px;line-height:1.25;color:var(--gris);overflow-wrap:anywhere;}
+.trf-legende{list-style:none;margin:0;padding:0;width:100%;min-width:0;}
+.trf-legende-l{display:grid;grid-template-columns:12px minmax(0,1fr) auto 52px;align-items:center;gap:10px;width:100%;
+  min-height:40px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;}
+.trf-legende-l.actif{background:var(--accent-clair);}
+.trf-legende-p{width:12px;height:12px;border-radius:4px;background:var(--part);}
+.trf-legende-nom{font-size:14.5px;font-weight:600;overflow-wrap:anywhere;}
+.trf-legende-n{font-size:13.5px;color:var(--gris);font-variant-numeric:tabular-nums;}
+.trf-legende-pct{font-size:15px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;}
+.trf-barres{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;}
+.trf-barres-l{display:grid;grid-template-columns:minmax(0,1fr) auto 52px;gap:5px 10px;align-items:baseline;}
+.trf-barres-nom{font-size:14.5px;font-weight:600;color:var(--encre);overflow-wrap:anywhere;}
+.trf-barres-n{font-size:13.5px;color:var(--gris);font-variant-numeric:tabular-nums;}
+.trf-barres-pct{font-size:15px;font-weight:800;text-align:right;color:var(--encre);font-variant-numeric:tabular-nums;}
+.trf-barres-piste{grid-column:1 / -1;height:8px;border-radius:4px;background:var(--accent-clair);overflow:hidden;}
+.trf-barres-plein{height:100%;border-radius:0 4px 4px 0;background:var(--accent);}
+.trf-aide{margin:10px 0 0;font-size:12.5px;line-height:1.4;color:var(--gris);}
+.trf-lien{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;
+  color:var(--accent-encre);font:inherit;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.trf-volet{margin:8px 0 0;border-radius:14px;background:var(--carte);border:1px solid var(--filet);min-width:0;}
+.trf-vue + .trf-volet{margin-top:16px;}
+.trf-volet.ouvert{padding-bottom:14px;}
+.trf-volet > :not(.trf-volet-b){margin-left:14px;margin-right:14px;}
+.trf-volet-b{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:1px 10px;align-items:center;width:100%;min-height:56px;
+  padding:9px 14px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;}
+.trf-volet-t{font-size:15px;font-weight:750;}
+.trf-volet-a{grid-column:1;font-size:12.5px;color:var(--gris);}
+.trf-volet-b::after{content:"";grid-column:2;grid-row:1 / span 2;width:9px;height:9px;justify-self:center;
+  border:solid var(--encre);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);}
+.trf-volet.ouvert .trf-volet-b::after{transform:translateY(2px) rotate(225deg);}
+@media (min-width:900px){
+  .trf-vue{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+  .trf-carte{padding:18px 20px;}
+}
 @media (min-width:1200px){
-  .trf-tuiles{grid-template-columns:repeat(6,minmax(0,1fr));}
+  .trf-rond-corps{flex-direction:row;gap:20px;}
+  .trf-rond-cadre{width:200px;height:200px;}
 }

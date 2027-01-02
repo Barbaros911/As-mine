@@ -125,7 +125,7 @@ try {
     check('Paris → Lille : chaque véhicule a un vrai montant', prix.length > 0 && prix.every(t => /\d+,\d{2}\s*€/.test(t) && !/confirmer/i.test(t)), prix.join(' | '));
     const peages = await p.locator('#resumePeages').innerText().catch(() => '');
     check('Paris → Lille : « péages éventuels non compris » est écrit avant le choix du véhicule',
-      await p.locator('#resumePeages').isVisible() && /péages éventuels non compris/i.test(peages) && /lien de paiement/i.test(peages), peages);
+      await p.locator('#resumePeages').isVisible() && /péages éventuels non compris/i.test(peages) && /ajouté au prix avant la confirmation/i.test(peages), peages);
     await p.locator('.veh-carte').first().click().catch(() => {});
     await p.locator('#btnContinuer').click().catch(() => {}); await p.waitForTimeout(300);
     const total = await p.locator('#recapTotal').innerText().catch(() => '');

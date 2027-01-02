@@ -58,6 +58,7 @@ await p.waitForTimeout(600);
    ne se regarde plus : sa place n'était pas sur le tableau de bord, qui est
    ce qu'on ouvre pour voir les demandes qui attendent. */
 await p.locator('#btnReglages').click(); await p.waitForTimeout(350);
+await p.locator('#blocHotel .rg-titre').click();
 check('les réglages portent l\'affiche pour un hôtel',
   await p.locator('#hotelNom').isVisible());
 check('rien n\'est dessiné tant qu\'aucun hôtel n\'est nommé',
@@ -194,7 +195,8 @@ await pc.route('**://photon.komoot.io/**', r => {
    d'ici — et sur une machine reliée à Internet elle interrogerait le vrai
    service, avec une vraie distance, et les prix vérifiés plus bas ne
    tomberaient plus juste. On le coupe donc explicitement. */
-await pc.route('**://api.openrouteservice.org/**', r => r.abort());
+await pc.route('**://api.heigit.org/**', r => r.abort());
+await pc.route('**://data.geopf.fr/**', r => r.abort());
 await pc.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
   body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
 await pc.route('**supabase.co/**', r => r.abort());

@@ -56,9 +56,10 @@ async function lire(chemin, langue) {
 }
 
 const PAGES = [['', 'fr'], ['', 'en'], ['professionnels/', 'fr'], ['professionnels/', 'en'],
-  ['transfert-cdg-paris.html', 'fr'], ['transfert-orly-paris.html', 'fr'], ['chauffeur-prive-paris.html', 'fr'],
+  ['transfert-cdg-paris.html', 'fr'], ['transfert-orly-paris.html', 'fr'], ['transfert-disneyland-paris.html', 'fr'], ['tarifs-transferts-paris.html', 'fr'], ['guide-aeroport-paris-disneyland.html', 'fr'], ['transfert-cdg-disneyland.html', 'fr'], ['transfert-orly-disneyland.html', 'fr'], ['transfert-paris-disneyland.html', 'fr'], ['transfert-beauvais-disneyland.html', 'fr'], ['transfert-gare-du-nord-disneyland.html', 'fr'], ['transfert-cdg-orly.html', 'fr'], ['transfert-beauvais-paris.html', 'fr'], ['transfert-gare-paris.html', 'fr'], ['transfert-hotel-paris.html', 'fr'], ['transfert-salons-paris.html', 'fr'], ['chauffeur-a-l-heure-paris.html', 'fr'], ['transport-groupes-evenements-paris.html', 'fr'], ['vtc-autour-de-moi.html', 'fr'], ['chauffeur-prive-paris.html', 'fr'],
   ['en/', 'en'], ['en/cdg-airport-transfer-paris/', 'en'], ['en/orly-airport-transfer-paris/', 'en'],
-  ['en/cdg-orly-transfer/', 'en'], ['en/disneyland-paris-airport-transfer/', 'en']];
+  ['en/cdg-orly-transfer/', 'en'], ['en/disneyland-paris-airport-transfer/', 'en'], ['en/paris-transfer-rates/', 'en'], ['en/paris-airport-guide/', 'en'], ['en/cdg-to-disneyland-paris-transfer/', 'en'], ['en/orly-to-disneyland-paris-transfer/', 'en'], ['en/paris-to-disneyland-paris-transfer/', 'en'], ['en/beauvais-to-disneyland-paris-transfer/', 'en'], ['en/gare-du-nord-to-disneyland-paris-transfer/', 'en'],
+  ['en/beauvais-airport-transfer-paris/', 'en'], ['en/paris-train-station-transfer/', 'en'], ['en/paris-private-driver/', 'en']];
 const ESP = '[ \\u00a0\\u202f]';
 const REGLES = {
   fr: {
@@ -141,7 +142,7 @@ for (const [chemin, langue] of PAGES) {
   check('fiche : elle dit le réseau', /réseau/i.test(f.corps));
   const precis = /Roissy|CDG|Orly|Tremblay|Villepinte|Bourget|zone|\bun hôtel\b|\bun seul\b|premier/i;
   check('fiche : la preuve ne nomme ni un lieu précis ni un compte', f.preuve.trim().length > 15 && !precis.test(f.preuve), f.preuve);
-  check('fiche : le numéro est accompagné des horaires', /\+33 7 59 31 24 33/.test(f.pied) && /7\s*h[–-]\u2060?\s*22\s*h/.test(f.pied), f.pied.replace(/\s+/g, ' '));
+  check('fiche : le numéro est accompagné des horaires (assistance 24 h/24, décembre 2026)', /\+33 7 59 31 24 33/.test(f.pied) && /24\s*h\/24/.test(f.pied) && !/7\s*h[–-]\u2060?\s*22\s*h/.test(f.pied), f.pied.replace(/\s+/g, ' '));
   const etats = (f.corps.match(/«\s*([^»]+?)\s*»/g) || []).map(x => x.replace(/[«»\s]+/g, ' ').trim().toLowerCase());
   check('fiche : les états cités sont ceux de l\'espace réception', etats.length > 0 && etats.every(e => ['réservation validée', 'effectuée'].includes(e)), etats.join(', '));
   // ELLE PARLE À TOUS LES PROFESSIONNELS, ET ELLE SE CLIQUE (23/10/2026) : envoyée

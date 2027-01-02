@@ -293,7 +293,7 @@ async function admin({ lienAvis = 'https://g.page/r/exemple/review', mesureEnPan
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: SITE });
   await ctx.addInitScript(([lien]) => {
-    localStorage.setItem('ela_nuage_session', JSON.stringify({ access_token: 'JETON', refresh_token: 'R' }));
+    localStorage.setItem('ela_cartes', 'toutes'); localStorage.setItem('ela_nuage_session', JSON.stringify({ access_token: 'JETON', refresh_token: 'R' }));
     if (lien) localStorage.setItem('ela_lien_avis', lien); else localStorage.removeItem('ela_lien_avis');
     window.__ouverts = []; window.open = (u) => { window.__ouverts.push(String(u)); return null; };
   }, [lienAvis]);

@@ -92,7 +92,7 @@ async function espace(opts){
   });
   await p.goto(BASE + '/admin.html');
   await p.waitForFunction(() => document.body.classList.contains('espace'), null, {timeout:10000});
-  await p.click('#btnReglages');
+  await p.click('#btnReglages'); await p.click('#blocPushAdmin .rg-titre');
   await p.waitForSelector('#btnPushAdmin', {state:'visible', timeout:5000});
   return {ctx, p, erreurs, rpc};
 }

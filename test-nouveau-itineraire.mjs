@@ -62,7 +62,7 @@ const errs=[];
    sortie pour référence ne vérifie plus rien. */
 const KM = { mapbox:50000, ors:40000, osrm:24300 };
 
-async function course({ mapbox, ors, osrm, sansCles, jours, orsRep, osrmRep }){
+async function course({ mapbox, ors, osrm, ign, sansCles, jours, orsRep, osrmRep }){
   const ctx = await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'fr-FR'});
   const p = await ctx.newPage();
   p.on('pageerror',e=>errs.push(e.message));
@@ -102,18 +102,24 @@ async function course({ mapbox, ors, osrm, sansCles, jours, orsRep, osrmRep }){
   });
   /* ORS répond en GeoJSON : la mesure est ailleurs que chez les deux
      autres, et c'est précisément ce que son lecteur doit savoir lire. */
-  await p.route('**://api.openrouteservice.org/**', route => {
+  await p.route('**://api.heigit.org/**', route => {
     const req = route.request();
     appels.push(req.url());
     if(req.method()==='POST') corpsORS.push(req.postData());
     if(orsRep){
       const rep = orsRep(req);
       if(rep===null) return route.fulfill({status:400, body:'{}'});
+      if(rep===404) return route.fulfill({status:404, headers:{'Access-Control-Allow-Origin':'*'}, body:'{}'});
       return route.fulfill({contentType:'application/json', body:JSON.stringify(rep)});
     }
     if(ors) return route.fulfill({contentType:'application/json',
       body:JSON.stringify({features:[{properties:{summary:{distance:KM.ors, duration:2700}}}]})});
     return route.abort();
+  });
+  await p.route('**://data.geopf.fr/**', route => {
+    appels.push(route.request().url());
+    return ign ? route.fulfill({contentType:'application/json',
+      body:JSON.stringify({distance:30000, duration:2400, geometry:{type:'LineString',coordinates:[[2.33,48.86],[2.24,48.94]]}})}) : route.abort();
   });
   await p.route('**://router.project-osrm.org/**', route => {
     appels.push(route.request().url());
@@ -145,7 +151,8 @@ async function course({ mapbox, ors, osrm, sansCles, jours, orsRep, osrmRep }){
   await ctx.close();
   return { prix, prixEstime: brut.startsWith('≈'), mesure, detail, appels, corpsORS,
            versMapbox: appels.filter(u=>u.includes('mapbox')),
-           versORS:    appels.filter(u=>u.includes('openrouteservice')),
+           versORS:    appels.filter(u=>u.includes('api.heigit.org/openrouteservice')),
+           versIGN:    appels.filter(u=>u.includes('data.geopf.fr')),
            versOSRM:   appels.filter(u=>u.includes('osrm')) };
 }
 
@@ -219,6 +226,11 @@ r = await course({ orsRep: req => req.method()==='POST' ? null
 check('alternatives refusées par ORS : la route simple répond encore',
   r.prix==='90,00€', r.prix);
 check('et OSRM n\'est pas dérangé pour autant', r.versOSRM.length===0, r.versOSRM.join(' '));
+/* ORS NE TROUVE PAS DE ROUTE PRÈS DU POINT (Terminal 2E, Beauvais, entrée
+   de Disneyland ; 2 janvier 2027) : il répond 404. Le redemander deux fois
+   ferait attendre le client et userait la limite par minute. */
+r = await course({ orsRep: () => 404, osrm:true });
+check('404 d\'ORS : un seul appel, puis OSRM', r.prix==='60,00€' && r.versORS.length===1 && r.versOSRM.length>0, r.prix+' · '+r.versORS.length+' ors');
 /* Même règle sur OSRM, qui sert le jour où ORS tombe. */
 r = await course({ ors:false, osrmRep:{ routes:[
   { distance:40700, duration:2100 }, { distance:28000, duration:2400 } ] } });
@@ -314,6 +326,14 @@ check('et les trois ont été essayés',
   r.versMapbox.length>0 && r.versORS.length>0 && r.versOSRM.length>0,
   r.versMapbox.length+' / '+r.versORS.length+' / '+r.versOSRM.length);
 
+/* --- 6 bis. L'IGN, entre OSRM et le vol d'oiseau (2 janvier 2027).
+   30 km : tranche « 32 km », 70 €, un prix qu'aucun autre niveau ne donne. */
+r = await course({ mapbox:false, ors:false, osrm:false, ign:true });
+check('ORS et OSRM en panne : l\'IGN donne la distance', r.prix==='70,00€' && !r.prixEstime, r.prix);
+check('en longitude, latitude', /start=2\.3376,48\.8606&end=2\.2467,48\.9478/.test(r.versIGN[0]||''), r.versIGN[0]);
+r = await course({ ors:false, osrm:true, ign:true });
+check('tant qu\'OSRM répond, l\'IGN n\'est pas dérangé', r.prix==='60,00€' && r.versIGN.length===0, r.prix);
+
 /* --- 7. Aucune clé du tout : le site reste utilisable.
    C'est l'état d'un dépôt où les deux clés auraient été retirées — par
    exemple le jour où le quota ORS est vidé et où Barbaros efface la clé
@@ -343,9 +363,13 @@ check('la clé ORS est bien posée dans la page',
 /* --- 9. Une réponse d'itinéraire ne se met JAMAIS en cache.
    Le service worker resservirait la distance d'une course à une autre. -- */
 const sw = await (await fetch('http://127.0.0.1:8099/sw.js')).text();
-check('api.openrouteservice.org est hors cache dans le service worker',
-  sw.includes('"api.openrouteservice.org"'));
+check('api.heigit.org est hors cache dans le service worker',
+  sw.includes('"api.heigit.org"'));
 check('api.mapbox.com aussi', sw.includes('"api.mapbox.com"'));
+check('data.geopf.fr aussi', sw.includes('"data.geopf.fr"'));
+check('l\'ancienne adresse d\'ORS, fermée le 24/11/2026, n\'est plus appelée', !/\/\/api\.openrouteservice\.org/.test(source));
+{ const csp = await (await import('node:fs/promises')).readFile('_headers','utf8');
+  check('la politique de sécurité laisse passer les deux', csp.includes('https://api.heigit.org') && csp.includes('https://data.geopf.fr')); }
 check('router.project-osrm.org aussi', sw.includes('"router.project-osrm.org"'));
 
 await b.close();

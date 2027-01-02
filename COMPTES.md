@@ -23,7 +23,7 @@ exploitant » tapé sur `admin.html` : ce code n'existe plus en ligne depuis le
 | **Cloudflare** | sert le site et porte le DNS du domaine | dash.cloudflare.com | ✍️ | ✍️ |
 | **IONOS** | le courrier `contact@elatransfer.com` | ionos.fr | ✍️ | ✍️ |
 | **Telegram** | reçoit les alertes de nouvelle demande | app Telegram | bot `ela_transfer_bot` | ✍️ |
-| **OpenRouteService** | calcule les itinéraires | openrouteservice.org | ✍️ | ✍️ |
+| **OpenRouteService** | calcule les itinéraires | account.heigit.org | ✍️ | ✍️ |
 | **Google Business** | la fiche de l'entreprise | business.google.com | ✍️ | ✍️ |
 | **Google Search Console** | le référencement | search.google.com/search-console | ✍️ | ✍️ |
 
@@ -136,7 +136,7 @@ qui s'en sert. Les cacher est impossible.
 | Clé | Où | Ce qui protège vraiment |
 |---|---|---|
 | Clé publiable Supabase | `index.html` | les règles du serveur : un visiteur ne **lit** rien, et ne **dépose** une demande que par la fonction `deposer-course` (contrôles, quota, prix recroisé). Le dépôt direct dans la table est fermé (droit retiré le 29/09, dernière règle supprimée le 3/10/2026). |
-| `CLE_ORS` | `index.html` | rien — à **régénérer** sur openrouteservice.org si le quota se vide sans raison |
+| `CLE_ORS` | `index.html` | rien — à **régénérer** sur account.heigit.org si le quota se vide sans raison |
 | Clé publique VAPID | donnée par la fonction `cle-notifications`, depuis le secret `VAPID_PUBLIQUE` | sa moitié privée, dans les secrets. *(`CLE_VAPID` écrite dans la page ne sert plus à s'abonner.)* |
 
 **Ne JAMAIS coller la clé `service_role` de Supabase dans la page** : elle
@@ -149,7 +149,7 @@ contourne toutes les règles de sécurité.
 | Quoi | Pourquoi ça bloque |
 |---|---|
 | **SIRET** | sans lui : pas de facture valable, pas de fiche Google vérifiée, mentions légales incomplètes. À créer sur `formalites.entreprises.gouv.fr` |
-| **Paiement en ligne (Stripe)** | **éteint, et ce n'est pas le modèle retenu.** Le client paie le chauffeur par le lien de paiement du chauffeur (10/10/2026). Du code Stripe de test existe côté serveur ; aucune page publique ne l'appelle, et Stripe Live n'est pas activé. Détail : `PROJECT_STATE.md`. |
+| **Paiement en ligne (Stripe)** | **éteint, et ce n'est pas le modèle retenu.** Le client règle le chauffeur à bord, par carte ou en espèces (décembre 2026). Du code Stripe de test existe côté serveur ; aucune page publique ne l'appelle, et Stripe Live n'est pas activé. Détail : `PROJECT_STATE.md`. |
 | Clé Mapbox | optionnelle — le site tourne sur ORS. Voir `MAPBOX.md` |
 
 ---

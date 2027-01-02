@@ -432,6 +432,10 @@ for (const [w, h] of [[1440, 900], [1100, 800], [390, 844]]) {
 //    qui est AU-DESSUS de la démo (mesuré) ; et toute phrase qui promet un
 //    numéro à appeler porte une plage d'heures. Sur la page du 2/11 au matin,
 //    les quatre contrôles tombent.
+//    DÉCEMBRE 2026 (Barbaros) : l'assistance répond 24 h/24. « Comment ça
+//    marche » le dit, avec la seule réserve vraie (la confirmation dépend de
+//    la disponibilité d'un chauffeur : réserver tôt), et la plage d'heures de
+//    chaque promesse d'appel est « 24 h/24 ».
 for (const langue of ['fr', 'en']) {
   const p = await ouvrir(390, 844, langue);
   const plat = t => (t || '').replace(/⁠/g, '').replace(/\s+/g, ' ');
@@ -442,16 +446,16 @@ for (const langue of ['fr', 'en']) {
     return { comment: c ? c.innerText : '', dessus: !!c && !!d && c.getBoundingClientRect().bottom < d.getBoundingClientRect().top, phrases };
   });
   const L = langue.toUpperCase();
-  const plage = langue === 'fr' ? /\b7 ?h\b.{0,40}\b22 ?h\b/ : /\b7 ?am\b.{0,40}\b10 ?pm\b/;
-  const veille = langue === 'fr' ? /avant 8 ?h\b.{0,40}la veille/ : /before 8 ?am\b.{0,40}the day before/;
+  const plage = langue === 'fr' ? /24 ?h ?\/ ?24, la nuit comprise/ : /24\/7, nights included/;
+  const veille = langue === 'fr' ? /disponibilité d'un chauffeur.{0,40}départ très tôt, réservez dès que possible/ : /chauffeur being available.{0,40}very early departure, book as soon as you can/;
   const comment = plat(r.comment);
-  check(`${L} : « Comment ça marche » dit les heures de confirmation (7 h–22 h)`, plage.test(comment), comment.slice(-160));
-  check(`${L} : « Comment ça marche » dit quoi faire pour un départ avant 8 h`, veille.test(comment), comment.slice(-160));
+  check(`${L} : « Comment ça marche » dit que l'on confirme 24 h/24, nuit comprise`, plage.test(comment), comment.slice(-200));
+  check(`${L} : « Comment ça marche » dit quoi faire pour un départ très tôt`, veille.test(comment), comment.slice(-200));
   check(`${L} : et cette section est au-dessus de la démo`, r.dessus);
   // Une promesse, c'est « appeler un numéro » ; « Un numéro, et ses propres
   // disponibilités » (la colonne du chauffeur en direct) n'en est pas une.
   const promesse = langue === 'fr' ? /\bappel(?:le|lez|er)\b[^.]{0,40}\bnuméro\b/i : /\bcalls?\b[^.]{0,40}\bnumber\b/i;
-  const heures = langue === 'fr' ? /\b\d{1,2} ?h\b.{0,14}\b\d{1,2} ?h\b/ : /\b\d{1,2} ?[ap]m\b.{0,16}\b\d{1,2} ?[ap]m\b/;
+  const heures = langue === 'fr' ? /24 ?h ?\/ ?24/ : /24\/7/;
   const sansHeures = r.phrases.map(plat).filter(t => promesse.test(t) && !heures.test(t));
   check(`${L} : toute promesse d'un numéro à appeler dit à quelles heures on décroche`, sansHeures.length === 0, sansHeures.join(' | '));
   // L'INTERLOCUTEUR A UN NOM (2/11/2026, Barbaros : « L'interlocuteur c'est

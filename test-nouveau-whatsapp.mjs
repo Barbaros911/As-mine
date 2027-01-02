@@ -54,7 +54,8 @@ await p.route('**://api-adresse.data.gouv.fr/**', r => r.fulfill({contentType:'a
    d'ici — et sur une machine reliée à Internet elle interrogerait le vrai
    service, avec une vraie distance, et les prix vérifiés plus bas ne
    tomberaient plus juste. On le coupe donc explicitement. */
-await p.route('**://api.openrouteservice.org/**', r => r.abort());
+await p.route('**://api.heigit.org/**', r => r.abort());
+await p.route('**://data.geopf.fr/**', r => r.abort());
 await p.route('**://router.project-osrm.org/**', r => r.fulfill({contentType:'application/json',
   body:JSON.stringify({routes:[{distance:24300,duration:2040}]})}));
 // Le serveur RÉPOND : c'est le chemin nominal. Le WhatsApp doit partir quand
@@ -128,7 +129,7 @@ check('berline ou van', L[5]==='Véhicule : Berline', L[5]);
 // Le chauffeur doit savoir s'il emporte son terminal : c'est la seule
 // raison d'être de cette ligne, et elle passe AVANT le prix pour que le
 // dernier montant en euros du message reste celui de la course.
-check('mode de règlement, en français', L[6]==='Paiement : Lien de paiement, avant le départ', L[6]);
+check('mode de règlement, en français', L[6]==='Paiement : À bord — directement au chauffeur (carte ou espèces)', L[6]);
 check('prix du site', L[7]==='Prix : 60,00 €', L[7]);
 check('nom et téléphone du client, en dernier',
   L[8]==='Jean Martin — 06 12 34 56 78', L[8]);

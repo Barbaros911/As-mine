@@ -109,7 +109,7 @@ try {
   check('l\'onglet allumé est plein, et redevient au trait quand on le quitte', MATERIAL.test(allume) && MATERIAL.test(eteint) && allume !== eteint);
 
   /* 5. « Nous joindre » : la même famille ; WhatsApp garde son logo. */
-  await p.evaluate(() => document.querySelector('[data-ecran="ecran-contact"]').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('.pied-lien[data-ecran="ecran-contact"]').click()); await p.waitForTimeout(400);
   const contact = await p.evaluate(lire, [['.contact-lien[href^="tel:"]', 'before'], ['.contact-lien[href^="mailto:"]', 'before'], ['.legal-lien', 'after']]);
   check('« Nous joindre » : appeler, écrire et les documents légaux dans la même famille',
     contact.every(i => !i.absent && MATERIAL.test(i.masque)), contact.map(i => i.sel + (MATERIAL.test(i.masque || '') ? '' : ' ✘')).join(' | '));

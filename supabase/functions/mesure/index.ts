@@ -39,9 +39,16 @@ const MAX_BODY = 2_000;
 const QUOTA_PAR_HEURE = 100;
 
 const EVENEMENTS = new Set(["page_vue", "clic_reserver", "clic_appel", "clic_whatsapp", "moteur_ouvert",
-  "formulaire_commence", "prix_demande", "prix_affiche", "demande_envoyee"]);
+  "formulaire_commence", "prix_demande", "prix_affiche", "demande_envoyee",
+  /* 9 décembre 2026 (20261209000000) : ce qui arrive APRÈS l'appui sur
+     « Voir mon prix » — arrêté par un contrôle du formulaire (avec son motif,
+     liste fermée), calcul en échec, écran des prix sans montant. */
+  "prix_bloque", "prix_erreur", "prix_a_confirmer"]);
+/* Les gestes que le compteur d'origine (ela_mesurer) ne connaît pas. */
+const HORS_COMPTEUR = new Set(["prix_demande", "prix_affiche", "prix_bloque", "prix_erreur", "prix_a_confirmer"]);
+const MOTIFS = new Set(["adresse_vide", "adresse_non_choisie", "meme_adresse", "heure_passee"]);
 const APPAREILS = new Set(["mobile", "tablette", "ordinateur"]);
-const DETAIL_CLES = new Set(["aeroport", "gamme", "choix_wa", "ref"]);
+const DETAIL_CLES = new Set(["aeroport", "gamme", "choix_wa", "ref", "motif"]);
 const ROBOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|pingdom|uptime|monitor|facebookexternalhit|preview|scan|curl\/|wget\//i;
 
 function reponse(status: number, body: Record<string, unknown>, origin = "") {
@@ -118,10 +125,19 @@ Deno.serve(async (req: Request) => {
       if (!v) continue;
       if (v.length > 40) return reponse(400, { erreur: "invalide" }, origin);
       if (k === "ref" && !/^ELA-[A-Z0-9-]{6,24}$/.test(v)) return reponse(400, { erreur: "invalide" }, origin);
+      if (k === "motif" && !MOTIFS.has(v)) return reponse(400, { erreur: "invalide" }, origin);
       detail[k] = v;
     }
   }
   if (evenement === "demande_envoyee" && !detail.ref) return reponse(400, { erreur: "invalide" }, origin);
+  if (evenement === "prix_bloque" && !detail.motif) return reponse(400, { erreur: "invalide" }, origin);
+  /* UN NAVIGATEUR PILOTÉ PAR UN PROGRAMME (9 décembre 2026). La page lit
+     « navigator.webdriver » (norme W3C : vrai sous Selenium, Playwright,
+     Puppeteer…) et l'envoie. Le geste est écrit À PART (automatise = true) :
+     ni visiteur, ni compteur d'origine, lu seul dans « qualité du trafic ».
+     Ce n'est qu'un indice que le navigateur donne lui-même : un robot qui le
+     cache reste compté. Rien n'est déduit du pays. */
+  const automatise = e.auto === true;
 
   const referent = domaine(e.referent);
   const utm_source = utm(e.utm_source), utm_medium = utm(e.utm_medium), utm_campaign = utm(e.utm_campaign);
@@ -156,7 +172,7 @@ Deno.serve(async (req: Request) => {
     method: "POST", headers: { apikey: SERVICE_ROLE, Authorization: `Bearer ${SERVICE_ROLE}`, "Content-Type": "application/json" },
     body: JSON.stringify({ p: { evenement, page, source, lien: cle(e.lien) || null, referent: referent || null,
       utm_source: utm_source || null, utm_medium: utm_medium || null, utm_campaign: utm_campaign || null,
-      langue, appareil, pays, detail }, p_brute: empreinte })
+      langue, appareil, pays, detail, ...(automatise ? { automatise: true } : {}) }, p_brute: empreinte })
   }).catch(() => null);
   if (!r) return reponse(503, { erreur: "service indisponible" }, origin);
   /* LE REPLI DE LA MISE EN SERVICE. La fonction se déploie à la fusion, la
@@ -167,7 +183,7 @@ Deno.serve(async (req: Request) => {
      donc le geste, comme le faisait la page. Les deux gestes de prix sont
      nouveaux : il ne les connaît pas. */
   if (r.status === 404) {
-    if (evenement === "prix_demande" || evenement === "prix_affiche") return reponse(200, { ok: true, compte: false }, origin);
+    if (HORS_COMPTEUR.has(evenement) || automatise) return reponse(200, { ok: true, compte: false }, origin);
     const ancien = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ela_mesurer`, {
       method: "POST", headers: { apikey: SERVICE_ROLE, Authorization: `Bearer ${SERVICE_ROLE}`, "Content-Type": "application/json" },
       body: JSON.stringify({ p_page: page, p_evenement: evenement, p_source: cle(e.lien) || null })

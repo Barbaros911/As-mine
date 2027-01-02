@@ -67,6 +67,7 @@ async function espace(chemin = '/ela-admin/') {
   const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
   await ctx.addInitScript(() => {
     localStorage.setItem('ela_nuage_session', JSON.stringify({ access_token: 'JETON', refresh_token: 'R' }));
+    localStorage.setItem('ela_cartes', 'toutes'); // les cartes ouvertes : le pli a sa suite, test-admin-cartes
     window.__liens = []; window.open = u => { window.__liens.push(u); return null; };
   });
   const donnees = JSON.parse(JSON.stringify(JEU));

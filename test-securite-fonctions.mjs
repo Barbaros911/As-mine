@@ -332,6 +332,15 @@ listeHotel[1].bon.modifieLe='2026-09-30T08:00:00Z';
   apres=false; colonne=false;
   const b=await depotN('ELA-26-10-NB2BB'); const jb=await b.json().catch(()=>({}));
   ok(b.status===201&&!('numero' in jb),'deposer-course : sans la colonne (migration pas encore appliquée), le dépôt passe sans N° ('+b.status+')');
+  /* LE PAIEMENT À BORD (9 décembre 2026, décision de Barbaros) : le site
+     enverra « bord ». Ce serveur doit l'accepter AVANT que le site l'envoie,
+     sinon chaque réservation serait refusée. Une valeur inventée reste
+     refusée. Éprouvé contre l'ancien code : « bord » y rendait 400. */
+  const depotP=(ref,paiement)=>dc(new Request('http://x',{method:'POST',headers:{origin:'https://elatransfer.com','x-forwarded-for':'10.0.0.8','content-type':'application/json'},body:JSON.stringify({bon:Object.assign(bonN(ref),{paiement})})}));
+  apres=false; colonne=true;
+  const pb=await depotP('ELA-26-12-PB1AA','bord'), px=await depotP('ELA-26-12-PX2BB','cheque');
+  ok(pb.status===201,'deposer-course : un dépôt « paiement à bord » passe ('+pb.status+')');
+  ok(px.status===400,'deposer-course : un mode de paiement inconnu reste refusé ('+px.status+')');
   globalThis.fetch=fetchAvant;
 }
 /* deposer-course : UN 409 À L'ÉCRITURE EST RELU AVANT D'ÊTRE RENDU (1er
@@ -904,7 +913,28 @@ listeHotel[1].bon.modifieLe='2026-09-30T08:00:00Z';
     'mesure : migration pas encore appliquée, le geste passe au compteur du 14 octobre (page, geste, lien, rien d\'autre) — '+r.status+' '+JSON.stringify(anciens));
   r=await envoi({...base,evenement:'prix_demande',detail:{aeroport:'cdg'}});
   ok(r.status===200&&anciens.length===1,'mesure : un geste de prix, inconnu de l\'ancien compteur, ne lui est pas passé');
+  r=await envoi({...base,evenement:'prix_bloque',detail:{motif:'heure_passee'}});
+  ok(r.status===200&&anciens.length===1,'mesure : un blocage du prix, inconnu de l\'ancien compteur, ne lui est pas passé');
+  r=await envoi({...base,auto:true});
+  ok(r.status===200&&anciens.length===1,'mesure : un navigateur piloté n\'atteint jamais l\'ancien compteur');
   rpcAbsente=false;
+  /* 9 décembre 2026 : les gestes autour du prix, et le trafic automatisé. */
+  let n0=ecrits.length;
+  r=await envoi({...base,evenement:'prix_bloque',detail:{motif:'adresse_non_choisie'}});
+  ok(r.status===200&&ecrits.length===n0+1&&dernier().detail?.motif==='adresse_non_choisie','mesure : un prix bloqué part avec son motif (liste fermée)');
+  r=await envoi({...base,evenement:'prix_bloque',detail:{motif:'12 rue de Rivoli'}});
+  ok(r.status===400&&ecrits.length===n0+1,'mesure : un motif hors liste (une adresse) est refusé, rien d\'écrit');
+  r=await envoi({...base,evenement:'prix_bloque'});
+  ok(r.status===400&&ecrits.length===n0+1,'mesure : un blocage sans motif est refusé');
+  r=await envoi({...base,evenement:'prix_erreur'});
+  ok(r.status===200&&dernier().evenement==='prix_erreur','mesure : une erreur de calcul est écrite');
+  r=await envoi({...base,evenement:'prix_a_confirmer'});
+  ok(r.status===200&&dernier().evenement==='prix_a_confirmer','mesure : un tarif à confirmer est écrit');
+  ok(!('automatise' in dernier()),'mesure : un geste ordinaire ne porte pas le drapeau « automatisé »');
+  r=await envoi({...base,auto:true});
+  ok(r.status===200&&dernier().automatise===true,'mesure : un navigateur piloté (webdriver) est écrit À PART, jamais jeté ni compté comme visiteur');
+  r=await envoi({...base,auto:'true'});
+  ok(r.status===200&&!('automatise' in dernier()),'mesure : seul le booléen vrai vaut « automatisé »');
   const src=async(c)=>{await envoi({...base,...c});return dernier().source;};
   ok(await src({referent:'https://m.facebook.com/x'})==='social','mesure : Facebook est classé réseau social');
   ok(await src({referent:'https://wa.me/33759312433'})==='whatsapp','mesure : un lien WhatsApp est classé whatsapp');

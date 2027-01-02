@@ -194,7 +194,7 @@ try {
     return { comptoir: b ? b.textContent : '', accueil: t.hero_notes || '' };
   });
   check('le comptoir annonce les horaires de l\'accueil (réservation 24 h/24, assistance humaine)',
-    !!horaires.accueil && horaires.comptoir === horaires.accueil && /Assistance\shumaine/.test(horaires.comptoir),
+    !!horaires.accueil && horaires.comptoir === horaires.accueil && /assistance\shumaine\s24\sh\/24/i.test(horaires.comptoir),
     JSON.stringify(horaires));
   /* LE TEXTE BLANC SE LIT SUR LA PHOTO : on cache le texte, on photographie
      ce qu'il y a derrière, et on prend le pixel le PLUS CLAIR de cette zone
@@ -253,8 +253,8 @@ try {
     (await contact.locator('.ebon-contact-num').textContent().catch(() => '')) === '+33 7 59 31 24 33'
     && (await contact.locator('.ebon-contact-num').evaluate(e => parseFloat(getComputedStyle(e).fontSize)).catch(() => 0)) >= 20);
   const horairesBon = await contact.locator('.ebon-contact-horaires').textContent().catch(() => '');
-  check('sous le numéro, le bon dit quand quelqu\'un décroche (assistance humaine de 7 h à 22 h)',
-    /^Assistance humaine de 7\s?h à 22\s?h$/.test(horairesBon), horairesBon);
+  check('sous le numéro, le bon dit quand quelqu\'un décroche (assistance humaine 24 h/24, décembre 2026)',
+    /^Assistance humaine 24\s?h\/24$/.test(horairesBon), horairesBon);
   /* SUR LE PC DE LA RÉCEPTION, LE BON N'A PLUS DE BOUTONS (21/10/2026) :
      un PC ne compose pas, et WhatsApp ou Telegram y ouvriraient le compte de
      quelqu'un. Le numéro et l'identifiant sont ÉCRITS : le client les

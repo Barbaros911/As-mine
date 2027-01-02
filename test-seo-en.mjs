@@ -27,7 +27,7 @@ import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, stat, readdir } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { auditerIndexation, controlerInventaire, lecteurHttp } from './.github/scripts/seo-indexation.mjs';
 
@@ -58,7 +58,11 @@ const b = await chromium.launch();
 /* ═══ 0. LES SOURCES ═══ */
 const index = readFileSync('index.html', 'utf8');
 const mesureJs = readFileSync('mesure.js', 'utf8');
-const migration = readFileSync('supabase/migrations/20261015010000_mesure_trafic.sql', 'utf8');
+/* La liste des gestes acceptés par la base : la DERNIÈRE migration qui la
+   définit (20261015010000, élargie le 9 décembre 2026 par 20261209000000). */
+const migration = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort()
+  .map(f => readFileSync('supabase/migrations/' + f, 'utf8'))
+  .filter(t => /function public\.trafic_evenement_valide/.test(t)).pop() || '';
 const sitemap = await (await fetch(SITE + '/sitemap.xml')).text();
 const locs = [...sitemap.matchAll(/<loc>https:\/\/elatransfer\.com\/([^<]*)<\/loc>/g)].map(m => m[1]);
 const pagesEn = locs.filter(l => l.startsWith('en/'));
@@ -90,7 +94,8 @@ check('le moteur déclare ses pages d\'origine (liste fermée)', ORIGINES.length
 }
 
 /* ═══ 2. CHAQUE PAGE ANGLAISE, LUE COMME GOOGLE LA LIT ═══ */
-const MOTS_INTERDITS = /\bVTC\b|\btaxis?\b|\bfirm\b|real[- ]time|\bVIP\b|\bluxury\b|\bsolutions?\b|\bplatforms?\b|\bmobility\b|\bconcierge|\bchannels?\b|\bfixed price\b/i;
+/* « taxi » se compare, il ne se revendique pas : test-nouveau-bascule. */
+const MOTS_INTERDITS = /\bVTC\b|\bcabs?\b|\bfirm\b|real[- ]time|\bVIP\b|\bluxury\b|\bsolutions?\b|\bplatforms?\b|\bmobility\b|\bconcierge|\bchannels?\b|\bfixed price\b/i;
 const titres = new Map(), descriptions = new Map(), h1s = new Map();
 const pe = await b.newPage();
 await pe.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
@@ -171,26 +176,32 @@ for (const chemin of pagesEn) {
   // Les mots que le site s'interdit, et l'ancienne règle de paiement.
   const interdit = (lu.titre + ' ' + lu.desc + ' ' + lu.texte).match(MOTS_INTERDITS);
   check(`${chemin} : aucun mot que le site s'interdit`, !interdit, interdit ? interdit[0] : '');
-  check(`${chemin} : jamais un paiement dans la voiture ni « annulation gratuite » sans condition`,
-    !/pa(y|id|yment) (the driver )?on board|cash|free cancellation/i.test(lu.texte));
+  /* Décembre 2026 : « Book now, pay on board ». Le lien de paiement et
+     l'« annulation gratuite » sans condition ne reviennent pas. */
+  check(`${chemin} : jamais de lien de paiement ni « annulation gratuite » sans condition`,
+    !/payment link|free cancellation/i.test(lu.texte));
   check(`${chemin} : la confirmation n'est jamais promise « WhatsApp or SMS »`, !/WhatsApp or SMS/i.test(lu.texte));
 
   // Les faits communs, partout les mêmes, et ceux de l'accueil.
   const attendus = [[EN.eng1, EN.eng1s], [EN.eng2, EN.eng2s], [EN.eng3, EN.eng3s], [EN.eng4, EN.eng4s]].map(x => x.join(' '));
-  check(`${chemin} : « Included » reprend l'accueil, mot pour mot`, JSON.stringify(lu.inclus) === JSON.stringify(attendus), lu.inclus.join(' | '));
+  /* Le catalogue, les véhicules et les guides ont leurs propres questions,
+     jugées par test-grand-public. */
+  const catalogue = /^en\/(routes|vehicles|guides)\//.test(chemin);
+  if (!catalogue) check(`${chemin} : « Included » reprend l'accueil, mot pour mot`, JSON.stringify(lu.inclus) === JSON.stringify(attendus), lu.inclus.join(' | '));
   const reponsesEn = Object.keys(EN).filter(k => /^faq\d+r$/.test(k)).map(k => EN[k]);
-  check(`${chemin} : ses réponses sont celles de l'accueil anglais, mot pour mot`,
+  if (!catalogue) check(`${chemin} : ses réponses sont celles de l'accueil anglais, mot pour mot`,
     lu.faq.length >= 3 && lu.faq.every(r => reponsesEn.includes(r)), lu.faq.filter(r => !reponsesEn.includes(r)).join(' | '));
   /* LES HEURES SE LISENT DANS L'ACCUEIL, JAMAIS RECOPIÉES ICI (21/10/2026) :
      figées dans le test (« 5 am–10 pm »), elles auraient survécu au
-     changement d'horaires et fait tomber la suite le jour où il était juste. */
+     changement d'horaires et fait tomber la suite le jour où il était juste.
+     Depuis décembre 2026, l'accueil dit « 24/7 » : la même lecture le trouve. */
   /* Le U+2060 posé après le tiret empêche la coupure « 7 am– / 10 pm » : il
      est invisible, on l'ôte des deux côtés avant de comparer. */
   const sansJoint = t => (t || '').replace(/\u2060/g, '').replace(/\s/g, ' ');
-  const heures = (sansJoint(EN.hero_notes).match(/\d+ (?:am|pm)–\d+ (?:am|pm)/) || [''])[0];
+  const heures = (sansJoint(EN.hero_notes).match(/\d+ (?:am|pm)–\d+ (?:am|pm)|24\/7/) || [''])[0];
   check(`${chemin} : les heures d'assistance sont celles de l'accueil (${heures || 'introuvables'})`,
     !!heures && sansJoint(lu.texte).includes(heures), heures);
-  blocsCommuns.push(lu.etapes + '\n' + lu.savoir);
+  if (!catalogue) blocsCommuns.push(lu.etapes + '\n' + lu.savoir);
 
   // Les gestes.
   check(`${chemin} : « Book » mène au moteur, en anglais, avec la page d'origine`,
@@ -520,7 +531,7 @@ const DISNEY = { geometry: { coordinates: [2.7836, 48.8722] }, properties: { nam
   const accueil = await readFile('site/index.html', 'utf8');
   const FAUX = [
     ['une page anglaise oubliée dans le plan du site', /en\/disneyland-paris-airport-transfer\/index\.html.*absente du plan/,
-      { 'sitemap.xml': { texte: t => t.replace(/\s*<url><loc>[^<]*disneyland[^<]*<\/loc>.*?<\/url>/, '') } }],
+      { 'sitemap.xml': { texte: t => t.replace(/\s*<url><loc>[^<]*\/en\/disneyland[^<]*<\/loc>.*?<\/url>/, '') } }],
     ['le plan du site absent (Cloudflare sert alors l\'accueil en 200)', /sitemap\.xml n'est pas un plan du site/,
       { 'sitemap.xml': { texte: () => accueil } }],
     ['robots.txt absent (même repli)', /robots\.txt n'est pas un fichier robots/, { 'robots.txt': { texte: () => accueil } }],

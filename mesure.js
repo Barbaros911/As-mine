@@ -107,6 +107,12 @@
   function fuseau(){
     try{ return String(Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 60); }catch(e){ return ""; }
   }
+  /* Un navigateur piloté par un programme se déclare (navigator.webdriver,
+     norme W3C) : le geste part avec « auto » et le serveur le range à part
+     (9 décembre 2026). Rien d'autre n'est lu sur l'appareil. */
+  function pilote(){
+    try{ return navigator.webdriver === true; }catch(e){ return false; }
+  }
   function appareil(){
     var l = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0), doigt = false;
     try{ doigt = window.matchMedia("(pointer: coarse)").matches; }catch(e){}
@@ -125,7 +131,8 @@
            ordinaire n'en porte pas. */
         body: JSON.stringify({ page: page, evenement: evenement, lien: via || null,
           referent: CONTEXTE.referent, utm_source: CONTEXTE.utm_source, utm_medium: CONTEXTE.utm_medium,
-          utm_campaign: CONTEXTE.utm_campaign, langue: langue, appareil: appareil(), fuseau: fuseau() })
+          utm_campaign: CONTEXTE.utm_campaign, langue: langue, appareil: appareil(), fuseau: fuseau(),
+          auto: pilote() })
       }).catch(function(){});
     }catch(e){ /* navigateur sans fetch : rien à compter */ }
   }

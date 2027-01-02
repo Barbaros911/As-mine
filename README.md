@@ -53,7 +53,7 @@ Les workflows de `.github/workflows/` exécutent aussi les contrôles spécialis
 
 Les tarifs sont une donnée métier sensible : ne jamais modifier un montant dans un seul écran ou un seul script. Les contrôles du dépôt vérifient notamment l’accord entre la grille client et la source tarifaire serveur.
 
-Le client paie **le chauffeur**, avant le départ, par le lien de paiement que lui transmet Elatransfer avec la confirmation (décision du 10 octobre 2026, CGV art. 5). Aucun paiement en ligne n'est actif : le code d'empreinte Stripe de **test** reste dans `supabase/functions/`, sans aucune page qui l'appelle, et l'empreinte n'est plus le modèle prévu. **Stripe Live ne doit jamais être présenté comme actif.** Le détail, brique par brique, est dans `PROJECT_STATE.md`.
+Le client règle **le chauffeur** à bord, par carte bancaire ou en espèces, sans paiement ni acompte à la réservation (décembre 2026, après le paiement par lien du 10 octobre ; CGV art. 5). Aucun paiement en ligne n'est actif : le code d'empreinte Stripe de **test** reste dans `supabase/functions/`, sans aucune page qui l'appelle, et l'empreinte n'est plus le modèle prévu. **Stripe Live ne doit jamais être présenté comme actif.** Le détail, brique par brique, est dans `PROJECT_STATE.md`.
 
 Les réservations et l’Admin utilisent désormais des composants serveur/Supabase : le projet ne doit plus être décrit comme une simple page statique sans serveur.
 

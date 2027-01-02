@@ -236,3 +236,46 @@ minimum (4 octobre 2026, `memoire/preavis.md`).
   Si l'entonnoir (Admin → Trafic, étape coordonnées → envoi) montre une
   perte, c'est cet écran qu'il faut rouvrir, avec Barbaros : la chose à
   trancher serait la place de la pancarte ou du bloc « ensuite », pas le CSS.
+
+## « Retour » du téléphone et liste d'adresses (12 décembre 2026)
+
+Barbaros : « corrige les erreurs comme un expert ». Deux défauts relevés pendant
+l'audit de la mesure (PR #465), mesurés sur le site construit à 390 × 844 :
+
+- **« Retour » quittait le site.** Le site change d'écran sans changer de page :
+  sur l'écran des prix, le bouton « Retour » du téléphone ramenait à la page
+  d'avant (Google, une autre page), formulaire perdu. Désormais chaque écran
+  public pose une « marche » dans l'historique (`suivreHistorique`, juste
+  après `ecran()`), avec une **profondeur par écran** : accueil 0, prix 1,
+  récapitulatif 2 ; bon, onglets, contact, réception 1 ; un document légal
+  vaut l'écran d'où on l'ouvre + 1 (CGV lues depuis le récapitulatif →
+  « Retour » ramène au récapitulatif).
+  - Un retour par un bouton du site (« Modifier », onglet Accueil) **retire**
+    les marches au lieu d'en ajouter, sinon « Retour » rejouait tout le
+    parcours à l'envers. Deux affichages coup sur coup (le bon se redessine)
+    corrigent la remontée déjà en route au lieu d'en lancer une seconde
+    (mesuré : sans ça, on descendait trop bas).
+  - Après une demande envoyée, le bon prend la marche des prix : « Retour »
+    mène à l'accueil, jamais sur un « Confirmer » qui déposerait une seconde
+    demande. « Suivant » du navigateur est annulé (il rouvrirait un prix
+    calculé pour une autre course) — en revenant sur la marche quittée, pas en
+    la renommant : la renommer laissait deux marches de même profondeur
+    (mesuré, un « Retour » rouvrait les prix après l'envoi).
+  - Les `replaceState` qui effacent un paramètre (`?ok=`, entrée d'un hôtel)
+    gardent `history.state` au lieu de l'écraser. L'admin n'est pas concerné.
+- **La flèche « suivant » du clavier de l'iPhone** passe au champ d'arrivée
+  sans clic : la liste du départ restait ouverte par-dessus, le client tapait
+  dans un champ invisible. Un `focusin` hors du champ et de sa liste la ferme,
+  comme un clic ailleurs ; le texte tapé reste, « Voir mon prix » rouvre la
+  liste s'il n'a pas été choisi.
+
+`test-public-retour.mjs` éprouve les deux (26 contrôles) ; sur l'ancien code
+il tombe sur les deux défauts.
+
+Raisons retirées de `CLAUDE.md` le même jour, pour tenir le plafond :
+Safari bloque une fenêtre ouverte après une attente (d'où « rien n'est attendu
+avant un `window.open` ») ; une phrase sous un bouton se lit trop tard (d'où
+les trois lignes au-dessus de « Confirmer ») ; « aucune application ne s'ouvre
+au clic » est l'option A du 4/10 ; « ferme » vaut pour le bon confirmé et les
+CGV ; `telValide` et `telWa` avaient été emportés par le cloisonnement du bloc
+exploitant, et plus aucun client ne pouvait envoyer.

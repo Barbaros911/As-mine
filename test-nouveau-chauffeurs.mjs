@@ -66,7 +66,8 @@ await ctx.addInitScript((r)=>{
 await ctx.addInitScript(marquerAccesVerifie, SESSION);
 const p = await ctx.newPage();
 p.on('pageerror',e=>errs.push(e.message));
-await p.route('**://api.openrouteservice.org/**', r => r.abort());
+await p.route('**://api.heigit.org/**', r => r.abort());
+await p.route('**://data.geopf.fr/**', r => r.abort());
 await routerAuth(p, r => r.abort());
 await p.goto('http://127.0.0.1:8099/index.html?exploitant=1',{waitUntil:'domcontentloaded'});
 await p.waitForTimeout(600);
