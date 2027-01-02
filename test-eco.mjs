@@ -24,10 +24,10 @@ const L = { paris: com('Paris', '75001', 48.8583, 2.3470), paris16: com('Paris',
 const [B, V] = C.GAMMES_ECO;
 /* de, vers, distance, Berline Éco, Van Éco ; null = la catégorie ne se montre pas. */
 for (const [de, vers, km, b, v] of [
-  ['cdg', 'paris', 33.4, 69, 90], ['paris', 'cdg', 32, 69, 90], ['orly', 'paris', 16.6, 50, null], ['paris', 'orly', 18.8, 50, null],
+  ['cdg', 'paris', 33.4, 69, 90], ['paris', 'cdg', 32, 69, 90], ['orly', 'paris', 16.6, 55, null], ['paris', 'orly', 18.8, 55, null],
   ['disney', 'paris', 42, 75, 110], ['paris', 'disney', 42, 75, 110], ['cdg', 'disney', 37.9, 69, 95], ['disney', 'cdg', 33, 69, 95],
   ['orly', 'disney', 49.6, 79, 119], ['disney', 'orly', 48, 79, 119], ['cdg', 'orly', 41, 75, 110], ['orly', 'cdg', 41, 75, 110],
-  ['beauvais', 'paris', 87.6, 120, 200], ['paris', 'beauvais', 86, 120, 200], ['beauvais', 'disney', 125, 169, 269], ['cdg', 'beauvais', 88, 150, 209],
+  ['beauvais', 'paris', 87.6, 139, 190], ['paris', 'beauvais', 86, 139, 190], ['beauvais', 'disney', 125, 169, 209], ['cdg', 'beauvais', 88, 139, 190],
   ['orly', 'beauvais', 110, 179, null], ['paris', 'cergy', 36, 70, 90], ['orly', 'asnieres', 30, 60, 85], ['orly', 'villeparisis', 41, 85, null],
   ['paris', 'versailles', 20, null, null], ['paris', 'versailles', 25, null, 85], ['paris', 'paris16', 6, null, null], ['paris', 'paris16', 13, 40, 55],
   ['paris', 'lyon', 465, null, null], ['cdg', 'stdenis', 20, null, null], ['lyon', 'cdg', 460, null, null],
@@ -72,7 +72,7 @@ async function prixDe(p, pax) {
 }
 { const p = await ouvrir('/index.html?aeroport=beauvais&sens=depart&vers=disneyland');
   const l = await prixDe(p);
-  check('Beauvais → Disneyland : quatre catégories, Éco aux prix demandés', l.length === 4 && l.includes('berline-eco 169') && l.includes('van-eco 269') && l.some(x => /^berline \d/.test(x)), l.join(', '));
+  check('Beauvais → Disneyland : quatre catégories, Éco aux prix demandés', l.length === 4 && l.includes('berline-eco 169') && l.includes('van-eco 209') && l.some(x => /^berline \d/.test(x)), l.join(', '));
   check('les péages sont annoncés non compris avant le choix', await p.locator('#resumePeages').isVisible());
   await p.click('.veh-carte[data-cle="berline-eco"]');
   check('Éco choisie : plus de phrase « péages non compris »', !(await p.locator('#resumePeages').isVisible()));
