@@ -108,10 +108,13 @@ for (const [nom, url] of [['accueil', '/'], ...[...TOUTES, ...AUTRES].map(x => [
   await p.click('.mm-fermer'); await p.click('.langues [data-langue="fr"]'); await p.waitForTimeout(300); check('Français revient', await p.evaluate(() => document.documentElement.lang) === 'fr');
   await p.context().close(); }
 
+/* Douze pages remplissent le menu français à 844 px : les prix et le guide
+   se trouvent dans le pied de chaque page (vérifié plus haut par le nav). */
+const PIED = ['/tarifs-transferts-paris', '/guide-aeroport-paris-disneyland'];
 for (const page of TOUTES) { const en = page.startsWith('/en/'); const p = await ouvrir(page); await p.click('.mm-bouton');
   const [menu, haut] = await p.evaluate(() => ['.mm-reserver', '.topbar .nav-cta, .tete .tete-cta'].map(s => document.querySelector(s).getAttribute('href')));
   check(`${page} : Réserver du menu est celui de la page (aéroport, origine)`, menu === haut && (en ? /lang=en&src=en-/ : /src=fr-/).test(menu), menu);
-  check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === (page === '/en/' || fille(page) ? '' : page));
+  check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === (page === '/en/' || fille(page) || PIED.includes(page) ? '' : page));
   if (fille(page)) check(`${page} : le menu montre sa page mère`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="true"]')].map(a => a.getAttribute('href')).join()) === MERE[en ? 'en' : 'fr']);
   if (en) {
     const t = await p.locator('.mm').innerText(); check(`${page} : menu en anglais`, /Book a ride/.test(t) && /Legal information/.test(t) && !/Réserver|Nos transferts|légales/.test(t));

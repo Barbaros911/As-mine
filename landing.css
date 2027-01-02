@@ -195,3 +195,13 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;co
 .tarifs tbody th{color:var(--navy);font-size:16px;}
 .tarifs td{color:var(--navy);font-size:22px;font-weight:800;white-space:nowrap;}
 .tarifs-notes{margin:12px 0 0;max-width:740px;color:var(--muted);font-size:14px;}
+/* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027). */
+.tarifs-titre{margin:28px 0 4px;color:var(--navy);font-size:19px;}
+.catalogue{table-layout:fixed;}
+.catalogue th:first-child{width:46%;}
+.catalogue th a{color:var(--navy);}
+.catalogue th small{display:block;margin-top:2px;color:var(--muted);font-size:14px;font-weight:400;}
+.options td{font-size:16px;font-weight:400;white-space:normal;}
+.options td .nb{font-weight:800;white-space:nowrap;}
+.options th:first-child{width:38%;}
+@media (max-width:480px){.catalogue td{font-size:17px;white-space:normal;}.options td,.options tbody th{font-size:15px;}}

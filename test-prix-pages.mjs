@@ -177,6 +177,19 @@ for (const page of ITINERAIRES) {
       forfait ? !q.has('aeroport') : q.get('aeroport') === depart && q.get('vers') === 'disneyland' && ['depart', 'arrivee'].includes(q.get('sens'))), reserver.map(String).join(' | '));
   }
 }
+/* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027) : chaque montant au
+   forfait est celui de config.js, et les tranches sont toutes là. */
+for (const page of ['tarifs-transferts-paris.html', 'en/paris-transfer-rates/index.html', 'guide-aeroport-paris-disneyland.html', 'en/paris-airport-guide/index.html']) {
+  const html = fs.readFileSync(page, 'utf8'), f = page.startsWith('en/') ? eurosEn : euros;
+  const lignes = [...html.matchAll(/<tr data-forfaits="([a-z]+)">([\s\S]*?)<\/tr>/g)];
+  check(`${page} : les trois forfaits publics y sont`, FORFAITS.every(x => lignes.some(l => l[1] === x.cle)), lignes.map(l => l[1]).join(','));
+  for (const [, cle, l] of lignes) for (const g of GAMMES) {
+    const m = l.match(new RegExp(`data-gamme="${g}"( data-accueil)?>([^<]*)<`)) || [];
+    check(`${page} : ${cle} ${g} = config.js`, (m[2] || '').replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') === f(attendu(cle, g, !!m[1])).replace(/\s/g, ' '), m[2]);
+  }
+  if (/tarifs|rates/.test(page)) check(`${page} : toutes les tranches de la grille`,
+    CONFIG.GRILLE_PUBLIQUE[GAMMES[0]].tranches.every(t => html.includes(`<tr data-km="${t.km}">`)));
+}
 /* L'ACCUEIL À 0 € N'EST JAMAIS UN SUPPLÉMENT (2 janvier 2027) : la page
    Disneyland disait encore « s'ajoute au forfait » après le 16 décembre,
    quand la page Gare et le formulaire le comptaient compris. */
@@ -362,8 +375,8 @@ check('même grille : le formulaire Paris → Orly donne le montant de la page (
 // 4 ter. Les lignes à la distance : le serveur remplace, le muet laisse.
 for (const page of PAGES_KM) for (const grille of ['muet', GRILLE]) {
   const p = await ouvrir(page.replace('index.html', ''), grille);
-  const lus = await p.evaluate(() => [...document.querySelectorAll('[data-km] td[data-gamme]')].map(td => ({
-    g: td.dataset.gamme, acc: td.hasAttribute('data-accueil'), km: td.parentNode.dataset.km.split(' ').map(Number), t: td.textContent.replace(/\s/g, ' ') })));
+  const lus = await p.evaluate(() => [...document.querySelectorAll('[data-km] [data-gamme]')].map(td => ({
+    g: td.dataset.gamme, acc: td.hasAttribute('data-accueil'), km: td.closest('[data-km]').dataset.km.split(' ').map(Number), t: td.textContent.replace(/\s/g, ' ') })));
   const nombres = t => (t.match(/\d+/g) || []).map(Number);
   check(`${page}, ${grille === 'muet' ? 'serveur muet : le repli' : 'serveur qui répond : sa grille et son accueil'}`, lus.length > 0 && lus.every(x => {
     const gr = grille === 'muet' ? CONFIG.GRILLE_PUBLIQUE[x.g] : { tranches: GRILLE.tranches_km.map((km, i) => ({ km, prix: GRILLE[x.g].tranches_centimes[i] / 100 })), auDela: GRILLE[x.g].au_dela_km_centimes / 100 };

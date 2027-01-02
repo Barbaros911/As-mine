@@ -366,3 +366,18 @@ chaque itinéraire y mène et elle y mène.
   sait lire que `aeroport=cdg|orly|beauvais`. Accord demandé.
 - Pas d'espagnol ni d'autre langue pour ces cinq pages : aucun `hreflang` vers
   une page qui n'existe pas.
+
+## 2 janvier 2027 — les prix de tous les trajets, et le guide des transports
+
+`/tarifs-transferts-paris` (`/en/paris-transfer-rates/`) et
+`/guide-aeroport-paris-disneyland` (`/en/paris-airport-guide/`), demandés par
+Barbaros (« catalogue trajets et véhicules, guide vraiment utile »).
+
+- Les prix y passent par `prix-forfaits.js` comme ailleurs : forfaits, trajets
+  mesurés et tranches, relus au serveur.
+- **Le guide dit quand le train vaut mieux** : c'est ce qui le rend citable par
+  un hôtel. Il n'écrit pas « taxi » (règle DGCCRF, `mots-cles.md`) et le dit
+  autrement : il « ne couvre pas toutes les solutions ».
+- Mesure : rattachées à `fr-chauffeur` et `en-accueil`, faute d'origine propre
+  dans le moteur.
+- Suivi hebdomadaire et liens à donner aux partenaires : `SEO-SUIVI.md`.

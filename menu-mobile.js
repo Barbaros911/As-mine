@@ -40,7 +40,8 @@
         ["/es/traslado-aeropuerto-beauvais-paris/","Beauvais"],["/es/traslado-disneyland-paris/","Disneyland"]],
     en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],["/en/beauvais-airport-transfer-paris/","Beauvais"],
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"],
-        ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"]]
+        ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"],
+        ["/en/paris-transfer-rates/","Rates"],["/en/paris-airport-guide/","Guide"]]
   };
   function lg(){ var l = document.documentElement.lang; return l === "en" || l === "es" ? l : "fr"; }
   function trouver(s){ return document.querySelector(s); }
