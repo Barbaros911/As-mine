@@ -13,8 +13,8 @@ doivent pas changer. »
   `TRAJETS_ECO` (`config.js`). Ce sont des prix **par trajet** ; ils n'ont pas de
   grille au kilomètre, nous n'en inventons pas. CDG → Paris (60 €) et
   Paris → CDG (55 €) diffèrent chez eux.
-- **CDG → Paris en Berline Éco : 69 €**, décision de Barbaros le 2/1/2027 (Odyssée
-  est à 60). Le même jour, il confirme Beauvais–Disneyland à 169 €, péages compris.
+- **CDG ↔ Paris en Berline Éco : 69 €, dans les deux sens**, décision de Barbaros le 2/1/2027 (Odyssée
+  est à 60 et 55). Le même jour, il confirme Beauvais–Disneyland à 169 €, péages compris.
 - **Une Éco n'est proposée que si elle est moins chère** que la même catégorie au
   prix normal. Cas concrets : Van Éco Paris–Orly (80 €, comme notre Van) et
   Paris–Versailles en berline (60 € contre 50 €) ne se montrent pas.
