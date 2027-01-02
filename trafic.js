@@ -57,6 +57,12 @@
     "en-disneyland": "Anglais · Disneyland", "en-cdg-orly": "Anglais · CDG ↔ Orly",
     "en-beauvais": "Anglais · Beauvais → Paris", "en-gare": "Anglais · Gares de Paris", "en-chauffeur": "Anglais · Chauffeur privé",
     "fr-vtc": "VTC autour de moi",
+    "fr-cdg-disneyland": "CDG → Disneyland", "en-cdg-disneyland": "Anglais · CDG → Disneyland",
+    "fr-orly-disneyland": "Orly → Disneyland", "en-orly-disneyland": "Anglais · Orly → Disneyland",
+    "fr-paris-disneyland": "Paris → Disneyland", "en-paris-disneyland": "Anglais · Paris → Disneyland",
+    "fr-beauvais-disneyland": "Beauvais → Disneyland", "en-beauvais-disneyland": "Anglais · Beauvais → Disneyland",
+    "fr-gare-du-nord-disneyland": "Gare du Nord → Disneyland", "en-gare-du-nord-disneyland": "Anglais · Gare du Nord → Disneyland",
+    "fr-tarifs": "Tous les prix", "fr-guide": "Guide des transports", "en-tarifs": "Anglais · Prix", "en-guide": "Anglais · Guide",
     "es-accueil": "Espagnol · Accueil", "es-cdg": "Espagnol · CDG → Paris", "es-orly": "Espagnol · Orly → Paris",
     "es-beauvais": "Espagnol · Beauvais → Paris", "es-disneyland": "Espagnol · Disneyland",
     "pro": "Professionnels"

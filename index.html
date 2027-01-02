@@ -11227,6 +11227,20 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     "fr-heure":      "Page Chauffeur à l'heure",
     "fr-groupes":    "Page Groupes et événements",
     "fr-vtc":        "Page VTC autour de moi",
+    "fr-cdg-disneyland": "Page CDG → Disneyland",
+    "fr-orly-disneyland": "Page Orly → Disneyland",
+    "fr-paris-disneyland": "Page Paris → Disneyland",
+    "fr-beauvais-disneyland": "Page Beauvais → Disneyland",
+    "fr-gare-du-nord-disneyland": "Page Gare du Nord → Disneyland",
+    "fr-tarifs":     "Page Tous les prix",
+    "fr-guide":      "Page Guide des transports",
+    "en-cdg-disneyland": "Site anglais · CDG → Disneyland",
+    "en-orly-disneyland": "Site anglais · Orly → Disneyland",
+    "en-paris-disneyland": "Site anglais · Paris → Disneyland",
+    "en-beauvais-disneyland": "Site anglais · Beauvais → Disneyland",
+    "en-gare-du-nord-disneyland": "Site anglais · Gare du Nord → Disneyland",
+    "en-tarifs":     "Site anglais · Prix",
+    "en-guide":      "Site anglais · Guide",
     "es-accueil":    "Site espagnol · Traslados",
     "es-cdg":        "Site espagnol · CDG ↔ Paris",
     "es-orly":       "Site espagnol · Orly ↔ Paris",
@@ -20903,58 +20917,95 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
      « undefined » au premier appel, et l'erreur arrêtait tout le reste du
      script (vu sur six suites, 14 octobre 2026). */
   function lirePrefillAeroport(){
-    var VERS_CONNUS = { cdg:"CDG", orly:"Orly", disneyland:"Disneyland Paris" };
+    /* ═══ TOUS LES DÉPARTS, PLUS SEULEMENT LES AÉROPORTS (2 janvier 2027) ═══
+       Barbaros : « il faut qu'il le fasse pour tout, pour les gares, pour
+       tout ». « de= » et « vers= » nomment les deux bouts ; l'ancienne forme
+       (« aeroport= », « sens= ») reste lue, des liens déjà partagés la
+       portent. Trois sortes de lieux, trois gestes :
+       · LISTE (aéroports, Disneyland) : le texte est posé et la liste
+         s'ouvre, parce que le terminal ou l'hôtel change le prix ;
+       · GARE : un seul endroit possible. Elle est CHOISIE d'office, avec les
+         coordonnées de « GRANDES_GARES » : rien à deviner ;
+       · PARIS : le champ reste vide, curseur dedans. « Paris » n'est pas une
+         adresse où aller chercher quelqu'un. */
+    var LISTES = { cdg:"CDG", orly:"Orly", beauvais:"Beauvais", disneyland:"Disneyland Paris" };
+    var GARES = {
+      "gare-du-nord":["Paris Gare du Nord", "Gare du Nord", "75010", "Paris"],
+      "gare-de-l-est":["Paris Gare de l'Est", "Gare de l'Est", "75010", "Paris"],
+      "gare-de-lyon":["Paris Gare de Lyon", "Gare de Lyon", "75012", "Paris"],
+      "gare-d-austerlitz":["Paris Austerlitz", "Gare d'Austerlitz", "75013", "Paris"],
+      "gare-montparnasse":["Paris Montparnasse", "Gare Montparnasse", "75015", "Paris"],
+      "gare-saint-lazare":["Paris Saint-Lazare", "Gare Saint-Lazare", "75008", "Paris"],
+      "gare-de-bercy":["Paris Bercy", "Gare de Bercy", "75012", "Paris"],
+      "marne-la-vallee-chessy":["Marne-la-Vallée–Chessy", "Gare de Marne-la-Vallée – Chessy", "77700", "Chessy"],
+      "massy-tgv":["Massy TGV", "Gare de Massy TGV", "91300", "Massy"]
+    };
     /* Les paramètres d'entrée qu'on efface après lecture : un
        rafraîchissement ne doit pas rejouer le préremplissage par-dessus ce
        que le client a fait. Les autres (« doc », « ok »…) restent :
        d'autres lecteurs suivent. */
-    var PARAMS_ENTREE = ["aeroport", "sens", "vers", "src", "lang", "via"];
+    var PARAMS_ENTREE = ["aeroport", "sens", "de", "vers", "src", "lang", "via"];
     var params = new URLSearchParams(location.search);
     lireOrigine(params);
     /* Un visiteur venu LIRE un document (« ?doc=cgv » depuis le pied d'une
        page d'acquisition) n'a pas ouvert le moteur pour réserver : le
        compter gonflerait l'entonnoir d'une page qui n'a rien produit. */
     if(!params.has("doc")) mesurerVisite("moteur_ouvert");
-    var code = (params.get("aeroport") || "").trim().toLowerCase();
-    var sens = (params.get("sens") || "").trim().toLowerCase();
-    var vers = (params.get("vers") || "").trim().toLowerCase();
-    var aNettoyer = PARAMS_ENTREE.some(function(k){ return params.has(k); });
-    function nettoyer(){
-      if(!aNettoyer) return;
+    var lire = function(k){ return (params.get(k) || "").trim().toLowerCase(); };
+    var a = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); };
+    var connu = function(k){ return k === "paris" || a(LISTES, k) || a(GARES, k); };
+    var code = lire("aeroport"), sens = lire("sens"), de = lire("de"), vers = lire("vers");
+    if(PARAMS_ENTREE.some(function(k){ return params.has(k); })){
       PARAMS_ENTREE.forEach(function(k){ params.delete(k); });
       var reste = params.toString();
       try{ history.replaceState(history.state, "", location.pathname + (reste ? "?" + reste : "") + location.hash); }catch(e){}
     }
-    /* Beauvais (20 décembre 2026, page /transfert-beauvais-paris) : un seul
-       terminal, mais le client choisit toujours le lieu lui-même dans la liste. */
-    var CODES_AEROPORT = { cdg:"CDG", orly:"Orly", beauvais:"Beauvais" };
-    if(!Object.prototype.hasOwnProperty.call(CODES_AEROPORT, code) || ["depart", "arrivee"].indexOf(sens) === -1){
-      nettoyer();
-      return false;
-    }
+    /* « premier » est le bout par lequel le client commence : l'aéroport
+       dans l'ancienne forme, le départ dans la nouvelle. */
+    var bouts = { depart:"", arrivee:"" }, premier = "depart";
+    if(a(LISTES, code) && code !== "disneyland" && (sens === "depart" || sens === "arrivee")){
+      premier = sens; bouts[sens] = code;
+      if(connu(vers) && vers !== code) bouts[sens === "depart" ? "arrivee" : "depart"] = vers;
+    } else if(connu(de)){
+      bouts.depart = de;
+      if(connu(vers) && vers !== de) bouts.arrivee = vers;
+    } else return false;
 
-    var champ = sens === "depart" ? champDepart : champArrivee;
-    champ.value = CODES_AEROPORT[code];
-    if(Object.prototype.hasOwnProperty.call(VERS_CONNUS, vers) && vers !== code){
-      var autre = sens === "depart" ? champArrivee : champDepart;
-      var prise = sens === "depart" ? priseArrivee : priseDepart;
-      var cleAutre = sens === "depart" ? "arrivee" : "depart";
-      var texte = VERS_CONNUS[vers];
-      autre.value = texte;
-      suitePrefill = function(cote){
-        if(cote !== sens) return;
-        suitePrefill = null;
-        if(choix[cleAutre] || autre.value.trim() !== texte) return;
-        /* Après le clic : le même clic referme les listes ouvertes
-           (écouteur sur le document), la liste ne s'ouvre qu'une fois
-           l'événement passé. */
-        setTimeout(function(){ autre.focus(); prise.rouvrir(); }, 60);
-      };
+    var second = premier === "depart" ? "arrivee" : "depart";
+    var champ = { depart:champDepart, arrivee:champArrivee }, prise = { depart:priseDepart, arrivee:priseArrivee };
+    function gare(cote){
+      var g = GARES[bouts[cote]];
+      var p = window.ELA_CONFIG.GRANDES_GARES.filter(function(x){ return x.nom === g[0]; })[0];
+      if(!p) return;
+      prise[cote].poser({ label:g[1] + ", " + g[2] + " " + g[3], lat:p.lat, lon:p.lon, icon:"🚆",
+        categorie:"gare", osm:"station", lieuNomme:true, nom:g[1], pays:"FR", codePostal:g[2], ville:g[3],
+        source:"elatransfer", sourceId:"gare:" + bouts[cote] });
     }
-    champ.dispatchEvent(new Event("input", { bubbles:true }));
-    champ.focus();
-    amenerListe(sens === "depart" ? "departList" : "arriveeList");
-    nettoyer();
+    function texteDe(cote){ return a(LISTES, bouts[cote]) ? LISTES[bouts[cote]] : ""; }
+    [premier, second].forEach(function(c){
+      if(a(GARES, bouts[c])) gare(c); else if(texteDe(c)) champ[c].value = texteDe(c);
+    });
+    /* « attend » : le client a encore à choisir de ce côté-là. */
+    var attend = function(c){ return !!bouts[c] && !choix[c]; };
+    function amener(c, apresClic){
+      var texte = texteDe(c);
+      if(champ[c].value.trim() !== texte) return;
+      var aller = function(){
+        champ[c].focus();
+        if(!texte) return;
+        if(apresClic) prise[c].rouvrir();
+        else { champ[c].dispatchEvent(new Event("input", { bubbles:true })); amenerListe(c + "List"); }
+      };
+      /* Après le clic : le même clic referme les listes ouvertes (écouteur
+         sur le document), la liste ne s'ouvre qu'une fois l'événement passé. */
+      if(apresClic) setTimeout(aller, 60); else aller();
+    }
+    if(attend(premier) && attend(second)) suitePrefill = function(cote){
+      if(cote !== premier) return;
+      suitePrefill = null;
+      if(!choix[second]) amener(second, true);
+    };
+    if(attend(premier)) amener(premier); else if(attend(second)) amener(second);
     return true;
   }
 
