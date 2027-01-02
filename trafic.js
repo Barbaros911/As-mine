@@ -56,9 +56,12 @@
     "en-accueil": "Anglais · Accueil", "en-cdg": "Anglais · CDG → Paris", "en-orly": "Anglais · Orly → Paris",
     "en-disneyland": "Anglais · Disneyland", "en-cdg-orly": "Anglais · CDG ↔ Orly",
     "en-beauvais": "Anglais · Beauvais → Paris", "en-gare": "Anglais · Gares de Paris", "en-chauffeur": "Anglais · Chauffeur privé",
+    "fr-vtc": "VTC autour de moi",
+    "es-accueil": "Espagnol · Accueil", "es-cdg": "Espagnol · CDG → Paris", "es-orly": "Espagnol · Orly → Paris",
+    "es-beauvais": "Espagnol · Beauvais → Paris", "es-disneyland": "Espagnol · Disneyland",
     "pro": "Professionnels"
   };
-  [["es","Espagnol"],["pt","Portugais"],["de","Allemand"],["it","Italien"],["nl","Néerlandais"],
+  [["pt","Portugais"],["de","Allemand"],["it","Italien"],["nl","Néerlandais"],
    ["pl","Polonais"],["ru","Russe"],["tr","Turc"],["zh","Chinois"]].forEach(function(l){
     [["accueil","Accueil"],["cdg","CDG → Paris"],["orly","Orly → Paris"],["disneyland","Disneyland"],["beauvais","Beauvais → Paris"]]
       .forEach(function(p){ PAGES[l[0] + "-" + p[0]] = l[1] + " · " + p[1]; });

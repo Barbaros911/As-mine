@@ -1,4 +1,4 @@
-// ═══ LES PAGES EN NEUF LANGUES (29 décembre 2026) ═══
+// ═══ LES PAGES EN HUIT LANGUES (29 décembre 2026) ═══
 // Mémoire : memoire/seo-international.md. On éprouve le SITE CONSTRUIT :
 //  · chaque langue a toutes ses pages, dans le plan du site, dans sa langue ;
 //  · hreflang réciproque entre TOUTES les versions, français et anglais compris ;
@@ -36,7 +36,7 @@ const lireFichier = a => readFileSync('site' + (a.endsWith('/') ? a + 'index.htm
 
 const langues = await chargerLangues();
 const plan = readFileSync('site/sitemap.xml', 'utf8');
-check('neuf langues, cinq pages chacune', langues.length === 9 && langues.every(L => PAGES.every(p => L.p[p])));
+check('huit langues, cinq pages chacune', langues.length === 8 && langues.every(L => PAGES.every(p => L.p[p])));
 
 /* Le moteur et l'écran Trafic connaissent chaque page : on EXÉCUTE leur liste. */
 const index = readFileSync('site/index.html', 'utf8');
@@ -98,12 +98,21 @@ for (const L of langues) {
   check(`${L.dossier} : berline 4, van 7`, /4/.test(L.c.vehicules[2][1]) && /7/.test(L.c.vehicules[3][1]));
   check(`${L.dossier} : le vol en retard dit 60 minutes`, n(L.c.questions[0]) === '60' && n(L.c.vol) === '60');
 }
+/* LE SIÈGE ENFANT (Barbaros, 29/12/2026) : gratuit, et demandé par WhatsApp ou
+   téléphone — le formulaire n'a pas de case pour lui. */
+const GRATUIT = { pt: /grátis/, de: /kostenlos/, it: /gratis/, nl: /gratis/, pl: /bezpłatn/, ru: /бесплатно/, tr: /ücretsiz/, zh: /免費/ };
+for (const L of langues) for (const s of [L.c.questions[3][1], L.p.disneyland.cartes[0][1]])
+  check(`${L.dossier} : le siège enfant est gratuit, demandé par WhatsApp`, GRATUIT[L.dossier].test(s) && /WhatsApp/.test(s), s);
+/* L'espagnol est écrit à la main (es/, test-seo-es) : il déclare aussi chaque langue. */
+for (const page of PAGES) { const a = versions(langues, page).find(v => v[0] === 'es')[1], h = lireFichier(a);
+  check(`${a} : hreflang vers chaque version, une fois`, versions(langues, page).every(([c, v]) => h.split(`hreflang="${c}" href="https://elatransfer.com${v}"`).length === 2));
+  check(`${a} : dans le plan du site, une seule fois`, plan.split(`<loc>https://elatransfer.com${a}</loc>`).length === 2); }
 const enAccueil = lireFichier('/en/');
 for (const L of langues) check(`/${L.dossier}/ : liée depuis /en/`, enAccueil.includes(`<a href="/${L.dossier}/"`));
 /* L'accueil des hôtels, l'admin et la démo partent de l'accueil : ils ne doivent
    porter aucune de ces adresses. */
 for (const f of ['ela-admin', 'easyhotel-client', 'easyhotel-reception', 'demo/hotel'])
-  check(`/${f}/ : aucun hreflang vers les nouvelles langues`, !/hreflang="(es|zh|ru)"/.test(readFileSync(`site/${f}/index.html`, 'utf8')));
+  check(`/${f}/ : aucun hreflang vers les nouvelles langues`, !/<link[^>]*hreflang="(es|zh|ru)"/.test(readFileSync(`site/${f}/index.html`, 'utf8')));
 
 /* Une page de navigateur par langue, en même temps : la suite tient en une minute. */
 const b = await chromium.launch();

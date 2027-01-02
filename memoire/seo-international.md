@@ -125,14 +125,14 @@ visés, et nos règles restent dessous. C'est un réglage du tableau de bord
 Cloudflare, invisible dans le dépôt : à Barbaros de le garder ou non. Les 18
 pages du plan, elles, étaient identiques au site construit, octet pour octet.
 
-## Neuf autres langues (29 décembre 2026)
+## Huit autres langues (29 décembre 2026)
 
 Barbaros : « en portugais, en espagnol, en allemand, en russe, en chinois, en
 polonais, en néerlandais, en turc […] plusieurs pages […] comme un expert ».
 L'italien a été ajouté parce que la demande y est forte (à retirer s'il le
 demande : une ligne dans LANGUES).
 
-- **45 pages** : accueil, CDG, Orly, Disneyland, Beauvais × neuf langues. Ce
+- **40 pages** : accueil, CDG, Orly, Disneyland, Beauvais × huit langues. Ce
   sont les cinq trajets recherchés dans presque toutes les langues (relevé des
   suggestions Google du 29/12, sans volume). Pas plus : une page sans rien de
   neuf à dire est ce que Google appelle un abus de contenu en masse, et c'est
@@ -142,7 +142,7 @@ demande : une ligne dans LANGUES).
   Le plan du site et les hreflang des pages françaises et anglaises sont
   complétés au même moment, après l'admin, les hôtels et la démo.
 - **Le formulaire et les CGV restent en français et en anglais** : chaque page
-  le dit (« en inglés y francés »), et dit que la langue du chauffeur n'est pas
+  le dit, et dit que la langue du chauffeur n'est pas
   garantie. WhatsApp part en anglais, la langue dans laquelle on répond.
 - **Le chinois est en caractères traditionnels** : la demande sur Google vient
   de Taïwan et de Hong Kong, Google étant fermé en Chine continentale.
@@ -152,3 +152,9 @@ demande : une ligne dans LANGUES).
 - **Le vieux compteur** (`ela_mesurer`) s'arrête à 60 pages différentes par
   jour ; avec 45 de plus, il pourrait l'atteindre. L'écran Trafic, lui, n'a
   pas cette limite.
+- **L'espagnol vient de la PR #490**, fusionnée le 2/01/2027, avant celle-ci :
+  ses cinq pages écrites à la main (`es/`) sont gardées, parce que l'équipe
+  répond en espagnol. La version fabriquée ici a été retirée ; le gabarit
+  complète seulement leurs hreflang (`EQUIVALENTS`).
+- **Le siège enfant est gratuit et se demande par WhatsApp ou téléphone** :
+  une première version disait « dans la demande », où aucune case n'existe.

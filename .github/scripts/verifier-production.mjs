@@ -149,10 +149,13 @@ const PAGES = [
   ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-orly-transfer/", "beauvais-airport-transfer-paris/", "paris-train-station-transfer/", "paris-private-driver/"]
     .map((c) => ({ chemin: "en/" + c, quoi: `la page anglaise /en/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/en/${c}">`, robots: "index" })),
-  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris"]
+  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris", "vtc-autour-de-moi"]
     .map((c) => ({ chemin: c, quoi: `la page fran\u00e7aise /${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
-  /* LES PAGES EN NEUF LANGUES (29 décembre 2026) : la liste vient de langues/. */
+  ...["", "traslado-aeropuerto-cdg-paris/", "traslado-aeropuerto-orly-paris/", "traslado-aeropuerto-beauvais-paris/", "traslado-disneyland-paris/"]
+    .map((c) => ({ chemin: "es/" + c, quoi: `la page espagnole /es/${c}`, titre: "Elatransfer",
+      marqueur: `<link rel="canonical" href="https://elatransfer.com/es/${c}">`, robots: "index" })),
+  /* LES PAGES EN HUIT LANGUES (29 décembre 2026) : la liste vient de langues/. */
   ...(await chargerLangues(fileURLToPath(new URL("../../", import.meta.url)))).flatMap((L) => PAGES_LANGUES.map((p) => cheminLangue(L, p).slice(1)))
     .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),

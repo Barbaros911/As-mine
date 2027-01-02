@@ -1,10 +1,10 @@
-// ═══ LES PAGES EN NEUF LANGUES (29 décembre 2026) ═══
+// ═══ LES PAGES EN HUIT LANGUES (29 décembre 2026) ═══
 // Mémoire : memoire/seo-international.md.
 //
 // UN FICHIER PAR LANGUE (langues/<code>.mjs), UN SEUL GABARIT, ici. Les
 // textes sont écrits langue par langue ; ce fichier ne traduit rien. Ajouter
 // une langue, c'est écrire son fichier et l'ajouter à LANGUES : les pages, le
-// plan du site, les hreflang réciproques (français et anglais compris) et les
+// plan du site, les hreflang réciproques (français, anglais et espagnol compris) et les
 // liens entre langues en découlent. Le moteur (« ORIGINES ») et l'écran Trafic
 // connaissent la liste des codes : test-langues vérifie l'accord.
 //
@@ -17,19 +17,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const LANGUES = ['es', 'pt', 'de', 'it', 'nl', 'pl', 'ru', 'tr', 'zh'];
+export const LANGUES = ['pt', 'de', 'it', 'nl', 'pl', 'ru', 'tr', 'zh'];
 export const PAGES = ['accueil', 'cdg', 'orly', 'disneyland', 'beauvais'];
 const DOMAINE = 'https://elatransfer.com';
 /* La date du plan du site : à changer quand les textes changent. */
 const MODIFIE = '2026-12-29';
 
-/* Les vrais équivalents français et anglais de chaque page. */
+/* Les vrais équivalents écrits à la main : français, anglais, espagnol (es/). */
 const EQUIVALENTS = {
-  accueil: { fr: '/', en: '/en/' },
-  cdg: { fr: '/transfert-cdg-paris', en: '/en/cdg-airport-transfer-paris/' },
-  orly: { fr: '/transfert-orly-paris', en: '/en/orly-airport-transfer-paris/' },
-  disneyland: { fr: '/transfert-disneyland-paris', en: '/en/disneyland-paris-airport-transfer/' },
-  beauvais: { fr: '/transfert-beauvais-paris', en: '/en/beauvais-airport-transfer-paris/' },
+  accueil: { fr: '/', en: '/en/', es: '/es/' },
+  cdg: { fr: '/transfert-cdg-paris', en: '/en/cdg-airport-transfer-paris/', es: '/es/traslado-aeropuerto-cdg-paris/' },
+  orly: { fr: '/transfert-orly-paris', en: '/en/orly-airport-transfer-paris/', es: '/es/traslado-aeropuerto-orly-paris/' },
+  disneyland: { fr: '/transfert-disneyland-paris', en: '/en/disneyland-paris-airport-transfer/', es: '/es/traslado-disneyland-paris/' },
+  beauvais: { fr: '/transfert-beauvais-paris', en: '/en/beauvais-airport-transfer-paris/', es: '/es/traslado-aeropuerto-beauvais-paris/' },
 };
 /* Le message WhatsApp part en anglais : c'est la langue dans laquelle on répond. */
 const WA = {
@@ -41,7 +41,7 @@ const WA = {
 };
 /* Le nom des lieux, dans les boutons « Orly → Paris ». */
 const LIEUX = {
-  es: { paris: 'París' }, it: { paris: 'Parigi' }, nl: { paris: 'Parijs' }, pl: { paris: 'Paryż' },
+  it: { paris: 'Parigi' }, nl: { paris: 'Parijs' }, pl: { paris: 'Paryż' },
   ru: { paris: 'Париж', orly: 'Орли', beauvais: 'Бове', disneyland: 'Диснейленд' },
   zh: { paris: '巴黎', cdg: '戴高樂', orly: '奧利', beauvais: '博韋', disneyland: '迪士尼' },
 };
@@ -78,9 +78,9 @@ export async function chargerLangues(racine = '.') {
 }
 export const chemin = (L, page) => `/${L.dossier}/${L.p[page].s ? L.p[page].s + '/' : ''}`;
 
-/* Toutes les versions d'une page : français, anglais, puis chaque langue. */
+/* Toutes les versions d'une page : français, anglais, espagnol, puis chaque langue. */
 export function versions(langues, page) {
-  return [['fr', EQUIVALENTS[page].fr, 'Français'], ['en', EQUIVALENTS[page].en, 'English'],
+  return [['fr', EQUIVALENTS[page].fr, 'Français'], ['en', EQUIVALENTS[page].en, 'English'], ['es', EQUIVALENTS[page].es, 'Español'],
     ...langues.map((L) => [L.hreflang, chemin(L, page), L.nom])];
 }
 const alternates = (langues, page) => [...versions(langues, page), ['x-default', EQUIVALENTS[page].en]]
@@ -295,10 +295,10 @@ async function construire(site) {
     fs.writeFileSync(f, rendrePage(langues, L, page, avis));
     adresses.push(DOMAINE + chemin(L, page));
   }
-  /* hreflang n'est valable que réciproque : les pages françaises et anglaises
-     déclarent les nouvelles, au même endroit que leurs propres lignes. Un
+  /* hreflang n'est valable que réciproque : les pages françaises, anglaises
+     et espagnoles déclarent les nouvelles, au même endroit que leurs propres lignes. Un
      repère introuvable arrête la construction plutôt que de se taire. */
-  for (const page of PAGES) for (const l of ['fr', 'en']) {
+  for (const page of PAGES) for (const l of ['fr', 'en', 'es']) {
     const f = path.join(site, fichier(EQUIVALENTS[page][l]));
     let h = fs.readFileSync(f, 'utf8');
     const repere = h.match(/[ \t]*<link rel="alternate" hreflang="x-default"[^>]*>/);

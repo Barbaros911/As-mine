@@ -172,8 +172,8 @@ check('l\'accueil déclare son équivalent anglais, /en/',
    La page construite en déclarait trois sans lien entre elles
    (« LimousineService », « LocalBusiness », « WebSite ») : trois entreprises
    possibles pour Google. On lit le SITE CONSTRUIT, là où seo-ela.mjs
-   ajoutait les deux autres. Jamais « VTC » (Barbaros ne veut pas
-   l'afficher), jamais « TaxiService » (pas de maraude), aucun avis. */
+   ajoutait les deux autres. Jamais « VTC » (l'entreprise est une
+   centrale, pas le transporteur), jamais « TaxiService » (pas de maraude), aucun avis. */
 {
   const pd = await b.newPage();
   await pd.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
@@ -1108,7 +1108,7 @@ for (const large of [1024, 1280, 1440]) {
    Search Console : 4 pages dans le plan du site, 2 hors de l'index. L'accueil
    ne les liait pas, et elles tenaient en quatre-vingts mots. On vérifie ce
    qui ne vieillit pas : chaque page du plan est liée depuis l'accueil par un
-   vrai lien, elle désigne la même entreprise, elle ne dit jamais « VTC », et
+   vrai lien, elle désigne la même entreprise, elle ne dit jamais « taxi », et
    ses réponses aux questions sont MOT POUR MOT celles de l'accueil — qui
    reprennent les CGV : une réponse qui dirait autre chose serait opposable. */
 {
@@ -1138,8 +1138,8 @@ for (const large of [1024, 1280, 1440]) {
   const liensEn = await ps.$$eval('a[href]', l => l.map(a => a.getAttribute('href').split('#')[0]));
   await ps.goto(SITE + '/', { waitUntil: 'domcontentloaded' });
   for (const chemin of pagesSeo.filter(c => c !== '')) {
-    /* Les neuf langues (29/12/2026) : l'accueil de chacune est lié depuis /en/ ;
-       ses pages, depuis cet accueil (test-langues). */
+    /* Les autres langues (29/12/2026) : l'accueil de chacune est lié depuis
+       /en/ ; ses pages, depuis cet accueil (test-langues, test-seo-es). */
     const autreLangue = /^[a-z]{2}\//.test(chemin) && !chemin.startsWith('en/');
     const sousEn = (chemin.startsWith('en/') && chemin !== 'en/') || /^[a-z]{2}\/$/.test(chemin) && chemin !== 'en/';
     if (!autreLangue || sousEn) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
@@ -1151,7 +1151,9 @@ for (const large of [1024, 1280, 1440]) {
       texte: document.body.innerText,
       langue: document.documentElement.lang,
       faq: [...document.querySelectorAll('details p')].map(p => p.textContent.trim()) }));
-    check(`${chemin} : jamais « VTC » dans le titre, la description ou les données`, !/VTC/.test(lu.tete + lu.ld.join(' ')));
+    /* « VTC » est permis en français depuis le 29/12/2026 (Barbaros) ; « taxi »
+       et « cab » jamais : ce métier est réglementé et ce n'est pas le nôtre. */
+    check(`${chemin} : jamais « taxi » ni « cab », nulle part`, !/\btaxis?\b|\bcabs?\b|TaxiService/i.test(lu.tete + ' ' + lu.texte + lu.ld.join(' ')));
     let prov = ''; try { prov = (JSON.parse(lu.ld[0]).provider || {})['@id']; } catch (e) {}
     check(`${chemin} : désigne l'entreprise #organisation`, prov === 'https://elatransfer.com/#organisation', prov);
     /* Le chinois n'a pas d'espaces : deux caractères y valent un mot. */
