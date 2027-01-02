@@ -229,7 +229,7 @@ check('et OSRM n\'est pas dérangé pour autant', r.versOSRM.length===0, r.versO
 /* ORS NE TROUVE PAS DE ROUTE PRÈS DU POINT (Terminal 2E, Beauvais, entrée
    de Disneyland ; 2 janvier 2027) : il répond 404. Le redemander deux fois
    ferait attendre le client et userait la limite par minute. */
-r = await course({ orsRep: () => 404 });
+r = await course({ orsRep: () => 404, osrm:true });
 check('404 d\'ORS : un seul appel, puis OSRM', r.prix==='60,00€' && r.versORS.length===1 && r.versOSRM.length>0, r.prix+' · '+r.versORS.length+' ors');
 /* Même règle sur OSRM, qui sert le jour où ORS tombe. */
 r = await course({ ors:false, osrmRep:{ routes:[
