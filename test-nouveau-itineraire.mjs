@@ -109,6 +109,7 @@ async function course({ mapbox, ors, osrm, ign, sansCles, jours, orsRep, osrmRep
     if(orsRep){
       const rep = orsRep(req);
       if(rep===null) return route.fulfill({status:400, body:'{}'});
+      if(rep===404) return route.fulfill({status:404, headers:{'Access-Control-Allow-Origin':'*'}, body:'{}'});
       return route.fulfill({contentType:'application/json', body:JSON.stringify(rep)});
     }
     if(ors) return route.fulfill({contentType:'application/json',
@@ -225,6 +226,11 @@ r = await course({ orsRep: req => req.method()==='POST' ? null
 check('alternatives refusées par ORS : la route simple répond encore',
   r.prix==='90,00€', r.prix);
 check('et OSRM n\'est pas dérangé pour autant', r.versOSRM.length===0, r.versOSRM.join(' '));
+/* ORS NE TROUVE PAS DE ROUTE PRÈS DU POINT (Terminal 2E, Beauvais, entrée
+   de Disneyland ; 2 janvier 2027) : il répond 404. Le redemander deux fois
+   ferait attendre le client et userait la limite par minute. */
+r = await course({ orsRep: () => 404 });
+check('404 d\'ORS : un seul appel, puis OSRM', r.prix==='60,00€' && r.versORS.length===1 && r.versOSRM.length>0, r.prix+' · '+r.versORS.length+' ors');
 /* Même règle sur OSRM, qui sert le jour où ORS tombe. */
 r = await course({ ors:false, osrmRep:{ routes:[
   { distance:40700, duration:2100 }, { distance:28000, duration:2400 } ] } });
