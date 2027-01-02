@@ -144,10 +144,10 @@ const PAGES = [
      l'accueil (le repli « adresse inconnue » de Cloudflare jusqu'au 18/10) répondrait 200
      avec la marque dans le titre. Les pages françaises sont visées à
      l'adresse que Cloudflare sert, sans « .html ». */
-  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-orly-transfer/", "beauvais-airport-transfer-paris/", "paris-train-station-transfer/", "paris-private-driver/"]
+  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-to-disneyland-paris-transfer/", "orly-to-disneyland-paris-transfer/", "paris-to-disneyland-paris-transfer/", "beauvais-to-disneyland-paris-transfer/", "gare-du-nord-to-disneyland-paris-transfer/", "cdg-orly-transfer/", "beauvais-airport-transfer-paris/", "paris-train-station-transfer/", "paris-private-driver/"]
     .map((c) => ({ chemin: "en/" + c, quoi: `la page anglaise /en/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/en/${c}">`, robots: "index" })),
-  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris", "vtc-autour-de-moi"]
+  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "transfert-cdg-disneyland", "transfert-orly-disneyland", "transfert-paris-disneyland", "transfert-beauvais-disneyland", "transfert-gare-du-nord-disneyland", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris", "vtc-autour-de-moi"]
     .map((c) => ({ chemin: c, quoi: `la page fran\u00e7aise /${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
   ...["", "traslado-aeropuerto-cdg-paris/", "traslado-aeropuerto-orly-paris/", "traslado-aeropuerto-beauvais-paris/", "traslado-disneyland-paris/"]

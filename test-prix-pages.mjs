@@ -151,7 +151,32 @@ for (const page of [...fs.readdirSync('.').filter(f => f.endsWith('.html')), ...
   }
   check(`${page} : charge prix-forfaits.js après prix.js`, html.indexOf('"/prix-forfaits.js"') > html.indexOf('"/prix.js"') && html.indexOf('"/prix.js"') > html.indexOf('"/itineraire-partage.js"'));
 }
-check('des pages portent un prix à la distance', PAGES_KM.length >= 2, PAGES_KM.join(', '));
+check('des pages portent un prix à la distance', PAGES_KM.length >= 8, PAGES_KM.join(', '));
+/* LES PAGES D'ITINÉRAIRES DISNEYLAND (2 janvier 2027) : Paris et gare du Nord
+   sont au forfait, les aéroports à la distance. Chaque page mène au moteur par
+   des liens que lirePrefillAeroport sait lire, et chaque page française a son
+   équivalente anglaise qui pointe vers elle. */
+const ITINERAIRES = fs.readdirSync('.').filter(f => /^transfert-.+-disneyland\.html$/.test(f));
+check('cinq pages d\'itinéraires Disneyland', ITINERAIRES.length === 5, ITINERAIRES.join(', '));
+for (const page of ITINERAIRES) {
+  const html = fs.readFileSync(page, 'utf8'), depart = page.slice(10, -16);
+  const cheminEn = (html.match(/hreflang="en" href="https:\/\/elatransfer\.com\/(en\/[^"]+)"/) || [])[1] + 'index.html';
+  const en = fs.existsSync(cheminEn) ? fs.readFileSync(cheminEn, 'utf8') : '';
+  check(`${page} : sa page anglaise existe et la désigne`, en.includes(`hreflang="fr" href="https://elatransfer.com/${page.slice(0, -5)}"`), cheminEn);
+  check(`${page} : aucun commentaire HTML`, !/<!--/.test(html));
+  const forfait = ['paris', 'gare-du-nord'].includes(depart);
+  for (const [nom, h, f] of [[page, html, euros], [cheminEn, en, eurosEn]]) {
+    const lignes = [...h.matchAll(/<tr data-(forfaits="disney"|km="[\d. ]+")>([\s\S]*?)<\/tr>/g)];
+    check(`${nom} : deux sens, ${forfait ? 'au forfait' : 'à la distance'}`, lignes.length === 2 && lignes.every(l => l[1].startsWith('forfaits') === forfait));
+    if (forfait) for (const [, , l] of lignes) for (const g of GAMMES) {
+      const m = l.match(new RegExp(`data-gamme="${g}"( data-accueil)?>([^<]*)<`)) || [];
+      check(`${nom} : ${g} = forfait de config.js`, (m[2] || '').replace(/&nbsp;/g, ' ').replace(/\s/g, ' ') === f(attendu('disney', g, !!m[1])).replace(/\s/g, ' '), m[2]);
+    }
+    const reserver = [...h.matchAll(/href="([^"]+)" data-mesure="reserver"/g)].map(m => new URLSearchParams(m[1].replace(/&amp;/g, '&').slice(2)));
+    check(`${nom} : chaque bouton pré-remplit ce trajet, ou laisse choisir le départ`, reserver.length >= 2 && reserver.every(q =>
+      forfait ? !q.has('aeroport') : q.get('aeroport') === depart && q.get('vers') === 'disneyland' && ['depart', 'arrivee'].includes(q.get('sens'))), reserver.map(String).join(' | '));
+  }
+}
 /* L'ACCUEIL À 0 € N'EST JAMAIS UN SUPPLÉMENT (2 janvier 2027) : la page
    Disneyland disait encore « s'ajoute au forfait » après le 16 décembre,
    quand la page Gare et le formulaire le comptaient compris. */

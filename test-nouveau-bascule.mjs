@@ -1140,7 +1140,10 @@ for (const large of [1024, 1280, 1440]) {
   for (const chemin of pagesSeo.filter(c => c !== '')) {
     const sousEn = chemin.startsWith('en/') && chemin !== 'en/';
     if (chemin.startsWith('es/')) continue; // l'espagnol a sa suite : test-seo-es
-    check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
+    /* Un itinéraire vers Disneyland est lié par sa page mère, elle-même liée
+       à l'accueil : deux clics, comme l'anglais (2 janvier 2027 ; les liens
+       mère-filles se vérifient dans test-public-menu). */
+    if (!/^transfert-.+-disneyland$/.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
       (sousEn ? liensEn : liensAccueil).includes('/' + chemin));
     await ps.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const lu = await ps.evaluate(() => ({

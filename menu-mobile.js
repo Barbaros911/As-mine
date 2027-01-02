@@ -93,7 +93,11 @@
   function lien(classe, texte, href, action){
     var a = el("a", classe, texte);
     a.href = href;
-    if(!accueil && location.pathname.replace(/\.html$/, "") === href.split("?")[0]) a.setAttribute("aria-current", "page");
+    var ici = location.pathname.replace(/\.html$/, "");
+    if(!accueil && ici === href.split("?")[0]) a.setAttribute("aria-current", "page");
+    /* Les itinéraires (« CDG → Disneyland ») ne s'ajoutent pas au menu, qui
+       s'allongerait de cinq lignes : il montre leur page mère. */
+    else if(/^\/transfert-.+-disneyland$|^\/en\/.+-to-disneyland-paris-transfer\/$/.test(ici) && /^(\/transfert-disneyland-paris|\/en\/disneyland-paris-airport-transfer\/)$/.test(href)) a.setAttribute("aria-current", "true");
     a.addEventListener("click", function(e){
       if(action) e.preventDefault();
       menu.close();

@@ -345,3 +345,24 @@ Demande du client : tous les boutons et titres qui disaient « Voir mon prix »
 ou « Voyez votre prix » disent « Estimez le prix » (« Estimate the price » en
 anglais), pages des hôtels comprises. Les notes et les tests plus anciens qui
 citent « Voir mon prix » parlent du même bouton (`btn_prix`).
+
+## 2 janvier 2027 — cinq pages d'itinéraires vers Disneyland (FR et EN)
+
+Demande de Barbaros : CDG, Orly, Paris, Beauvais et gare du Nord →
+Disneyland. Les huit itinéraires demandés ne font que **cinq pages neuves** par
+langue : CDG–Paris, Orly–Paris et Beauvais–Paris ont déjà la leur, une seconde
+se concurrencerait avec elle. `/transfert-disneyland-paris` reste la page mère,
+chaque itinéraire y mène et elle y mène.
+
+- **Le prix** : Paris et gare du Nord au forfait `disney` ; les aéroports en
+  `data-km`, bornes mesurées sur les 13 terminaux avec le calcul du moteur
+  (2/01/2027, entrée des parcs). CDG 38,5–43,6 km aller, 36,3–38 retour ;
+  Orly 47,6–48,2 / 47,3–48 ; Beauvais 114,1 / 113,7. Si le moteur change de
+  service d'itinéraire, remesurer.
+- **Même origine de mesure que la page mère** (`fr-disneyland`,
+  `en-disneyland`) : la liste des origines vit dans le moteur, non touché. Le
+  Trafic ne distingue donc pas encore ces pages.
+- **Paris et gare du Nord ne pré-remplissent pas le départ** : le moteur ne
+  sait lire que `aeroport=cdg|orly|beauvais`. Accord demandé.
+- Pas d'espagnol ni d'autre langue pour ces cinq pages : aucun `hreflang` vers
+  une page qui n'existe pas.

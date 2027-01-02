@@ -45,9 +45,23 @@ check('le plan du site porte des pages anglaises', EN.length >= 2, EN.length);
 const TOUTES = [...PAGES, ...EN];
 /* Professionnels et les pages introuvables : même menu, sans adresse de réservation à elles. */
 const AUTRES = ['/professionnels/', '/404', '/en/404'];
+/* LES ITINÉRAIRES VERS DISNEYLAND (2 janvier 2027) sont les filles d'une page
+   mère : elle les lie toutes, chacune lie la mère et ses sœurs. Les lier
+   depuis les douze autres pages noierait les liens utiles. */
+const MERE = { fr:'/transfert-disneyland-paris', en:'/en/disneyland-paris-airport-transfer/' };
+const fille = x => /^\/transfert-.+-disneyland$|^\/en\/.+-to-disneyland-paris-transfer\/$/.test(x);
+for (const [l, liste] of [['fr', PAGES], ['en', EN]]) {
+  const filles = liste.filter(fille);
+  check(`${l} : les itinéraires Disneyland sont dans le plan`, filles.length === 5, filles.join(', '));
+  for (const page of [MERE[l], ...filles]) {
+    const html = (await readFile(await fichier(page), 'utf8')).split('<main')[1];
+    const absents = [MERE[l], ...filles].filter(x => x !== page && !html.includes(`href="${x}"`));
+    check(`${page} : liée à la page mère et aux autres itinéraires`, !absents.length, absents.join(', '));
+  }
+}
 for (const page of PAGES) {
   const nav = ((await readFile(await fichier(page), 'utf8')).match(/<nav class="links"[\s\S]*?<\/nav>/) || [''])[0];
-  const absents = PAGES.filter(x => x !== page && !nav.includes(`href="${x}"`));
+  const absents = PAGES.filter(x => x !== page && !fille(x) && !nav.includes(`href="${x}"`));
   check(`${page} : liée à toutes les autres pages de service`, !absents.length, absents.join(', '));
   check(`${page} : ne se lie pas à elle-même`, !nav.includes(`href="${page}"`));
 }
@@ -97,7 +111,8 @@ for (const [nom, url] of [['accueil', '/'], ...[...TOUTES, ...AUTRES].map(x => [
 for (const page of TOUTES) { const en = page.startsWith('/en/'); const p = await ouvrir(page); await p.click('.mm-bouton');
   const [menu, haut] = await p.evaluate(() => ['.mm-reserver', '.topbar .nav-cta, .tete .tete-cta'].map(s => document.querySelector(s).getAttribute('href')));
   check(`${page} : Réserver du menu est celui de la page (aéroport, origine)`, menu === haut && (en ? /lang=en&src=en-/ : /src=fr-/).test(menu), menu);
-  check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === (page === '/en/' ? '' : page));
+  check(`${page} : le menu dit où l'on est`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="page"]')].map(a => a.getAttribute('href')).join()) === (page === '/en/' || fille(page) ? '' : page));
+  if (fille(page)) check(`${page} : le menu montre sa page mère`, await p.evaluate(() => [...document.querySelectorAll('.mm [aria-current="true"]')].map(a => a.getAttribute('href')).join()) === MERE[en ? 'en' : 'fr']);
   if (en) {
     const t = await p.locator('.mm').innerText(); check(`${page} : menu en anglais`, /Book a ride/.test(t) && /Legal information/.test(t) && !/Réserver|Nos transferts|légales/.test(t));
     await p.click('.mm a:text-is("FAQ")');
