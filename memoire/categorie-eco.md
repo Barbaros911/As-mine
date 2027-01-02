@@ -60,7 +60,7 @@ Beauvais 120, Beauvais–Disneyland 169, Paris–Paris 40.
 | Jusqu'à 12 / 22 / 27 km | **vide** | leur éco y est au prix de notre berline, ou plus chère |
 | Jusqu'à 32 km | 65 | Noisy-le-Grand – CDG : 65 chez eux |
 | Jusqu'à 42 km | 69 | CDG – Disneyland : 69 chez eux |
-| Au-delà, par km | 1,35 | Beauvais 120, Beauvais–Disneyland 170, Orly–Disneyland 80 |
+| Au-delà, par km | 1,40 | Beauvais 120, Beauvais–Disneyland 170, Orly–Disneyland 80 |
 | Paris ↔ Orly / CDG / Disneyland | 50 / 60 / 75 | les leurs |
 
 **Jamais écrits dans le code ni sur le serveur par nous** : il les pose. 

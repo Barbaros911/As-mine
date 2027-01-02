@@ -76,7 +76,10 @@
     if(!zone || zone.querySelector('[data-eco="' + eco.cle + '"]')) return;
     var a = document.createElement("article"), d = document.createElement("div");
     a.className = "carte"; a.setAttribute("data-eco", eco.cle);
-    [["h2", "", eco.nom],
+    var van = eco.cle === "van_eco";
+    [["h2", "veh-t", eco.nom],
+     ["p", "", EN ? "Cheaper than the " + (van ? "van" : "berline") + ", on the routes where it is offered."
+                  : "Moins cher que " + (van ? "le van" : "la berline") + ", sur les trajets où l’éco est proposé."],
      ["p", "places", EN ? "Up to " + eco.places + " passengers · " + eco.bagages + " bags" : "Jusqu’à " + eco.places + " passagers · " + eco.bagages + " bagages"],
      ["p", "", (EN ? "From " : "À partir de ") + euros(Math.min.apply(null, eco.grille.tranches.map(function(t){ return t.prix; }).concat(Object.keys(eco.forfaits).map(function(k){ return eco.forfaits[k]; })).filter(Boolean)))]].forEach(function(x){
       var e = document.createElement(x[0]); if(x[1]) e.className = x[1]; e.textContent = x[2]; d.appendChild(e);
