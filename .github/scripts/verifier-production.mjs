@@ -153,6 +153,10 @@ const PAGES = [
   ...["", "traslado-aeropuerto-cdg-paris/", "traslado-aeropuerto-orly-paris/", "traslado-aeropuerto-beauvais-paris/", "traslado-disneyland-paris/"]
     .map((c) => ({ chemin: "es/" + c, quoi: `la page espagnole /es/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/es/${c}">`, robots: "index" })),
+  /* Fabriquées à la construction par construire-grand-public.mjs. */
+  ...["trajets/", "vehicules/", "guides/arrivee-aeroport-paris/", "guides/disneyland-enfants-bagages/", "en/routes/", "en/vehicles/", "en/guides/paris-airport-arrival/", "en/guides/disneyland-with-children/"]
+    .map((c) => ({ chemin: c, quoi: `la page /${c}`, titre: "Elatransfer",
+      marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
   { chemin: "demo/hotel/", quoi: "la d\u00e9mo h\u00f4tel (vue client)", titre: "D\u00e9monstration", espace: "demo",
     marqueur: "html.demo-attente body{visibility:hidden}", robots: "noindex" },
   { chemin: "demo/hotel/reception/", quoi: "la d\u00e9mo h\u00f4tel (vue r\u00e9ception)", titre: "D\u00e9monstration", espace: "demo",

@@ -68,6 +68,22 @@
     return EN ? euros(a) + "–" + euros(b) : euros(a).replace(/\s€$/, "") + " à " + euros(b);
   }
 
+  /* LA CATÉGORIE ÉCONOMIQUE sur la page des véhicules, seulement le jour où
+     le serveur la vend. Rien d'elle n'est écrit dans la page d'ici là.
+     memoire/categorie-eco.md */
+  function ajouterEco(eco){
+    var zone = document.querySelector("[data-vehicules]");
+    if(!zone || zone.querySelector("[data-eco]")) return;
+    var a = document.createElement("article"), d = document.createElement("div");
+    a.className = "carte"; a.setAttribute("data-eco", "");
+    [["h2", "", eco.nom],
+     ["p", "places", EN ? "Up to " + eco.places + " passengers" : "Jusqu’à " + eco.places + " passagers"],
+     ["p", "", (EN ? "From " : "À partir de ") + euros(eco.grille.tranches[0].prix)]].forEach(function(x){
+      var e = document.createElement(x[0]); if(x[1]) e.className = x[1]; e.textContent = x[2]; d.appendChild(e);
+    });
+    a.appendChild(d); zone.insertBefore(a, zone.firstChild);
+  }
+
   var ctrl = window.AbortController ? new AbortController() : null;
   var minuterie = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 4000);
   fetch(SUPABASE_URL + "/rest/v1/grille_publique?select=valeur",
@@ -96,6 +112,7 @@
           if(td.textContent !== texte) td.textContent = texte;
         }
       }
+      if(s.eco) ajouterEco(s.eco);
     })
     .catch(function(){ clearTimeout(minuterie); });
 })();

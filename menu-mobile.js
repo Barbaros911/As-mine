@@ -35,13 +35,14 @@
     fr:[["/transfert-cdg-paris","Roissy-CDG"],["/transfert-orly-paris","Orly"],["/transfert-beauvais-paris","Beauvais"],
         ["/transfert-disneyland-paris","Disneyland"],["/transfert-cdg-orly","CDG ↔ Orly"],
         ["/transfert-gare-paris","Gares"],["/transfert-hotel-paris","Hôtels"],
-        ["/transfert-salons-paris","Salons"],["/chauffeur-a-l-heure-paris","À l'heure"],["/transport-groupes-evenements-paris","Groupes"],["/chauffeur-prive-paris","Chauffeur privé"],["/vtc-autour-de-moi","VTC autour de moi"]],
+        ["/transfert-salons-paris","Salons"],["/chauffeur-a-l-heure-paris","À l'heure"],["/transport-groupes-evenements-paris","Groupes"],["/chauffeur-prive-paris","Chauffeur privé"],["/vtc-autour-de-moi","VTC autour de moi"],
+        ["/trajets/","Tous les trajets"],["/vehicules/","Véhicules"],["/tarifs-transferts-paris","Tous les prix"],["/guide-aeroport-paris-disneyland","Guide"]],
     es:[["/es/traslado-aeropuerto-cdg-paris/","París-CDG"],["/es/traslado-aeropuerto-orly-paris/","Orly"],
         ["/es/traslado-aeropuerto-beauvais-paris/","Beauvais"],["/es/traslado-disneyland-paris/","Disneyland"]],
     en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],["/en/beauvais-airport-transfer-paris/","Beauvais"],
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"],
         ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"],
-        ["/en/paris-transfer-rates/","Rates"],["/en/paris-airport-guide/","Guide"]]
+        ["/en/routes/","All routes"],["/en/vehicles/","Vehicles"],["/en/paris-transfer-rates/","All prices"],["/en/paris-airport-guide/","Airport guide"]]
   };
   function lg(){ var l = document.documentElement.lang; return l === "en" || l === "es" ? l : "fr"; }
   function trouver(s){ return document.querySelector(s); }

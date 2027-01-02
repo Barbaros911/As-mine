@@ -205,7 +205,40 @@
     var acc = v.accueil_centimes;
     if(!(typeof acc === "number" && acc >= 0 && acc <= 10000 && Math.round(acc) === acc)) return null;
     sortie.accueil = acc / 100;
+    var eco = ecoValide(v, sortie, forfaits);
+    if(eco) sortie.eco = eco;
     return sortie;
+  }
+  /* ═══ LA CATÉGORIE ÉCONOMIQUE, ÉTEINTE TANT QU'ELLE N'EST PAS RÉGLÉE ═══
+     2 janvier 2027. « options.eco » de la même ligne du serveur :
+       { "actif":true, "places":4, "tranches_centimes":[…],
+         "au_dela_km_centimes":…, "forfaits":{ "orly":…, "cdg":…, "disney":… } }
+     AUCUN PRIX N'EST ÉCRIT DANS LE SITE : absente, inactive, incomplète ou
+     pas moins chère que la berline PARTOUT, elle n'existe pas, et les deux
+     autres catégories gardent leurs prix (un défaut ici n'emporte jamais la
+     grille). Seul Barbaros la pose, dans Réglages → Tarifs.
+     memoire/categorie-eco.md */
+  var NOM_ECO = "Berline Éco";
+  function ecoValide(v, sortie, forfaits){
+    var e = v.options && v.options.eco, b = sortie.grille.berline;
+    if(!e || e.actif !== true || !b) return null;
+    if(!(typeof e.places === "number" && Math.round(e.places) === e.places && e.places >= 1 && e.places <= 4)) return null;
+    if(!Array.isArray(e.tranches_centimes) || e.tranches_centimes.length !== b.tranches.length) return null;
+    var tranches = [];
+    for(var i = 0; i < b.tranches.length; i++){
+      var p = centimes(e.tranches_centimes[i], 1000000);
+      if(p === null || p >= b.tranches[i].prix || (i > 0 && p < tranches[i-1].prix)) return null;
+      tranches.push({ km:b.tranches[i].km, prix:p });
+    }
+    var auDela = centimes(e.au_dela_km_centimes, 2000);
+    if(auDela === null || auDela > b.auDela) return null;
+    var f = {};
+    var ok = forfaits.every(function(z){
+      var q = centimes((e.forfaits || {})[z.cle], 1000000);
+      f[z.cle] = q;
+      return q !== null && q < sortie.forfaits[z.cle].berline;
+    });
+    return ok ? { nom:NOM_ECO, places:e.places, grille:{ tranches:tranches, auDela:auDela }, forfaits:f } : null;
   }
   /* L'inverse, pour l'admin : les tarifs en vigueur dans le format du serveur. */
   function grilleEnCentimes(tarifs, gammes){
@@ -265,6 +298,7 @@
     prixSitePublic: prixSitePublic,
     grilleValide: grilleValide,
     grilleEnCentimes: grilleEnCentimes,
+    NOM_ECO: NOM_ECO,
     destDuPoint: destDuPoint
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,22 @@
+/* TRAJETS.CSS — ce que les pages grand public ajoutent à landing.css
+   (2 janvier 2027) : le catalogue des trajets et
+   les véhicules. Mêmes variables, aucune couleur nouvelle. */
+.hero-courte{padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(28px,4vw,52px);}
+.hero-courte .sens{grid-template-columns:minmax(0,320px);}
+
+.trajets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin:0;padding:0;list-style:none;}
+.trajets a{display:flex;align-items:center;justify-content:space-between;gap:12px;height:100%;min-height:76px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;text-decoration:none;}
+.trajets a:hover{border-color:var(--cyan);}
+.trajets b{display:block;color:var(--navy);font-size:17px;line-height:1.3;}
+.trajets small{display:block;color:var(--muted);font-size:14px;}
+.trajets .prix-l{flex:none;color:var(--muted);font-size:14px;text-align:right;}
+.trajets .prix-l > span{display:block;line-height:1.6;}
+.nb{color:var(--navy);font-weight:800;white-space:nowrap;}
+
+.vehicules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+.vehicules .carte{padding:0;overflow:hidden;}
+.vehicules img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--fond);}
+.vehicules .carte > div{padding:18px 20px 20px;}
+.vehicules .places{margin:6px 0 2px;color:var(--navy);font-weight:800;}
+.petit{margin:12px 0 0;color:var(--muted);font-size:14px;}
+.vehicules h2{margin:0 0 6px;color:var(--navy);font-size:22px;}

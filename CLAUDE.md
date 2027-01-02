@@ -266,8 +266,9 @@ Histoire : `memoire/prix-toutes-distances.md`.
 
 ## Le tunnel du client
 
-- **Deux gammes**, `berline` et `van` : ces clés ne changent jamais
-  (historique). **Deux langues**, écrites à la main, jamais de
+- **Deux gammes**, `berline` et `van` : ces clés ne changent jamais.
+  **« Berline Éco » (`eco`), prête mais ÉTEINTE** : aucun prix sans lui,
+  jamais chez un hôtel (`memoire/categorie-eco.md`). **Deux langues**, écrites à la main, jamais de
   traduction automatique sur un site où le prix engage ; `data-t` et
   `data-t-aria` se traduisent tous les deux. **Le dictionnaire vit dans
   `textes.js`**, données seules, avant le moteur ; `test-textes.mjs` exige
@@ -781,16 +782,14 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
 `memoire/palette.md`.
 
 - **Regarder le site publié avant de choisir une couleur** : la façade
-  (`application-facade.css`) habille le site public. Une seconde feuille sur
-  le même écran finit par le casser.
+  (`application-facade.css`) habille le site public.
 - **Le logo** est le fichier officiel (`brand-logo.webp`, et sa version
   négative `brand-logo-negatif.webp` sur fond bleu nuit) : jamais redessiné,
   jamais remplacé par une image générée, jamais recoloré sans demande. Les
   icônes se refont **ensemble** (un jeu à moitié changé est pire) ; chaque espace a son manifeste et sa couleur d'icône. Refusés :
   le E seul, toute voiture, roue ou route.
   `memoire/icones-et-logo.md`.
-- **Les photos de l'accueil** : rien ne se supprime dans `photos/` sans lui ;
-  les vignettes publiées sont des copies allégées. La photo est « Paris la
+- **Les photos de l'accueil** : rien ne se supprime dans `photos/` sans lui. La photo est « Paris la
   nuit », un recadrage par écran, un voile local. `memoire/photos-accueil.md`,
   `memoire/bandeau-photo.md`, `memoire/bandeau-accueil.md`.
 - **Une marque, deux espaces** : l'accueil aux voyageurs, l'offre pro sur
@@ -808,19 +807,18 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   aucune disponibilité garantie ; suivi « jusqu'à la prise en charge » (CGV
   art. 2) ; `chiffres.json` éteint faute de source.
   `test-public-centrale.mjs`, `memoire/centrale-et-reseau.md`.
-- **Les cinq services de l'accueil** : une carte qui annonce une adresse mène au
-  formulaire ou à sa page (FR) ; ni emoji, ni pack.
-  `memoire/services-accueil.md`.
+- **Les cinq services de l'accueil** : chaque carte mène au formulaire ou à sa
+  page (FR). `memoire/services-accueil.md`.
 - **Sur ordinateur** : au-delà de 900 px, un menu en haut et plus de barre du
-  bas ; au-delà de 1100 px, le formulaire à gauche sous la promesse ; un seul
-  bouton principal ; jamais un service qu'il ne fait pas. `test-public-ordinateur.mjs`,
+  bas ; au-delà de 1100 px, le formulaire à gauche ; un seul bouton principal.
+  `test-public-ordinateur.mjs`,
   `memoire/ordinateur.md`.
 - **Le formulaire public** : carte bleu nuit, « Estimez le prix » cyan texte
   bleu nuit, aucun bouton dans le bandeau, en-tête bleu nuit avec la version
   négative du logo. « Estimez le prix » reste entier au-dessus de la barre à
-  390×844. **Toujours capturer à 844 px de haut.** `test-public-formulaire.mjs`.
+  390×844, la taille des captures. `test-public-formulaire.mjs`.
 - **La finition** : une échelle de titres, une recette de carte, un seul bouton
-  plein par encart ; pas d'exception « pour ce bloc-là ».
+  plein par encart.
   `test-public-finition.mjs`, `memoire/finition-visuelle.md`.
 - **La marque et Google** : « Elatransfer » en un mot ; l'accueil s'ouvre en
   français ; l'anglais a son adresse `/en/`, le moteur reste unique ; hreflang
@@ -834,6 +832,8 @@ une couleur par sujet, jamais le bleu des boutons (`test-public-icones.mjs`).
   `memoire/seo-indexation.md`.
 - **Pages FR** : liens légaux, barre du pouce, sans commentaire HTML ;
   forfaits serveur (`prix-forfaits.js`). `memoire/pages-acquisition-fr.md`.
+- **Catalogue, véhicules, guides** : fabriqués depuis `grand-public/` ; les prix
+  du catalogue viennent de la page des tarifs. `memoire/grand-public.md`.
 - **Mots-clés** : « VTC » permis en français, espagnol ; jamais
   « taxi » ni « cab » (DGCCRF). Siège enfant : par WhatsApp, téléphone.
   `/es/` : formulaire anglais. `memoire/mots-cles.md`.
