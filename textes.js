@@ -204,7 +204,7 @@
     accueil_gare:"Accueil compris : votre chauffeur vous attend à l'arrivée de votre train, pancarte à votre nom.",
     forfait_public:"Forfait Paris ↔ {{d}} : le même prix partout dans Paris.",
     surclassement:"Surclassement possible, au même prix",
-    photo_credit_eco:"Photos éco : M 93, CC BY 2.0, modifiées",
+    photo_credit_eco:"Photos éco modifiées : Vauxford (CC BY-SA 4.0), M 93 (CC BY 2.0)",
     photo_non_contractuelle:"Photos non contractuelles",
     /* LES NOTIFICATIONS. « notif_ios » n'est pas un message d'erreur : c'est
        la marche à suivre. Sur iPhone, le navigateur ne sait recevoir une
@@ -448,7 +448,7 @@
     accueil_gare:"Meet-and-greet included: your chauffeur waits as your train arrives, with a sign bearing your name.",
     forfait_public:"Paris ↔ {{d}} fixed fare: the same price anywhere in Paris.",
     surclassement:"Upgrade possible, at no extra cost",
-    photo_credit_eco:"Eco photos: M 93, CC BY 2.0, modified",
+    photo_credit_eco:"Eco photos, modified: Vauxford (CC BY-SA 4.0), M 93 (CC BY 2.0)",
     photo_non_contractuelle:"Photos for illustration only",
     notif_titre:"Get notified",
     notif_wa:"You will receive the confirmation on WhatsApp at",

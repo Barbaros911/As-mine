@@ -191,7 +191,7 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
     const pv = () => g.p.locator('.veh-carte[data-cle="van_eco"] .veh-prix').innerText().then(nombre);
     check('les deux écos : quatre gammes dans l\'ordre', (await noms(g.p)).join() === 'Berline Éco,Berline,Van Éco,Van', (await noms(g.p)).join());
     check('chaque éco a sa photo, chargée, et son auteur est cité (CC BY)', await g.p.evaluate(async () => { const l = [...document.querySelectorAll('.veh-carte[data-cle$="eco"] img')]; await Promise.all(l.map(i => i.decode().catch(() => {})));
-      return l.length === 2 && l.every(i => i.naturalWidth === 288) && /CC BY 2\.0/.test(document.getElementById('listeVehicules').textContent); }));
+      return l.length === 2 && l.every(i => i.naturalWidth === 288) && /Vauxford \(CC BY-SA 4\.0\), M 93 \(CC BY 2\.0\)/.test(document.getElementById('listeVehicules').textContent); }));
     check('Van Éco : 81 €', (await pv()) === 81);
     await trajet(g, 21, OPERA, ORLY1);
     check('Van Éco : forfait vide, pas vendu vers Orly, même si la distance a un prix', (await noms(g.p)).join() === 'Berline Éco,Berline,Van', (await noms(g.p)).join());

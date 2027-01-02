@@ -82,15 +82,17 @@ ses propres exigences, à vérifier avant toute promesse).
 ## Les photos (2 janvier 2027)
 
 « Une Toyota Corolla Break, ou bien Peugeot 508 ; et un van, Renault, Ford…
-dans le même style que les photos que j'ai. » Deux vraies photos, trouvées dans
-Open Images (Google), auteur « M 93 », licence **CC BY 2.0** : usage commercial
-permis, auteur et modification à citer, ce que font l'écran des prix et
-`/vehicules/#credits`. **Ne pas retirer ce crédit tant qu'elles servent.**
+dans le même style que les photos que j'ai. » Une première 508 break de 2013 a
+été refusée (« j'ai pas aimé cette photo-là ») : c'est la 508 de 2019 qui reste.
 
-| Fichier | Véhicule | Source |
-|---|---|---|
-| `photos/vehicule-berline-eco.webp` | Peugeot 508 SW (2013) | flickr.com/photos/55391407@N03/9023892735 |
-| `photos/vehicule-van-eco.webp` | Renault Trafic (2013) | flickr.com/photos/55391407@N03/9653172037 |
+| Fichier | Véhicule | Auteur, licence | Source |
+|---|---|---|---|
+| `photos/vehicule-berline-eco.webp` | Peugeot 508 (2019) | Vauxford, CC BY-SA 4.0 | Wikimedia Commons, « 2019 Peugeot 508 GT-Line BlueHDi 1.5 (130 PS) Front.jpg » |
+| `photos/vehicule-van-eco.webp` | Renault Trafic (2013) | M 93, CC BY 2.0 | flickr.com/photos/55391407@N03/9653172037 |
+
+Usage commercial permis, auteur et modification à citer : l'écran des prix et
+`/vehicules/#credits` le font. **Ne pas retirer ce crédit tant qu'elles servent.**
+CC BY-SA : notre version de la 508 reste sous la même licence, le site non.
 
 Détourées, passées en noir, plaque masquée, 508 retournée pour regarder du même
 côté que les autres. Aucune marque n'est nommée au client : elle ne se promet pas.

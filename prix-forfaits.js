@@ -86,8 +86,8 @@
     });
     var img = document.createElement("img");
     img.src = van ? "/photos/vehicule-van-eco.webp" : "/photos/vehicule-berline-eco.webp";
-    img.alt = EN ? (van ? "Dark van, illustrative photo" : "Dark estate car, illustrative photo")
-                 : (van ? "Van sombre, photo d’illustration" : "Voiture break sombre, photo d’illustration");
+    img.alt = EN ? (van ? "Dark van, illustrative photo" : "Dark saloon car, illustrative photo")
+                 : (van ? "Van sombre, photo d’illustration" : "Berline sombre, photo d’illustration");
     img.width = 480; img.height = 320;
     a.appendChild(img); a.appendChild(d); zone.appendChild(a);
     /* LICENCE CC BY : auteur, source, licence et modification, là où la photo se voit. */
@@ -96,12 +96,13 @@
       c = document.createElement("p"); c.id = "credits"; c.className = "petit";
       zone.parentNode.insertBefore(c, zone.nextSibling ? zone.nextSibling.nextSibling : null);
     }
-    c.appendChild(document.createTextNode(c.firstChild ? " · " : (EN ? "Eco photos by M 93, cropped and recoloured: " : "Photos éco de M 93, détourées et recolorées : ")));
+    c.appendChild(document.createTextNode(c.firstChild ? " · " : (EN ? "Eco photos, cropped and recoloured: " : "Photos éco, détourées et recolorées : ")));
     var l = document.createElement("a");
-    l.href = "https://www.flickr.com/photos/55391407@N03/" + (van ? "9653172037" : "9023892735");
-    l.rel = "noopener"; l.textContent = van ? "van" : (EN ? "estate car" : "break"); c.appendChild(l);
+    l.href = van ? "https://www.flickr.com/photos/55391407@N03/9653172037"
+                 : "https://commons.wikimedia.org/wiki/File:2019_Peugeot_508_GT-Line_BlueHDi_1.5_(130_PS)_Front.jpg";
+    l.rel = "noopener"; l.textContent = van ? "van, M 93" : (EN ? "saloon, Vauxford" : "berline, Vauxford"); c.appendChild(l);
     c.appendChild(document.createTextNode(" ("));
-    var q = document.createElement("a"); q.href = "https://creativecommons.org/licenses/by/2.0/"; q.rel = "license noopener"; q.textContent = "CC BY 2.0";
+    var q = document.createElement("a"); q.href = "https://creativecommons.org/licenses/" + (van ? "by/2.0/" : "by-sa/4.0/"); q.rel = "license noopener"; q.textContent = van ? "CC BY 2.0" : "CC BY-SA 4.0";
     c.appendChild(q); c.appendChild(document.createTextNode(")"));
   }
 
