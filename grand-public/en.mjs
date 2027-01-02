@@ -63,13 +63,13 @@ export const pages = [
   nom: "Vehicles", surtitre: "Our vehicles", h1: "Berline or van: which one do you need?",
   lead: "“Berline” is French for a saloon car, or sedan. Count your people, then your suitcases. The vehicle is yours alone: nobody else gets in along the way.",
   resa: "", wa: "Hello Elatransfer, I am not sure whether I need a berline or a van.",
-  fiches: { berline: ["Berline (saloon car)", "For one traveller, a couple or a small family.", "/photos/vehicule-berline.webp", "Dark saloon car, illustrative photo"],
-    van: ["Van", "For a family, a group, or a lot of luggage.", "/photos/vehicule-van.webp", "Dark van, illustrative photo"],
-    jusqua: "Up to {n} passengers", note: "Photos are illustrative: neither the make nor the model is guaranteed.", des: "From" },
+  fiches: { berline: ["Berline (saloon car)", "For one traveller, a couple or a small family.", "/photos/vehicule-berline.webp", "Dark saloon car, illustrative photo", 3],
+    van: ["Van", "For a family, a group, or a lot of luggage.", "/photos/vehicule-van.webp", "Dark van, illustrative photo", 8],
+    jusqua: "Up to {n} passengers · {b} bags", note: "Photos are illustrative: neither the make nor the model is guaranteed.", des: "From" },
   blocs: [
     { h: "Three questions to decide", intro: "", cartes: [
       ["How many of you?", "Up to 4, a berline is fine. For 5 to 7, you need the van. A baby counts as a passenger."],
-      ["How many suitcases?", "Four adults with four large suitcases is too much for many saloon boots. Take the van, even for four."],
+      ["How many suitcases?", "Allow 3 bags in a berline and 8 in a van. Four adults with four large suitcases should take the van."],
       ["Anything bulky?", "Double pushchair, folding wheelchair, skis, an instrument: write it in the “Note” field of the form. We check with the chauffeur before confirming."]] },
     { h: "What exactly are you booking?", intro: "A capacity and a level of service, not a model.", cartes: [
       ["Guaranteed", "The number of seats in the category you chose, at the price shown."],
@@ -78,7 +78,7 @@ export const pages = [
     { h: "Child seats", intro: "A baby seat or a booster is free of charge, on request: tell us the children’s ages on WhatsApp or by phone as soon as you book, so that we look for a chauffeur who has one.", cartes: [] },
   ],
   faqs: [
-    ["How many suitcases fit in a berline?", "It depends on the chauffeur’s car, and we would rather not quote a number we cannot keep. Enter your bags in the form, from 0 to 9; if in doubt, take the van or ask us."],
+    ["How many suitcases fit in a berline?", "Allow 3 bags in a berline and 8 in a van. That is a guide: it depends on the size of your suitcases. Enter your bags in the form, from 0 to 9; if in doubt, take the van or ask us."],
     ["There are eight of us. What should we do?", "Send your request with the real number of passengers. We arrange several vehicles and confirm the price before you commit to anything."],
     ["Will we share the ride with strangers?", "No. This is not a shuttle: the vehicle is reserved for your party."]],
   communes: [5] },

@@ -148,6 +148,7 @@
     var f = forfaitEntre(tarifs.forfaits, depart, arrivee);
     var base = (f && typeof f.prix[g.cle] === "number") ? f.prix[g.cle]
              : prixTranches(tarifs.grille[g.cle], km);
+    if(base === null) return null; /* l'éco n'est pas proposée sur cette distance */
     return base + (accueilAuDepart(depart) ? tarifs.accueil : 0);
   }
 
@@ -214,9 +215,11 @@
        { "actif":true, "places":4, "tranches_centimes":[…],
          "au_dela_km_centimes":…, "forfaits":{ "orly":…, "cdg":…, "disney":… } }
      AUCUN PRIX N'EST ÉCRIT DANS LE SITE : absente, inactive, incomplète ou
-     pas moins chère que la berline PARTOUT, elle n'existe pas, et les deux
-     autres catégories gardent leurs prix (un défaut ici n'emporte jamais la
-     grille). Seul Barbaros la pose, dans Réglages → Tarifs.
+     pas moins chère que la berline là où elle est vendue, elle n'existe pas,
+     et les deux autres catégories gardent leurs prix (un défaut ici
+     n'emporte jamais la grille). UNE TRANCHE PEUT VALOIR null : l'éco n'est
+     pas proposée à cette distance. Jamais la dernière, d'où l'on compte
+     les kilomètres suivants. Seul Barbaros la pose, dans Réglages → Tarifs.
      memoire/categorie-eco.md */
   var NOM_ECO = "Berline Éco";
   function ecoValide(v, sortie, forfaits){
@@ -224,10 +227,12 @@
     if(!e || e.actif !== true || !b) return null;
     if(!(typeof e.places === "number" && Math.round(e.places) === e.places && e.places >= 1 && e.places <= 4)) return null;
     if(!Array.isArray(e.tranches_centimes) || e.tranches_centimes.length !== b.tranches.length) return null;
-    var tranches = [];
+    var tranches = [], avant = 0;
     for(var i = 0; i < b.tranches.length; i++){
-      var p = centimes(e.tranches_centimes[i], 1000000);
-      if(p === null || p >= b.tranches[i].prix || (i > 0 && p < tranches[i-1].prix)) return null;
+      var vide = e.tranches_centimes[i] === null && i < b.tranches.length - 1;
+      var p = vide ? null : centimes(e.tranches_centimes[i], 1000000);
+      if(!vide && (p === null || p >= b.tranches[i].prix || p < avant)) return null;
+      if(!vide) avant = p;
       tranches.push({ km:b.tranches[i].km, prix:p });
     }
     var auDela = centimes(e.au_dela_km_centimes, 2000);

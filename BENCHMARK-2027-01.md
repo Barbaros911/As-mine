@@ -26,7 +26,7 @@ Elatransfer : le code et le site construit.
 | 3. Trajets | catalogue avec durées | CDG, Orly, Beauvais, Montparnasse, Disneyland | 🟡 trois aéroports, une page Disneyland | 🔵 cinq trajets · 🟢 catalogue |
 | 4. Prix visibles | page publique | sur chaque page, un prix par véhicule | 🟡 trois pages FR | 🔵 page tarifs FR et EN |
 | 5. Véhicules | cinq catégories, photos | cinq, avec un modèle « ou similaire » | 🟡 une question fréquente | 🟢 page véhicules · 🟢 troisième catégorie, **éteinte** |
-| 6. Capacité, bagages | passagers et bagages chiffrés | **valises et bagages cabine chiffrés**, tailles données | 🟡 passagers seulement | 🟡 conseils ; **aucun chiffre de valises, personne ne l'a validé** |
+| 6. Capacité, bagages | passagers et bagages chiffrés | **valises et bagages cabine chiffrés**, tailles données | 🟡 passagers seulement | ✅ 3 bagages en berline, 8 en van, donnés comme un repère |
 | 7. Réservation | formulaire, prix, 24 h d'annulation | acompte de 40 % ou total en ligne, puis confirmation ; annulation 24 h avant | ✅ prix avant envoi, sans acompte | 🟢 départs Paris et gare du Nord préparés |
 | 8. Réassurance | 4,8/5 et « 10 000+ » courses **déclarés par eux** | licence, registre, 4,9/5 Google (46) et 4,8/5 Tripadvisor (62) **relevés datés** | ❌ ni SIRET ni note affichée | ❌ **dépend de Barbaros** ; 🟢 guide « reconnaître votre vrai chauffeur » |
 | 9. Contenu touristique | guide CDG–Disneyland | excursions, onze langues | ❌ | 🔵 guide des transports · 🟢 guide arrivée, guide famille |
@@ -77,8 +77,8 @@ enfant gratuits. Le dire comme une exclusivité serait faux.
 | Choix du véhicule flou | page véhicules FR et EN | P2 | places et prix de départ du serveur, rien de promis sur le modèle | fait |
 | Départs Paris et gare du Nord non préparés | formulaire prérempli | P2 | arrivée posée, aucune adresse choisie à la place du client | fait |
 | Guides absents | arrivée, famille | P3 | contenu propre, jumeau anglais, liens vers les trajets | fait |
-| Pas d'entrée de gamme (les deux en ont une, à 3 places) | catégorie éco réglable | P2 | éteinte par défaut, moins chère partout, 45 contrôles | fait, **à décider** |
-| Bagages non chiffrés | nombre de valises par véhicule | P2 | chiffres donnés par Barbaros, tenus par les chauffeurs | attend Barbaros |
+| Pas d'entrée de gamme (les deux en ont une, à 3 places) | catégorie éco réglable | P2 | éteinte par défaut, moins chère partout où elle est vendue, 49 contrôles | fait, **à allumer par Barbaros** |
+| Bagages non chiffrés | nombre de valises par véhicule | P2 | alignés sur Odyssée à sa demande (2/01), à faire tenir par les chauffeurs | fait |
 | Éditeur anonyme | SIRET et identité | **P1** | mentions légales complètes | attend Barbaros |
 | Pas de note affichée | relevé Google vérifié dans `avis-google.json` | P2 | note et date réelles, jamais arrondies | attend Barbaros |
 | Beauvais très au-dessus du marché | revoir ou assumer | P2 | décision écrite, CGV relues si ça change | attend Barbaros |

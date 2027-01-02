@@ -15,7 +15,10 @@ nom de travail (`NOM_ECO`, `prix.js`).
 colonne est du JSON et la vue la rend déjà. Décochée, elle n'est pas envoyée
 du tout : la vue est lisible par tous, un brouillon le serait aussi.
 
-`ecoValide()` (`prix.js`) la refuse si une case manque, ou si UN prix n'est pas
+**Une distance peut rester vide (`null`) : l'éco n'y est pas proposée.** Jamais
+la dernière.
+
+`ecoValide()` (`prix.js`) la refuse si une autre case manque, ou si UN prix n'est pas
 sous celui de la berline. Un défaut ici n'emporte jamais la grille : les deux
 autres catégories gardent leurs prix.
 
@@ -44,8 +47,25 @@ autres catégories gardent leurs prix.
    fréquente n° 5 (« Une berline de 4 places, ou un van ») est à compléter.
 3. Remplir les prix, cocher, enregistrer, réserver une course d'essai.
 
-## Ce que Barbaros doit décider avant
+## Les prix voulus par Barbaros (2 janvier 2027)
 
-Le nom ; les dix nombres ; 3 ou 4 passagers ; les bagages annoncés ; quels
-chauffeurs la font, et avec quel véhicule (le VTC a ses propres exigences de
-véhicule, à vérifier avant toute promesse) ; une photo.
+« Tu fais les mêmes prix » qu'Odyssey Transfer pour l'éco, Beauvais compris ;
+4 places, 3 bagages. Leur page des tarifs, lue ce jour : Orly 50, CDG → Paris
+60 (55 au retour), Disneyland 75, CDG–Disneyland 69, Orly–Disneyland 79,
+Beauvais 120, Beauvais–Disneyland 169, Paris–Paris 40.
+
+| Case de l'admin | À écrire | Ce que ça donne |
+|---|---|---|
+| Passagers, au plus | 4 | |
+| Jusqu'à 12 / 22 / 27 km | **vide** | leur éco y est au prix de notre berline, ou plus chère |
+| Jusqu'à 32 km | 65 | Noisy-le-Grand – CDG : 65 chez eux |
+| Jusqu'à 42 km | 69 | CDG – Disneyland : 69 chez eux |
+| Au-delà, par km | 1,35 | Beauvais 120, Beauvais–Disneyland 170, Orly–Disneyland 80 |
+| Paris ↔ Orly / CDG / Disneyland | 50 / 60 / 75 | les leurs |
+
+**Jamais écrits dans le code ni sur le serveur par nous** : il les pose. « Van
+Éco » a été évoqué, pas construit : leur van éco vers Orly est à 80, comme le
+nôtre.
+
+Reste à décider : quels chauffeurs la font, et avec quel véhicule (le VTC a
+ses propres exigences, à vérifier avant toute promesse) ; une photo.

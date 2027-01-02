@@ -36,6 +36,8 @@ const SOURCE = { ...FICHIER, afficher: true };
 const PAGES = ['index.html', 'transfert-cdg-paris.html', 'transfert-orly-paris.html', 'transfert-disneyland-paris.html', 'tarifs-transferts-paris.html', 'guide-aeroport-paris-disneyland.html', 'transfert-cdg-disneyland.html', 'transfert-orly-disneyland.html', 'transfert-paris-disneyland.html', 'transfert-beauvais-disneyland.html', 'transfert-gare-du-nord-disneyland.html', 'transfert-cdg-orly.html', 'transfert-beauvais-paris.html', 'transfert-gare-paris.html', 'transfert-hotel-paris.html', 'transfert-salons-paris.html', 'chauffeur-a-l-heure-paris.html', 'transport-groupes-evenements-paris.html', 'vtc-autour-de-moi.html', 'chauffeur-prive-paris.html',
   'professionnels/index.html', 'en/index.html', ...fs.readdirSync('en', { withFileTypes: true })
     .filter(e => e.isDirectory()).map(e => `en/${e.name}/index.html`)];
+/* Le catalogue, les véhicules et les guides n'existent qu'une fois construits. */
+const CONSTRUITES = [...['fr', 'en'].flatMap(l => [...fs.readFileSync(`grand-public/${l}.mjs`, 'utf8').matchAll(/chemin: "\/([^"]+)"/g)].map(m => m[1] + 'index.html'))];
 const plusJours = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
 // ─── 1. Le fichier lui-même ─────────────────────────────────────────────
@@ -86,8 +88,8 @@ check('les pages des huit langues : un lien vers Google, sans note ni nombre', e
 const avec = Object.keys(notes).filter(f => notes[f] > 0 && !enLangue(f)).sort();
 if (jAuj.ok || lienSeul) {
   const quoi = jAuj.ok ? 'la note' : 'le lien seul';
-  check(`${quoi} est posé(e) sur les pages prévues, une fois chacune`, PAGES.every(f => notes[f] === 1), PAGES.filter(f => notes[f] !== 1).join(', '));
-  check('et sur aucune autre (hôtel, réception, admin, démo)', avec.length === PAGES.length, avec.filter(f => !PAGES.includes(f)).join(', '));
+  check(`${quoi} est posé(e) sur les pages prévues, une fois chacune`, [...PAGES, ...CONSTRUITES].every(f => notes[f] === 1), [...PAGES, ...CONSTRUITES].filter(f => notes[f] !== 1).join(', '));
+  check('et sur aucune autre (hôtel, réception, admin, démo)', avec.length === PAGES.length + CONSTRUITES.length, avec.filter(f => !PAGES.includes(f) && !CONSTRUITES.includes(f)).join(', '));
   if (lienSeul) {
     // Ce qui vieillit ne doit pas paraître : ni chiffre, ni étoile, ni date.
     const avecChiffre = avec.filter(f => (fs.readFileSync(path.join('site', f), 'utf8').match(/<p class="note-google"[^>]*>[\s\S]*?<\/p>/g) || [])

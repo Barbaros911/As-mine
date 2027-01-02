@@ -75,7 +75,7 @@ function page(lg, L, p) {
   if (p.fiches) tete = `
     <section class="bloc" aria-label="${attr(M.vehicules)}">
       <div class="vehicules" data-vehicules>${C.GAMMES.map((g) => { const f = p.fiches[g.cle]; if (!f) stop(`${p.chemin} : pas de fiche pour ${g.cle}`);
-        return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places)}</p><p>${p.fiches.des} ${prixDe('data-km="1"', g.cle, euros(R.prixTranches(C.GRILLE_PUBLIQUE[g.cle], 1), lg))}</p></div></article>`; }).join("")}</div>
+        return `<article class="carte"><img src="${f[2]}" alt="${attr(f[3])}" width="480" height="320"><div><h2 class="veh-t">${f[0]}</h2><p>${f[1]}</p><p class="places">${p.fiches.jusqua.replace("{n}", g.places).replace("{b}", f[4])}</p><p>${p.fiches.des} ${prixDe('data-km="1"', g.cle, euros(R.prixTranches(C.GRILLE_PUBLIQUE[g.cle], 1), lg))}</p></div></article>`; }).join("")}</div>
       <p class="petit">${p.fiches.note}</p>
     </section>`;
 

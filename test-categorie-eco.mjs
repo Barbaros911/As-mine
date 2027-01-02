@@ -132,6 +132,7 @@ try {
   const refusees = { 'absente':structuredClone(GRILLE), 'inactive':avec({ actif:false }), 'sans prix au km':avec({ au_dela_km_centimes:null }),
     'au prix de la berline sur une tranche':avec({ tranches_centimes:[3100,4100,6000,6100,8100] }),
     'plus chère vers Disneyland':avec({ forfaits:{ orly:6100, cdg:7100, disney:9500 } }),
+    'sans prix sur la dernière distance':avec({ tranches_centimes:[3100,4100,5100,6100,null] }),
     'avec cinq places':avec({ places:5 }) };
   for (const [nom, g] of Object.entries(refusees)) {
     const c = await client(g), r = await trajet(c, 25, JUVISY, VERSAILLES);
@@ -170,6 +171,17 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
     check('quatre passagers : l\'éco à trois places n\'est pas proposée', (await noms(g.p)).join() === 'Berline,Van', (await noms(g.p)).join());
     await g.ctx.close(); }
 
+  /* 2 bis. Une distance laissée vide : pas d'éco là, et seulement là. */
+  const TROUEE = avec({ tranches_centimes:[null,null,null,6100,8100] });
+  { const g = await client(TROUEE);
+    let t = await trajet(g, 25, JUVISY, VERSAILLES);
+    check('distance vide : deux gammes, et aucun prix à zéro', (await noms(g.p)).join() === 'Berline,Van' && t.berline === 60);
+    await trajet(g, 30, JUVISY, VERSAILLES);
+    check('distance remplie : l\'éco revient, à 61 €', nombre(await g.p.locator('.veh-carte[data-cle="eco"] .veh-prix').innerText()) === 61);
+    await trajet(g, 13, OPERA, ORLY1);
+    check('forfait : vendu même quand la distance est vide', nombre(await g.p.locator('.veh-carte[data-cle="eco"] .veh-prix').innerText()) === 61);
+    await g.ctx.close(); }
+
   /* 3. La page des véhicules l'annonce le jour où elle se vend, pas avant. */
   for (const [g, n] of [[avec(), 1], [GRILLE, 0]]) {
     const v = await client(g, '/vehicules/');
@@ -196,6 +208,7 @@ const bac = { console }; bac.window = bac; vm.runInNewContext(readFileSync('inta
     check('dépôt : éco refusée au-delà de ses places', await ici(avec()).ecoRefusee('', 4) === true);
     check('dépôt : éco acceptée sinon, et si la lecture tombe', await ici(avec()).ecoRefusee('', 3) === false && await f(async () => { throw new Error('panne'); }).ecoRefusee('', 2) === false);
     check('dépôt : le plancher est celui de l\'éco (51 €), la berline garde le sien (60 €)', ici(avec()).plancherGrille(avec(), 'eco', 25) === 51 && ici(avec()).plancherGrille(avec(), 'berline', 25) === 60);
+    check('dépôt : distance vide, le plancher est le plus petit prix encore possible', ici(avec()).plancherGrille(TROUEE, 'eco', 13) === 61 && ici(avec()).plancherGrille(TROUEE, 'eco', 60) === 110 && ici(avec()).plancherGrille(TROUEE, 'berline', 13) === 50, String([13,60].map(k => ici(avec()).plancherGrille(TROUEE, 'eco', k))));
     check('dépôt : la fonction appelle bien ce contrôle', /vehiculeCle==="eco"&&await ecoRefusee\(provenanceCle,passagers\)/.test(ts)); }
 
   /* 6. L'admin : aucune suggestion, une porte, un enregistrement. */

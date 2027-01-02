@@ -77,8 +77,8 @@
     var a = document.createElement("article"), d = document.createElement("div");
     a.className = "carte"; a.setAttribute("data-eco", "");
     [["h2", "", eco.nom],
-     ["p", "places", EN ? "Up to " + eco.places + " passengers" : "Jusqu’à " + eco.places + " passagers"],
-     ["p", "", (EN ? "From " : "À partir de ") + euros(eco.grille.tranches[0].prix)]].forEach(function(x){
+     ["p", "places", EN ? "Up to " + eco.places + " passengers · 3 bags" : "Jusqu’à " + eco.places + " passagers · 3 bagages"],
+     ["p", "", (EN ? "From " : "À partir de ") + euros(Math.min.apply(null, eco.grille.tranches.map(function(t){ return t.prix; }).concat(Object.keys(eco.forfaits).map(function(k){ return eco.forfaits[k]; })).filter(Boolean)))]].forEach(function(x){
       var e = document.createElement(x[0]); if(x[1]) e.className = x[1]; e.textContent = x[2]; d.appendChild(e);
     });
     a.appendChild(d); zone.insertBefore(a, zone.firstChild);

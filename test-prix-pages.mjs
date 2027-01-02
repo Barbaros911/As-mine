@@ -174,7 +174,7 @@ for (const page of ITINERAIRES) {
     }
     const reserver = [...h.matchAll(/href="([^"]+)" data-mesure="reserver"/g)].map(m => new URLSearchParams(m[1].replace(/&amp;/g, '&').slice(2)));
     check(`${nom} : chaque bouton pré-remplit ce trajet, ou laisse choisir le départ`, reserver.length >= 2 && reserver.every(q =>
-      forfait ? !q.has('aeroport') : q.get('aeroport') === depart && q.get('vers') === 'disneyland' && ['depart', 'arrivee'].includes(q.get('sens'))), reserver.map(String).join(' | '));
+      forfait ? q.get('aeroport') === depart && q.get('vers') === 'disneyland' : q.get('aeroport') === depart && q.get('vers') === 'disneyland' && ['depart', 'arrivee'].includes(q.get('sens'))), reserver.map(String).join(' | '));
   }
 }
 /* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027) : chaque montant au

@@ -68,13 +68,13 @@ export const pages = [
   nom: "Véhicules", surtitre: "Nos véhicules", h1: "Berline ou van : lequel vous faut-il ?",
   lead: "Comptez les personnes, puis les valises. Le véhicule est pour vous seuls : personne d’autre ne monte en route.",
   resa: "", wa: "Bonjour Elatransfer, j’hésite entre une berline et un van pour mon trajet.",
-  fiches: { berline: ["Berline", "Pour une personne seule, un couple ou une petite famille.", "/photos/vehicule-berline.webp", "Voiture berline sombre, photo d’illustration"],
-    van: ["Van", "Pour une famille, un groupe, ou quand les valises sont nombreuses.", "/photos/vehicule-van.webp", "Van sombre, photo d’illustration"],
-    jusqua: "Jusqu’à {n} passagers", note: "Photos non contractuelles : ni la marque ni le modèle ne sont garantis.", des: "À partir de" },
+  fiches: { berline: ["Berline", "Pour une personne seule, un couple ou une petite famille.", "/photos/vehicule-berline.webp", "Voiture berline sombre, photo d’illustration", 3],
+    van: ["Van", "Pour une famille, un groupe, ou quand les valises sont nombreuses.", "/photos/vehicule-van.webp", "Van sombre, photo d’illustration", 8],
+    jusqua: "Jusqu’à {n} passagers · {b} bagages", note: "Photos non contractuelles : ni la marque ni le modèle ne sont garantis.", des: "À partir de" },
   blocs: [
     { h: "Trois questions pour choisir", intro: "", cartes: [
       ["Combien êtes-vous ?", "Jusqu’à 4, la berline convient. De 5 à 7, il faut le van. Un bébé compte comme un passager."],
-      ["Combien de valises ?", "Quatre adultes avec quatre grandes valises, c’est trop pour beaucoup de coffres de berline. Dans ce cas, prenez le van, même à quatre."],
+      ["Combien de valises ?", "Comptez 3 bagages dans une berline, 8 dans un van. Quatre adultes avec quatre grandes valises : prenez le van."],
       ["Quelque chose d’encombrant ?", "Poussette double, fauteuil roulant pliant, skis, instrument : écrivez-le dans le champ « Note » du formulaire. Nous vérifions avec le chauffeur avant de confirmer."]] },
     { h: "Ce que vous réservez exactement", intro: "Une capacité et un niveau de service, pas un modèle.", cartes: [
       ["Garanti", "Le nombre de places de la catégorie choisie, au prix annoncé."],
@@ -83,7 +83,7 @@ export const pages = [
     { h: "Sièges enfant", intro: "Siège bébé ou rehausseur gratuit, sur demande : donnez l’âge des enfants par WhatsApp ou par téléphone dès la réservation, pour que nous cherchions un chauffeur équipé.", cartes: [] },
   ],
   faqs: [
-    ["Combien de valises entrent dans une berline ?", "Cela dépend du véhicule du chauffeur : nous n’annonçons pas de chiffre que nous ne pourrions pas tenir. Déclarez vos bagages, de 0 à 9 dans le formulaire ; en cas de doute, prenez le van ou demandez-nous."],
+    ["Combien de valises entrent dans une berline ?", "Comptez 3 bagages dans une berline et 8 dans un van. C’est un repère : tout dépend de la taille des valises. Déclarez vos bagages, de 0 à 9 dans le formulaire ; en cas de doute, prenez le van ou demandez-nous."],
     ["Nous sommes huit, que faire ?", "Envoyez votre demande avec le nombre réel de passagers. Nous organisons plusieurs véhicules et vous confirmons le tarif avant tout engagement."],
     ["Peut-on voyager à côté d’inconnus ?", "Non. Ce n’est pas une navette : le véhicule est réservé à votre groupe."]],
   communes: [5] },

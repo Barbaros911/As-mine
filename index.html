@@ -2754,7 +2754,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
          « href » : sans script, ils descendent quand même au bloc. -->
     <nav class="entete-nav" aria-label="Navigation principale" data-t-aria="nav_aria">
       <a class="entete-lien" href="#services" data-ecran="ecran-accueil" data-onglet="accueil" data-defiler="services" data-t="nav_services">Services</a>
-      <a class="entete-lien" href="/trajets/" data-t="nav_trajets_prix">Trajets et tarifs</a>
+      <a class="entete-lien" href="/trajets/" data-t="nav_trajets_prix">Trajets</a>
       <a class="entete-lien" href="/professionnels/" data-t="nav_pros">Professionnels</a>
       <a class="entete-lien" href="#questions" data-ecran="ecran-accueil" data-onglet="accueil" data-defiler="questions" data-t="nav_questions">Questions</a>
       <details class="entete-menu" data-onglets="courses trajets">
@@ -4892,7 +4892,7 @@ body.exploitant #panneauPapiers{margin:14px 20px 0;}
       <p class="bloc-note">Le prix que voit un client sur le site : un forfait entre Paris (20 arrondissements) et Orly, Roissy-CDG ou Disneyland ; sinon la tranche de sa distance, puis le prix par km au-delà de la dernière. L'accueil s'ajoute quand on prend le client à un aéroport ou à une grande gare. Les pages des hôtels ne changent pas.</p>
       <div id="tarifGrille" class="forfaits-grille"></div>
       <h3 class="bloc-titre" style="margin-top:18px">Catégorie économique — « Berline Éco »</h3>
-      <p class="bloc-note">Site public seulement, jamais sur les pages des hôtels. Tant que la case est décochée, aucun client ne la voit. Chaque prix doit être plus bas que celui de la berline.</p>
+      <p class="bloc-note">Site public seulement, jamais sur les pages des hôtels. Tant que la case est décochée, aucun client ne la voit. Chaque prix doit être plus bas que celui de la berline. Une distance laissée vide : la Berline Éco n'y est pas proposée (jamais la dernière).</p>
       <label class="eco-case"><input type="checkbox" id="ecoActif"> Vendre la Berline Éco sur le site</label>
       <div id="tarifEco" class="forfaits-grille" hidden></div>
       <button class="bouton" type="button" id="btnGrilleEnregistrer">
@@ -9775,6 +9775,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       : gammesVendues().filter(function(g){ return g.places >= pax; });
     offre.forEach(function(g){
       var p = prixGamme(g);
+      if(p === null) return; /* l'éco, sur une distance où elle n'est pas vendue */
       var b = document.createElement("button");
       b.type = "button";
       b.className = "veh-carte";
@@ -17757,7 +17758,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     zf.appendChild(ligneCc(["Accueil (aéroport, grande gare)", "+" + eurosRond(ACCUEIL_EUR), "+" + eurosRond(ACCUEIL_EUR)]));
     if(GAMME_ECO){
       zf.appendChild(ligneCc([GAMME_ECO.nom, "Prix", ""], "cc-tete"));
-      GRILLE_PUBLIQUE.eco.tranches.forEach(function(tr){ zf.appendChild(ligneCc(["Jusqu'à " + tr.km + " km", eurosRond(tr.prix), ""])); });
+      GRILLE_PUBLIQUE.eco.tranches.forEach(function(tr){ zf.appendChild(ligneCc(["Jusqu'à " + tr.km + " km", tr.prix === null ? "pas proposée" : eurosRond(tr.prix), ""])); });
       zf.appendChild(ligneCc(["Au-delà, par km", euros(GRILLE_PUBLIQUE.eco.auDela), ""]));
       FORFAITS_PUBLICS.forEach(function(z){ zf.appendChild(ligneCc(["Paris ↔ " + z.nom, eurosRond(z.prix.eco), ""])); });
     }
@@ -18599,7 +18600,9 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     var f = {}, cent = function(id){ return Math.round(lireCaseGrille(id) * 100); };
     FORFAITS_PUBLICS.forEach(function(z){ f[z.cle] = cent("eco_forfait_" + z.cle); });
     return { actif:true, places:lireCaseGrille("eco_places"), forfaits:f, au_dela_km_centimes:cent("eco_audela"),
-             tranches_centimes:GRILLE_PUBLIQUE.berline.tranches.map(function(tr, i){ return cent("eco_" + i); }) };
+             /* Une case de distance VIDE : l'éco n'est pas proposée là. */
+             tranches_centimes:GRILLE_PUBLIQUE.berline.tranches.map(function(tr, i){
+               var c = cent("eco_" + i); return isNaN(c) ? null : c; }) };
   }
   /* « 2,50 » comme « 2.50 » : un clavier français tape une virgule. Une
      case vide ou illisible rend NaN, que « grilleValide » refuse. */
@@ -18762,7 +18765,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
       return;
     }
     if(valeur.options && !grilleValide(valeur).eco){
-      direGrille("Berline Éco à corriger : chaque case remplie, 1 à 4 passagers, et chaque prix plus bas que celui de la berline. Rien n'a été enregistré.", true);
+      direGrille("Berline Éco à corriger : 1 à 4 passagers, chaque prix plus bas que celui de la berline, et toutes les cases remplies sauf les courtes distances où elle n'est pas vendue. Rien n'a été enregistré.", true);
       return;
     }
     direGrille("Enregistrement…", false);
@@ -18992,7 +18995,7 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
     var limites = GRILLE_PUBLIQUE.berline.tranches.map(function(tr){ return tr.km; }).join(" / ");
     e.textContent = gammesVendues().map(function(g){
       var o = GRILLE_PUBLIQUE[g.cle];
-      return g.nom + " " + o.tranches.map(function(tr){ return tr.prix; }).join(" / ")
+      return g.nom + " " + o.tranches.map(function(tr){ return tr.prix === null ? "—" : tr.prix; }).join(" / ")
              + " € jusqu'à " + limites + " km, puis +" + euros(o.auDela) + "/km";
     }).join(" · ") + " · Forfaits Paris ↔ " + FORFAITS_PUBLICS.map(function(z){
       return z.nom + " " + gammesVendues().map(function(g){ return z.prix[g.cle]; }).join(" / ") + " €";
@@ -19093,13 +19096,13 @@ if(!window.ELA_CONFIG) throw new Error("config.js n'est pas chargé");
            La majoration de nuit et de week-end a été retirée en septembre
            2026 — il n'y a plus d'heure à consulter ici. */
         var p = prixSitePublic(gamme, it.km, a, b);
-        document.getElementById("crPrix").value = p;
+        document.getElementById("crPrix").value = p === null ? "" : p;
         crMesure = { depart:a, arrivee:b, km:it.km, estime:!!it.estime, source:it.source || "" };
         dire(a.label + " → " + b.label + " · "
              + (it.estime ? "≈ " : "")
              + it.km.toLocaleString("fr-FR",{maximumFractionDigits:1}) + " km · "
              + gamme.nom
-             + " → " + eurosFR(p) + (it.estime ? " (distance estimée)" : "")
+             + " → " + (p === null ? "pas proposée à cette distance, choisissez la berline" : eurosFR(p)) + (it.estime ? " (distance estimée)" : "")
              + (forfaitEntre(a, b) ? " — forfait Paris ↔ " + forfaitEntre(a, b).nom : "")
              + (accueilAuDepart(a) ? " — accueil pancarte compris" + (ACCUEIL_EUR > 0 ? " (" + eurosFR(ACCUEIL_EUR) + ")" : "") : "")
              /* Un lieu pris d'office doit se voir : « Ibis » a des dizaines
