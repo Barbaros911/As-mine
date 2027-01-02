@@ -90,7 +90,7 @@
     { de:"paris", vers:"paris", berline:40, van:55 },
     { de:"paris", vers:"orly", deuxSens:true, berline:50, van:80 },
     { de:"paris", vers:"cdg", berline:55, van:90 },
-    { de:"cdg", vers:"paris", berline:60, van:90 },
+    { de:"cdg", vers:"paris", berline:69, van:90 },
     { de:"paris", vers:"disney", deuxSens:true, berline:75, van:110 },
     { de:"paris", vers:"beauvais", deuxSens:true, berline:120, van:200 },
     { de:"cdg", vers:"orly", deuxSens:true, berline:75, van:110 },

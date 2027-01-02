@@ -24,7 +24,7 @@ const L = { paris: com('Paris', '75001', 48.8583, 2.3470), paris16: com('Paris',
 const [B, V] = C.GAMMES_ECO;
 /* de, vers, distance, Berline Éco, Van Éco ; null = la catégorie ne se montre pas. */
 for (const [de, vers, km, b, v] of [
-  ['cdg', 'paris', 33.4, 60, 90], ['paris', 'cdg', 32, 55, 90], ['orly', 'paris', 16.6, 50, null], ['paris', 'orly', 18.8, 50, null],
+  ['cdg', 'paris', 33.4, 69, 90], ['paris', 'cdg', 32, 55, 90], ['orly', 'paris', 16.6, 50, null], ['paris', 'orly', 18.8, 50, null],
   ['disney', 'paris', 42, 75, 110], ['paris', 'disney', 42, 75, 110], ['cdg', 'disney', 37.9, 69, 95], ['disney', 'cdg', 33, 69, 95],
   ['orly', 'disney', 49.6, 79, 119], ['disney', 'orly', 48, 79, 119], ['cdg', 'orly', 41, 75, 110], ['orly', 'cdg', 41, 75, 110],
   ['beauvais', 'paris', 87.6, 120, 200], ['paris', 'beauvais', 86, 120, 200], ['beauvais', 'disney', 125, 169, 200], ['cdg', 'beauvais', 88, 150, 209],
