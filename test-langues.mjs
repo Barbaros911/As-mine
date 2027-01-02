@@ -107,6 +107,10 @@ for (const L of langues) for (const s of [L.c.questions[3][1], L.p.disneyland.ca
 for (const page of PAGES) { const a = versions(langues, page).find(v => v[0] === 'es')[1], h = lireFichier(a);
   check(`${a} : hreflang vers chaque version, une fois`, versions(langues, page).every(([c, v]) => h.split(`hreflang="${c}" href="https://elatransfer.com${v}"`).length === 2));
   check(`${a} : dans le plan du site, une seule fois`, plan.split(`<loc>https://elatransfer.com${a}</loc>`).length === 2); }
+/* Un hreflang parle à Google ; un visiteur, lui, a besoin d'un vrai lien. */
+for (const page of PAGES) for (const l of ['en', 'es']) { const v = versions(langues, page).find(x => x[0] === l)[1], h = lireFichier(v);
+  const sans = langues.filter(L => !h.includes(`<a href="${chemin(L, page)}"`)).map(L => L.dossier);
+  check(`${v} : un lien visible vers chaque langue`, !sans.length, sans.join()); }
 const enAccueil = lireFichier('/en/');
 for (const L of langues) check(`/${L.dossier}/ : liée depuis /en/`, enAccueil.includes(`<a href="/${L.dossier}/"`));
 /* L'accueil des hôtels, l'admin et la démo partent de l'accueil : ils ne doivent

@@ -304,10 +304,11 @@ async function construire(site) {
     const repere = h.match(/[ \t]*<link rel="alternate" hreflang="x-default"[^>]*>/);
     if (!repere) throw new Error(`${f} : balise hreflang x-default introuvable`);
     h = h.replace(repere[0], () => langues.map((L) => `  <link rel="alternate" hreflang="${L.hreflang}" href="${DOMAINE}${chemin(L, page)}">`).join('\n') + '\n' + repere[0]);
-    if (l === 'en') {
-      const pied = /(<nav class="liens" aria-label="Other transfers">[\s\S]*?<\/nav>)/;
-      if (!pied.test(h)) throw new Error(`${f} : liens « Other transfers » introuvables`);
-      h = h.replace(pied, (t) => `${t}\n      <nav class="liens autres-langues" aria-label="Other languages">\n        ${autresLangues(langues, page, 'en')}\n      </nav>`);
+    if (l !== 'fr') {
+      const titre = { en: ['Other transfers', 'Other languages'], es: ['Otros traslados', 'Otros idiomas'] }[l];
+      const pied = new RegExp(`<nav class="liens" aria-label="${titre[0]}">[\\s\\S]*?</nav>`);
+      if (!pied.test(h)) throw new Error(`${f} : liens « ${titre[0]} » introuvables`);
+      h = h.replace(pied, (t) => `${t}\n      <nav class="liens autres-langues" aria-label="${titre[1]}">\n        ${autresLangues(langues, page, l)}\n      </nav>`);
     }
     fs.writeFileSync(f, h);
   }
