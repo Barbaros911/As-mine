@@ -30,6 +30,8 @@
   var C = racine.ELA_CONFIG;
   var AEROPORTS = C.AEROPORTS, TERMINAL_EN = C.TERMINAL_EN;
   var RAYON_AEROPORT_KM = C.RAYON_AEROPORT_KM;
+  var LIEUX_ECO = C.LIEUX_ECO;
+  var TRAJETS_ECO = C.TRAJETS_ECO;
   var LE_BOURGET = C.LE_BOURGET, RAYON_AEROPORT_ACCUEIL_KM = C.RAYON_AEROPORT_ACCUEIL_KM,
       RAYON_GARE_KM = C.RAYON_GARE_KM, GRANDES_GARES = C.GRANDES_GARES;
   var volDoiseauKm = racine.ELA_ROUTE.volDoiseauKm, prixTranches = racine.ELA_ROUTE.prixTranches;
@@ -159,7 +161,7 @@
      chère. Les aéroports et Disneyland se jugent avant la commune. */
   function lieuEco(l){
     if(!l || typeof l.lat !== "number" || typeof l.lon !== "number" || (l.pays || "FR") !== "FR") return "";
-    var L = C.LIEUX_ECO, cles = Object.keys(L), i, k, z;
+    var L = LIEUX_ECO, cles = Object.keys(L), i, k, z;
     for(i = 0; i < cles.length; i++){
       k = cles[i]; z = L[k];
       if((z.aeroport || z.rayonKm) && zoneForfait([z], l)) return k;
@@ -175,7 +177,7 @@
   function prixEco(tarifs, g, km, depart, arrivee){
     var a = lieuEco(depart), b = lieuEco(arrivee);
     if(!a || !b) return null;
-    var t = C.TRAJETS_ECO.filter(function(x){
+    var t = TRAJETS_ECO.filter(function(x){
       return (x.de === a && x.vers === b) || (x.deuxSens && x.de === b && x.vers === a);
     })[0];
     var p = t && t[g.cle];
