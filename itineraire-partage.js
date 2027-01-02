@@ -412,6 +412,11 @@ function departAt(date, heure){
   return date + "T" + heure;
 }
 
+/* L'ADRESSE D'ORS A CHANGÉ (2 janvier 2027). « api.openrouteservice.org »
+   répond 410 depuis le 24 novembre 2026 : le site vivait sur OSRM sans le
+   dire, et ne voyait plus aucun péage. Même service, même clé, même quota
+   gratuit chez HeiGIT, qui le tient. Mesuré le 2/01/2027. */
+var ADRESSE_ORS = "https://api.heigit.org/openrouteservice";
 function itineraire(a, b, quand){
   var couple = a.lon+","+a.lat+";"+b.lon+","+b.lat;
 
@@ -446,7 +451,7 @@ function itineraire(a, b, quand){
      l'ordre inverse de celui qu'on écrit d'habitude. Une inversion ici
      enverrait la course dans l'océan Indien sans le moindre message. */
   function parORSSimple(){
-    return fetchLimite("https://api.openrouteservice.org/v2/directions/driving-car"
+    return fetchLimite(ADRESSE_ORS + "/v2/directions/driving-car"
                        + "?api_key=" + encodeURIComponent(CLE_ORS)
                        + "&start=" + a.lon + "," + a.lat
                        + "&end="   + b.lon + "," + b.lat)
@@ -464,7 +469,7 @@ function itineraire(a, b, quand){
      passent par l'autoroute : l'appel de repli garde donc « tollways ». Le
      GET d'avant reste le dernier filet — il ne dit rien des péages. */
   function parORSUneRoute(){
-    return fetchLimite("https://api.openrouteservice.org/v2/directions/driving-car/geojson"
+    return fetchLimite(ADRESSE_ORS + "/v2/directions/driving-car/geojson"
                        + "?api_key=" + encodeURIComponent(CLE_ORS), 4000, {
         method:"POST",
         headers:{ "Content-Type":"application/json" },
@@ -478,7 +483,7 @@ function itineraire(a, b, quand){
       .then(lireRouteORS);
   }
   function parORS(){
-    return fetchLimite("https://api.openrouteservice.org/v2/directions/driving-car/geojson"
+    return fetchLimite(ADRESSE_ORS + "/v2/directions/driving-car/geojson"
                        + "?api_key=" + encodeURIComponent(CLE_ORS), 4000, {
         method:"POST",
         headers:{ "Content-Type":"application/json" },
@@ -496,6 +501,24 @@ function itineraire(a, b, quand){
       .then(function(r){ r.source = "ors"; return r; });
   }
 
+  /* L'IGN, DERNIER FILET AVANT LE VOL D'OISEAU (2 janvier 2027) : service
+     public, gratuit, sans clé. Après OSRM et pas avant : il ne rend que la
+     route la plus RAPIDE (CDG → Disneyland : 47 km, contre 33 à 38 chez les
+     deux autres) et ne dit rien des péages. France seulement : un point
+     hors de son réseau y serait ramené à la route la plus proche. */
+  function parIGN(){
+    return fetchLimite("https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm"
+                       + "&start=" + a.lon + "," + a.lat + "&end=" + b.lon + "," + b.lat
+                       + "&profile=car&optimization=fastest&getSteps=false&getBbox=false"
+                       + "&distanceUnit=meter&timeUnit=second&geometryFormat=geojson")
+      .then(function(r){ if(!r.ok) throw new Error("route"); return r.json(); })
+      .then(function(d){
+        if(!(d && typeof d.distance === "number" && d.distance > 0)) throw new Error("route");
+        return lireRoute({ routes:[{ distance:d.distance, duration:d.duration || 0, geometry:d.geometry }] });
+      })
+      .then(function(r){ r.source = "ign"; return r; });
+  }
+
   /* On empile les niveaux disponibles, puis on les enchaîne : chacun
      rattrape celui d'avant. Écrit comme une liste plutôt qu'en cascade
      de « ? : » imbriqués — le jour où un service s'ajoute ou disparaît,
@@ -504,6 +527,7 @@ function itineraire(a, b, quand){
   if(CLE_MAPBOX) niveaux.push(parMapbox);
   if(CLE_ORS)    niveaux.push(parORS);
   niveaux.push(parOSRM);
+  niveaux.push(parIGN);
 
   var chaine = niveaux[0]();
   for(var i=1; i<niveaux.length; i++) chaine = chaine.catch(niveaux[i]);

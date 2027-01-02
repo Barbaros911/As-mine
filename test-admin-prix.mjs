@@ -105,7 +105,7 @@ async function scene({ ors, osrm, sansParams, distanceOrs }){
             properties:{name:"Place Vendôme",osm_key:"tourism",osm_value:"attraction",
                         postcode:"75001",city:"Paris",countrycode:"FR"}}]});
 
-    if(u.includes('api.openrouteservice.org')){ appels.push('ors');
+    if(u.includes('api.heigit.org')){ appels.push('ors');
       return ors ? J({features:[{properties:{summary:{distance:(distanceOrs || M.ors), duration:2700}}}]})
                  : r.abort(); }
     if(u.includes('router.project-osrm.org')){ appels.push('osrm');

@@ -294,7 +294,7 @@ async function ouvrir(chemin, grille, { w = 390, h = 844 } = {}) {
     if (hote.includes('supabase.co')) return r.fulfill(J([]));
     if (hote.includes('api-adresse')) return r.fulfill(J(/rivoli/i.test(u) ? BAN : { features: [] }));
     if (hote.includes('photon')) return r.fulfill(J({ features: [] }));
-    if (hote.includes('openrouteservice')) return r.fulfill(J({}, 500));
+    if (hote.includes('heigit')) return r.fulfill(J({}, 500));
     if (hote.includes('osrm')) return r.fulfill(J({ code: 'Ok', routes: [{ distance: 31500, duration: 2700, geometry: { type: 'LineString', coordinates: [[2.55, 49.0], [2.35, 48.86]] } }] }));
     return r.abort();
   });

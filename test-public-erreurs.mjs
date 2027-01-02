@@ -24,7 +24,8 @@ await p.route('**yyhzutnuhuytokarynaw.supabase.co/functions/v1/erreur-client', a
 });
 await p.route('**://photon.komoot.io/**', r => r.abort());
 await p.route('**://api-adresse.data.gouv.fr/**', r => r.abort());
-await p.route('**://api.openrouteservice.org/**', r => r.abort());
+await p.route('**://api.heigit.org/**', r => r.abort());
+await p.route('**://data.geopf.fr/**', r => r.abort());
 await p.route('**://router.project-osrm.org/**', r => r.abort());
 await p.goto('http://127.0.0.1:8099/index.html');
 await p.waitForTimeout(800);

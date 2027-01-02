@@ -62,7 +62,8 @@ async function page({ position=GPS, permission='granted', reverse=BAN } = {}){
   });
   await p.route('**://photon.komoot.io/**', r => r.fulfill({contentType:'application/json',
     body:JSON.stringify({features:[]})}));
-  await p.route('**://api.openrouteservice.org/**', r => r.abort());
+  await p.route('**://api.heigit.org/**', r => r.abort());
+  await p.route('**://data.geopf.fr/**', r => r.abort());
   const routes = [];
   await p.route('**://router.project-osrm.org/**', r => {
     routes.push(r.request().url());

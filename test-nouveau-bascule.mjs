@@ -483,7 +483,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const px = await cx.newPage();
-  await px.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await px.route('**://api.heigit.org/**', r=>r.abort());
+  await px.route('**://data.geopf.fr/**', r=>r.abort());
 
   /* ELLE NE REDIRIGE PLUS, ET C'EST VOULU (septembre 2026). Une page qui
      part en quelques millisecondes ne laisse pas le temps d'appuyer sur
@@ -569,7 +570,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 {
   const cx = await b.newContext({viewport:{width:390,height:844},locale:'fr-FR'});
   const pc = await cx.newPage();
-  await pc.route('**://api.openrouteservice.org/**', r=>r.abort());
+  await pc.route('**://api.heigit.org/**', r=>r.abort());
+  await pc.route('**://data.geopf.fr/**', r=>r.abort());
   await pc.goto('http://127.0.0.1:8099/index.html', {waitUntil:'domcontentloaded'});
   await pc.waitForTimeout(600);
 
@@ -648,7 +650,8 @@ await ctx.close(); /* ═══ L'ESPACE EXPLOITANT A SON PROPRE MANIFESTE ═�
 for (const large of [320, 390, 430]) {
   const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
   const pw = await cx.newPage();
-  await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+  await pw.route('**://api.heigit.org/**', r => r.abort());
+  await pw.route('**://data.geopf.fr/**', r => r.abort());
   await pw.goto(SITE + '/', {waitUntil:'domcontentloaded'});
   await pw.waitForTimeout(700);
   const d = await pw.evaluate(() => {
@@ -715,7 +718,8 @@ for (const [entree, adresse] of [['site client', '/'],
   for (const large of [320, 390, 430]) {
     const cx = await b.newContext({viewport:{width:large,height:844},locale:'fr-FR'});
     const pw = await cx.newPage();
-    await pw.route('**://api.openrouteservice.org/**', r => r.abort());
+    await pw.route('**://api.heigit.org/**', r => r.abort());
+    await pw.route('**://data.geopf.fr/**', r => r.abort());
     await pw.goto(SITE + adresse, {waitUntil:'domcontentloaded'});
     await pw.waitForTimeout(900);
     const d = await pw.evaluate(() => {
@@ -1138,12 +1142,13 @@ for (const large of [1024, 1280, 1440]) {
   const liensEn = await ps.$$eval('a[href]', l => l.map(a => a.getAttribute('href').split('#')[0]));
   await ps.goto(SITE + '/', { waitUntil: 'domcontentloaded' });
   for (const chemin of pagesSeo.filter(c => c !== '')) {
-    const sousEn = chemin.startsWith('en/') && chemin !== 'en/';
-    if (chemin.startsWith('es/')) continue; // l'espagnol a sa suite : test-seo-es
+    /* Les autres langues (29/12/2026) : l'accueil de chacune est lié depuis
+       /en/ ; ses pages, depuis cet accueil (test-langues, test-seo-es). */
+    const autreLangue = /^[a-z]{2}\//.test(chemin) && !chemin.startsWith('en/');
+    const sousEn = (chemin.startsWith('en/') && chemin !== 'en/') || /^[a-z]{2}\/$/.test(chemin) && chemin !== 'en/';
     /* Un itinéraire vers Disneyland est lié par sa page mère, elle-même liée
-       à l'accueil : deux clics, comme l'anglais (2 janvier 2027 ; les liens
-       mère-filles se vérifient dans test-public-menu). */
-    if (!/^transfert-.+-disneyland$/.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
+       à l'accueil : deux clics, comme l'anglais (test-public-menu). */
+    if ((!autreLangue || sousEn) && !/^transfert-.+-disneyland$/.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
       (sousEn ? liensEn : liensAccueil).includes('/' + chemin));
     await ps.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const lu = await ps.evaluate(() => ({
@@ -1157,8 +1162,10 @@ for (const large of [1024, 1280, 1440]) {
     check(`${chemin} : jamais « taxi » ni « cab », nulle part`, !/\btaxis?\b|\bcabs?\b|TaxiService/i.test(lu.tete + ' ' + lu.texte + lu.ld.join(' ')));
     let prov = ''; try { prov = (JSON.parse(lu.ld[0]).provider || {})['@id']; } catch (e) {}
     check(`${chemin} : désigne l'entreprise #organisation`, prov === 'https://elatransfer.com/#organisation', prov);
-    const mots = lu.texte.split(/\s+/).filter(Boolean).length;
+    /* Le chinois n'a pas d'espaces : deux caractères y valent un mot. */
+    const mots = lu.langue.startsWith('zh') ? Math.floor((lu.texte.match(/\p{Script=Han}/gu) || []).length / 2) : lu.texte.split(/\s+/).filter(Boolean).length;
     check(`${chemin} : plus qu'une coquille (au moins 250 mots)`, mots >= 250, mots + ' mots');
+    if (autreLangue) continue; // ses réponses : test-langues
     // LA PAGE DES PROFESSIONNELS (8 octobre 2026) répond à des questions
     // que l'accueil ne pose pas (coût pour l'hôtel, engagement, données) :
     // celles-là sont éprouvées par test-pro-page. Celle qu'elle partage

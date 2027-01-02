@@ -88,7 +88,7 @@ function reseauDabord(u){
 }
 const NO_CACHE_HOSTS = [
   "api-adresse.data.gouv.fr","photon.komoot.io","router.project-osrm.org",
-  "api.mapbox.com","api.openrouteservice.org","api.qrserver.com",
+  "api.mapbox.com","api.heigit.org","data.geopf.fr","api.qrserver.com",
   "www.paypal.com","www.paypalobjects.com"
 ];
 /* ═══ LE SERVEUR DE DONNÉES NE SE MET JAMAIS EN CACHE ═══

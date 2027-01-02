@@ -325,3 +325,26 @@ point lumineux : départ, tracé (1,5 s), arrivée, puis un rond qui parcourt la
 route deux fois (`animerTrajet`). Une fois par trajet, quand la carte est à
 l'écran, jamais sous « réduire les animations » ; une panne laisse la carte
 entière, le prix n'attend rien. Mesuré à 60 images/s, processeur ralenti 4 fois.
+
+## 2 janvier 2027 — ORS a changé d'adresse, l'IGN en dernier filet
+
+`api.openrouteservice.org` répond **410 depuis le 24 novembre 2026**
+(annoncé en avril). Le site se rabattait sur le serveur de démonstration
+d'OSRM sans le dire : prix justes à peu près, péages muets. Trouvé pendant
+l'audit SEO, corrigé à la demande de Barbaros (« autant efficace et gratuit »).
+
+- **Même service, même clé, même quota (2 000 par jour)** à
+  `https://api.heigit.org/openrouteservice`. Éprouvé pour de vrai : CORS
+  ouvert, points en `lon,lat`, routes alternatives, `tollways` lu sur
+  Beauvais → Paris et Paris → Lyon. La clé se régénère sur account.heigit.org.
+- **Alternatives refusées au-delà de 100 km** (400, code 2004) : l'appel à
+  une seule route prend la suite. Elles peuvent dépasser 4 s (8,8 s mesurées
+  sur Beauvais) : même repli.
+- **L'IGN** (`data.geopf.fr`) passe entre OSRM et le vol d'oiseau. Pas avant :
+  il ne rend que la route la plus rapide (CDG → Disneyland 47 km, contre 33
+  à 38) et ignore les péages.
+- **Pour que cela ne dorme plus cinq semaines** : `verifier-production.mjs`
+  appelle le service avec la clé servie, et exige la réponse sur les péages.
+- Mesures, plus rapide / retenue : CDG → Châtelet 33,4 ; Orly 18,8 / 16,6 ;
+  CDG → Disneyland 37,9 / 33,0 ; Orly → Disneyland 49,6 ; Beauvais → Châtelet
+  87,6 / 86,0 km.
