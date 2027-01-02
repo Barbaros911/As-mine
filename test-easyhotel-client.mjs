@@ -86,7 +86,8 @@ async function nouveau(locale='fr-FR',w=390,h=844){
     const vers={geometry:{coordinates:[2.1301,48.8014]},properties:{name:"Château de Versailles",osm_key:"tourism",osm_value:"attraction",postcode:"78000",city:"Versailles",countrycode:"FR"}};
     return r.fulfill({contentType:'application/json',body:JSON.stringify({features:[q.includes('vendome')?vend:vers]})});});
   await ctx.route('**://router.project-osrm.org/**',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({routes:[{distance:KM*1000,duration:3000}]})}));
-  await ctx.route('**://api.openrouteservice.org/**',r=>r.abort());
+  await ctx.route('**://api.heigit.org/**',r=>r.abort());
+  await ctx.route('**://data.geopf.fr/**',r=>r.abort());
   await ctx.route(u=>!u.href.startsWith('http://127.0.0.1')&&!/data\.gouv|photon|osrm/.test(u.href),r=>r.abort());
   const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message));
   p.on('response',r=>{if(r.url().startsWith(BASE)&&r.status()>=400)p.errs.push(r.status()+' '+r.url());});

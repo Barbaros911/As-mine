@@ -40,7 +40,8 @@
         ["/es/traslado-aeropuerto-beauvais-paris/","Beauvais"],["/es/traslado-disneyland-paris/","Disneyland"]],
     en:[["/en/cdg-airport-transfer-paris/","Paris-CDG"],["/en/orly-airport-transfer-paris/","Orly"],["/en/beauvais-airport-transfer-paris/","Beauvais"],
         ["/en/disneyland-paris-airport-transfer/","Disneyland"],["/en/cdg-orly-transfer/","CDG ↔ Orly"],
-        ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"]]
+        ["/en/paris-train-station-transfer/","Stations"],["/en/paris-private-driver/","Private driver"],
+        ["/en/paris-transfer-rates/","Rates"],["/en/paris-airport-guide/","Guide"]]
   };
   /* Les pages en huit langues (langues/, 29/12/2026) portent leurs mots et
      leurs liens dans la page ; leur formulaire est en anglais. */
@@ -97,7 +98,11 @@
   function lien(classe, texte, href, action){
     var a = el("a", classe, texte);
     a.href = href;
-    if(!accueil && location.pathname.replace(/\.html$/, "") === href.split("?")[0]) a.setAttribute("aria-current", "page");
+    var ici = location.pathname.replace(/\.html$/, "");
+    if(!accueil && ici === href.split("?")[0]) a.setAttribute("aria-current", "page");
+    /* Les itinéraires (« CDG → Disneyland ») ne s'ajoutent pas au menu, qui
+       s'allongerait de cinq lignes : il montre leur page mère. */
+    else if(/^\/transfert-.+-disneyland$|^\/en\/.+-to-disneyland-paris-transfer\/$/.test(ici) && /^(\/transfert-disneyland-paris|\/en\/disneyland-paris-airport-transfer\/)$/.test(href)) a.setAttribute("aria-current", "true");
     a.addEventListener("click", function(e){
       if(action) e.preventDefault();
       menu.close();

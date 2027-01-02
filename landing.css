@@ -190,3 +190,24 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;co
    largeur, les deux aéroports côte à côte dessous — jamais un orphelin. */
 .sens.trois{grid-template-columns:1fr 1fr;}
 .sens.trois .bouton:first-child{grid-column:1/-1;}
+/* LE FORFAIT SUR LES PAGES ANGLAISES (2 janvier 2027) : elles disaient
+   « you see your price before you book » sans le montrer, quand les pages
+   françaises l'affichaient depuis le 1er novembre. Montants de repli écrits
+   dans la page, relus au serveur par prix-forfaits.js. */
+.tarifs{width:100%;max-width:740px;border-collapse:collapse;}
+.tarifs th,.tarifs td{padding:12px 0 12px 12px;border-top:1px solid var(--line);text-align:right;}
+.tarifs th:first-child{padding-left:0;text-align:left;}
+.tarifs thead th{border-top:0;color:var(--muted);font-size:14px;}
+.tarifs tbody th{color:var(--navy);font-size:16px;}
+.tarifs td{color:var(--navy);font-size:22px;font-weight:800;white-space:nowrap;}
+.tarifs-notes{margin:12px 0 0;max-width:740px;color:var(--muted);font-size:14px;}
+/* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027). */
+.tarifs-titre{margin:28px 0 4px;color:var(--navy);font-size:19px;}
+.catalogue{table-layout:fixed;}
+.catalogue th:first-child{width:46%;}
+.catalogue th a{color:var(--navy);}
+.catalogue th small{display:block;margin-top:2px;color:var(--muted);font-size:14px;font-weight:400;}
+.options td{font-size:16px;font-weight:400;white-space:normal;}
+.options td .nb{font-weight:800;white-space:nowrap;}
+.options th:first-child{width:38%;}
+@media (max-width:480px){.catalogue td{font-size:17px;white-space:normal;}.options td,.options tbody th{font-size:15px;}}

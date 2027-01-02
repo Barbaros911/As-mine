@@ -158,3 +158,24 @@ demande : une ligne dans LANGUES).
   complète seulement leurs hreflang (`EQUIVALENTS`).
 - **Le siège enfant est gratuit et se demande par WhatsApp ou téléphone** :
   une première version disait « dans la demande », où aucune case n'existe.
+
+## 2 janvier 2027 — les pages anglaises affichent le prix
+
+Barbaros demande « les vrais tarifs du moteur » sur les pages de trajet, en
+français et en anglais : cela remplace « aucun prix chiffré » (2 novembre) pour
+CDG, Orly, Disneyland, gares et Beauvais. Les pages disaient « you see your
+price before you book » sans le montrer. Aucun prix dans les titres, ni dans
+les données structurées (refusé le 2/11, inchangé).
+
+- Au forfait : `data-forfaits`, comme en français. **Hors forfait :
+  `data-km`**, la distance mesurée avec le calcul du moteur (deux bornes quand
+  elle dépend du terminal) ; `prix-forfaits.js` appelle le même `prixTranches`.
+  Beauvais → Châtelet : 81,4 km, 79 min mesurées.
+- La page Disneyland française disait encore l'accueil en gare « s'ajoute au
+  forfait », quinze jours après son passage à 0 € : un contrôle le refuse.
+- Titres français : « VTC aéroport Orly… » ; le mot « aéroport » manquait,
+  quand presque toutes les suggestions de Google le portent.
+- Les durées écrites sont les mesures plus 5 à 10 min, comme le formulaire.
+
+**L'adresse d'openrouteservice du moteur ne répondait plus** : corrigé le même
+jour, à la demande de Barbaros (`memoire/itineraire.md`).

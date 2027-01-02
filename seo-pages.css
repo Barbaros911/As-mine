@@ -133,6 +133,7 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
 .gares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gares li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; }
 .gares strong { color: var(--navy); font-weight: 700; line-height: 1.25; }
+.gares a { display: flex; flex: 1; align-items: center; min-height: 44px; margin: -4px 0; text-underline-offset: 3px; }
 .gares span { flex: none; color: var(--muted); font-size: 14px; }
 .intro.apres { margin: 14px 0 0; }
 .frise { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; counter-reset: pas; }
@@ -164,3 +165,21 @@ footer a[href^="tel:"], footer a[href^="mailto:"] { white-space: nowrap; }
 @media (max-width: 359px) {
   .hero-longue { padding-top: 78px; background: linear-gradient(180deg, rgba(0, 31, 59, .1) 0, rgba(0, 31, 59, .35) 45px, rgba(0, 31, 59, .84) 80px, #001f3b 170px), var(--photo) var(--cadre-tel)/auto 215px no-repeat #001f3b; }
 }
+/* Le même tableau que les pages anglaises (landing.css). */
+.tarifs{width:100%;max-width:740px;border-collapse:collapse;}
+.tarifs th,.tarifs td{padding:12px 0 12px 12px;border-top:1px solid var(--line);text-align:right;}
+.tarifs th:first-child{padding-left:0;text-align:left;}
+.tarifs thead th{border-top:0;color:var(--muted);font-size:14px;}
+.tarifs tbody th{color:var(--navy);font-size:16px;}
+.tarifs td{color:var(--navy);font-size:22px;font-weight:800;white-space:nowrap;}
+.tarifs-notes{margin:12px 0 0;max-width:740px;color:var(--muted);font-size:14px;}
+/* LE CATALOGUE DES PRIX ET LE GUIDE (2 janvier 2027). */
+.tarifs-titre{margin:28px 0 4px;color:var(--navy);font-size:19px;}
+.catalogue{table-layout:fixed;}
+.catalogue th:first-child{width:46%;}
+.catalogue th a{color:var(--navy);}
+.catalogue th small{display:block;margin-top:2px;color:var(--muted);font-size:14px;font-weight:400;}
+.options td{font-size:16px;font-weight:400;white-space:normal;}
+.options td .nb{font-weight:800;white-space:nowrap;}
+.options th:first-child{width:38%;}
+@media (max-width:480px){.catalogue td{font-size:17px;white-space:normal;}.options td,.options tbody th{font-size:15px;}}

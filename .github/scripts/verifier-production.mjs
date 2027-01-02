@@ -146,10 +146,10 @@ const PAGES = [
      l'accueil (le repli « adresse inconnue » de Cloudflare jusqu'au 18/10) répondrait 200
      avec la marque dans le titre. Les pages françaises sont visées à
      l'adresse que Cloudflare sert, sans « .html ». */
-  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "cdg-orly-transfer/", "beauvais-airport-transfer-paris/", "paris-train-station-transfer/", "paris-private-driver/"]
+  ...["", "cdg-airport-transfer-paris/", "orly-airport-transfer-paris/", "disneyland-paris-airport-transfer/", "paris-transfer-rates/", "paris-airport-guide/", "cdg-to-disneyland-paris-transfer/", "orly-to-disneyland-paris-transfer/", "paris-to-disneyland-paris-transfer/", "beauvais-to-disneyland-paris-transfer/", "gare-du-nord-to-disneyland-paris-transfer/", "cdg-orly-transfer/", "beauvais-airport-transfer-paris/", "paris-train-station-transfer/", "paris-private-driver/"]
     .map((c) => ({ chemin: "en/" + c, quoi: `la page anglaise /en/${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/en/${c}">`, robots: "index" })),
-  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris", "vtc-autour-de-moi"]
+  ...["transfert-cdg-paris", "transfert-orly-paris", "transfert-disneyland-paris", "tarifs-transferts-paris", "guide-aeroport-paris-disneyland", "transfert-cdg-disneyland", "transfert-orly-disneyland", "transfert-paris-disneyland", "transfert-beauvais-disneyland", "transfert-gare-du-nord-disneyland", "chauffeur-prive-paris", "transfert-cdg-orly", "transfert-beauvais-paris", "transfert-gare-paris", "transfert-hotel-paris", "transfert-salons-paris", "chauffeur-a-l-heure-paris", "transport-groupes-evenements-paris", "vtc-autour-de-moi"]
     .map((c) => ({ chemin: c, quoi: `la page fran\u00e7aise /${c}`, titre: "Elatransfer",
       marqueur: `<link rel="canonical" href="https://elatransfer.com/${c}">`, robots: "index" })),
   ...["", "traslado-aeropuerto-cdg-paris/", "traslado-aeropuerto-orly-paris/", "traslado-aeropuerto-beauvais-paris/", "traslado-disneyland-paris/"]
@@ -310,6 +310,33 @@ try {
    70 € + accueil : on compare le config.js SERVI à la grille du serveur,
    en lecture seule (la vue publique que lit déjà chaque page). Appelle le
    vrai serveur : sauté avec « --sans-sonde », comme la sonde. */
+/* ---- 1 quinquies bis. LE CALCUL DES DISTANCES RÉPOND ------------------
+   2 janvier 2027 : OpenRouteService avait fermé son ancienne adresse depuis
+   cinq semaines sans que rien ne le dise. Le site tournait sur le serveur
+   de démonstration d'OSRM et ne voyait plus les péages. On appelle le
+   service que la page SERVIE appelle, avec sa clé, sur Roissy → Châtelet. */
+if (!SANS_SONDE) {
+  console.log("\nLe calcul des distances (premier service de la chaîne) :");
+  try {
+    const src = await (await fetch(BASE + "itineraire-partage.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const adr = (src.match(/var ADRESSE_ORS = "([^"]+)"/) || [])[1], cle = (src.match(/var CLE_ORS = "([^"]+)"/) || [])[1];
+    if (!adr || !cle) ko("adresse ou clé d'OpenRouteService absente de /itineraire-partage.js");
+    else {
+      const r = await fetch(adr + "/v2/directions/driving-car/geojson?api_key=" + encodeURIComponent(cle), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coordinates: [[2.5717, 49.004], [2.347, 48.859]], instructions: false, extra_info: ["tollways"] }) });
+      const d = await r.json().catch(() => null), p = d && d.features && d.features[0] && d.features[0].properties;
+      const km = p && p.summary ? p.summary.distance / 1000 : 0;
+      if (!r.ok || !(km > 20 && km < 60)) ko(`OpenRouteService répond ${r.status} (${km.toFixed(1)} km) — le site se rabat sur OSRM, sans détecter les péages`);
+      else if (!(p.extras && p.extras.tollways)) ko("OpenRouteService ne dit plus rien des péages");
+      else ok(`OpenRouteService répond — Roissy → Châtelet, ${km.toFixed(1)} km, péages lus`);
+    }
+  } catch (e) {
+    relancerErreurTechnique(e);
+    ko(`OpenRouteService injoignable : ${e.message}`);
+  }
+}
+
 if (!SANS_SONDE) {
   console.log("\nLe prix de repli (config.js, pages CDG/Orly/Disney) et la grille du serveur :");
   try {
