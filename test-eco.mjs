@@ -84,7 +84,9 @@ async function prixDe(p, pax) {
   check('le récapitulatif : Berline Éco, 169 €', /Berline Éco/.test(await p.textContent('#recapVehicule')) && /^169,00/.test((await p.textContent('#recapTotal')).trim()), await p.textContent('#recapTotal'));
   check('aucune erreur dans la page', !p.erreurs.length, p.erreurs.join(' | ')); await p.context().close(); }
 { const p = await ouvrir('/index.html?aeroport=cdg&sens=depart&vers=disneyland&lang=en', 'en-GB'); const l = await prixDe(p, 4);
-  check('à quatre passagers, Berline Éco (3 places) ne se propose pas', !l.some(x => x.startsWith('berline-eco')) && l.includes('van-eco 95'), l.join(', '));
+  check('à quatre passagers, Berline Éco (4 places) se propose', l.includes('berline-eco 69') && l.includes('van-eco 95'), l.join(', '));
+  const l5 = await prixDe(p, 5);
+  check('à cinq passagers, Berline Éco ne se propose plus', !l5.some(x => x.startsWith('berline-eco')) && l5.includes('van-eco 95'), l5.join(', '));
   check('en anglais, la carte Éco est en anglais', /tolls included/.test(await p.textContent('.veh-carte[data-cle="van-eco"]'))); await p.context().close(); }
 { const p = await ouvrir('/index.html?h=easyhotel-cdg'); 
   const vendues = await p.evaluate(() => [...document.querySelectorAll('.veh-carte')].length);

@@ -72,7 +72,7 @@
      chiffres en dépendent) ; c'est « eco » et le nom qui distinguent.
      « vers » est un sens ; « deuxSens » vaut pour les deux. */
   var GAMMES_ECO = [
-    { cle:"berline", eco:true, nom:"Berline Éco", places:3 },
+    { cle:"berline", eco:true, nom:"Berline Éco", places:4 },
     { cle:"van",     eco:true, nom:"Van Éco",     places:7 }
   ];
   /* « paris » est la commune ; un aéroport se reconnaît à ses terminaux,
