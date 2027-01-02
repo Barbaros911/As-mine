@@ -1163,8 +1163,9 @@ for (const large of [1024, 1280, 1440]) {
     const autreLangue = /^[a-z]{2}\//.test(chemin) && !chemin.startsWith('en/');
     const sousEn = (chemin.startsWith('en/') && chemin !== 'en/') || /^[a-z]{2}\/$/.test(chemin) && chemin !== 'en/';
     /* Un itinéraire vers Disneyland est lié par sa page mère, elle-même liée
-       à l'accueil : deux clics, comme l'anglais (test-public-menu). */
-    if ((!autreLangue || sousEn) && !/^transfert-.+-disneyland$/.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
+       à l'accueil : deux clics, comme l'anglais (test-public-menu). Un guide
+       l'est par le catalogue (test-grand-public). */
+    if ((!autreLangue || sousEn) && !/^transfert-.+-disneyland$|^guides\//.test(chemin)) check(`${chemin} : liée ${sousEn ? 'depuis /en/' : 'depuis l\'accueil'} par un vrai lien`,
       (sousEn ? liensEn : liensAccueil).includes('/' + chemin));
     await ps.goto(SITE + '/' + chemin, { waitUntil: 'domcontentloaded' });
     const lu = await ps.evaluate(() => ({
@@ -1193,6 +1194,10 @@ for (const large of [1024, 1280, 1440]) {
     // avec l'accueil — le vol en retard, CGV art. 7 — parle du client de
     // l'hôtel, mais la RÈGLE (« jusqu'à … sans frais ») reste mot pour mot.
     const regleVol = (reponses.find(r => /numéro de vol/.test(r)) || '').replace(/^.*?(jusqu'à)/, '$1');
+    /* Le catalogue, les véhicules et les guides ont leurs propres questions ;
+       celles qu'ils partagent sont marquées, et restent mot pour mot. */
+    const communes = await ps.$$eval('details[data-commune] p', l => l.map(e => e.textContent.trim()));
+    if (communes.length) lu.faq = communes;
     const ecarts = chemin === 'professionnels/'
       ? (regleVol.length > 20 && lu.faq.some(r => r.endsWith(regleVol)) ? [] : ['règle « vol en retard » absente ou réécrite : ' + regleVol])
       : lu.faq.filter(r => !(reponsesParLangue[lu.langue === 'en' ? 'en' : 'fr'] || []).includes(r));
