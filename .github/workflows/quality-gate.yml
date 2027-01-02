@@ -67,7 +67,7 @@ jobs:
 
       - name: Conserver les captures de contrôle
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ela-mobile-desktop-${{ github.run_id }}
           path: ${{ runner.temp }}/ela-captures
